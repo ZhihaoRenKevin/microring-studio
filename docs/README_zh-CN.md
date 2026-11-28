@@ -6,7 +6,7 @@
 
 [![Run Online in Browser](https://img.shields.io/badge/Run_Online-GitHub_Codespaces-2ea44f?logo=github)](https://codespaces.new/ZhihaoRenKevin/microring-studio?quickstart=1)
 [![Desktop Installers: .dmg & .exe](https://img.shields.io/badge/Desktop_App-macOS_.dmg_%7C_Win_.exe-0284c7)](https://github.com/ZhihaoRenKevin/microring-studio/releases/latest)
-[![Release: v3.14.0](https://img.shields.io/badge/release-v3.14.0-10b981.svg)](https://github.com/ZhihaoRenKevin/microring-studio/releases/tag/v3.14.0)
+[![Release: v3.15.0](https://img.shields.io/badge/release-v3.15.0-10b981.svg)](https://github.com/ZhihaoRenKevin/microring-studio/releases/tag/v3.15.0)
 [![Wavebands: 400nm–14µm](https://img.shields.io/badge/wavebands-400nm%20Vis%20to%2014%CE%BCm%20Mid--IR-ec4899.svg)](./VERIFICATION_AND_BENCHMARKS.md)
 [![AI Modes: Offline | Claude | Codex | Ollama](https://img.shields.io/badge/AI_Modes-Offline_%7C_Claude_%7C_Codex_%7C_Ollama-8b5cf6.svg)](./tutorials/ai_agents_codex_claude.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
@@ -19,18 +19,18 @@
 
 ## 100% 独立第一性原理物理引擎：绝非“预制菜”，任意参数实时重算
 
-> **MicroRing Studio（`v3.14.0`：`41` 个 MCP 工具、`50` 个前沿交互模式、`29` 种体材料 + `27` 种二维范德华材料）中的每一个模块都是真正独立运行的底层数值物理求解器——绝非预制演示、绝非查表插值、绝非拟合经验公式。**
+> **MicroRing Studio（`v3.15.0`：`45` 个 MCP 工具、`56` 个分 8 大类前沿交互模式 + 一键导出 `.GDS`/`.CSV`/`.SVG`·`.s2p`、`29` 种体材料 + `27` 种二维范德华材料）中的每一个模块都是独立运行的底层数值物理求解器，不是预制演示、查表插值或拟合包装。**
 >
-> 只要你修改**任意**物理参数——波导宽/高/侧壁倾角、耦合间距、微环半径、阵列节距、天线阵元数、材料体系、二维材料面内晶轴转角 $\theta$、工作波长（`400 nm – 18 µm`）、偏置电压、金丝键合跨距与拱高、倒装微凸点高度与填料介电常数、波特率（`NRZ`/`PAM4`）、`FFE` 抽头数、泵浦功率、脉冲脉宽或悬臂梁尺寸——软件都会**在你的本机 CPU/GPU 上从零重新求解真实偏微分/常微分控制方程与 ABCD 级联网络**：
-> - **2D 保形全矢量麦克斯韦有限元（`Nedelec1 + P2`）**：实时求解直波导、弯曲环、双芯超模、应变锗探测器、相变 `PCM` 及 `Ce:YIG` 旋磁波导截面；
+> 只要修改**任意**物理参数（波导宽/高/侧壁倾角、耦合间距、微环半径、阵列节距、天线阵元数、材料体系、二维材料面内晶轴转角 $\theta$、工作波长 `400 nm – 18 µm`、温度 `10 mK – 400 K`、偏置电压、金丝键合跨距与拱高、倒装微凸点高度、波特率 `NRZ`/`PAM4`、`FFE` 抽头数、泵浦功率、脉冲脉宽或悬臂梁尺寸），软件都会**在本机 CPU/GPU 上从零重算偏微分/常微分控制方程与 ABCD 级联网络**：
+> - **2D 保形全矢量麦克斯韦有限元（`Nedelec1/2 + P2`）**：实时求解直波导、弯曲环、双芯超模、应变锗探测器、低温 `NbN`/`WSi`/`MoSi` 超导单光子探测器 `SNSPD`、异质 `III-V-on-Si/SiN` 混成锥形、相变 `PCM` 及 `Ce:YIG` 旋磁波导截面；
 > - **HFSS 级准 TEM + 多层保角 CPW + 3D GSG Neumann/Rosa 互连 ABCD + 非线性 MZI 眼图/BER/TDECQ**：实时求解行波电极、GSG 焊盘渐变线、3D 金丝键合、倒装微凸点、Touchstone `.s2p` 以及 `100G–400G` `NRZ`/`PAM4` 端到端链路；
-> - **2D 全波 TE 麦克斯韦 FDFD（`UPML` + SuperLU）**：实时求解表面光栅耦合器、`MMI` 波导交叉与精确伴随梯度逆向设计；
-> - **2D 非线性泊松-玻尔兹曼 TCAD、Crank-Nicolson 瞬态热有限元与 Hermite 三次梁 MEMS 有限元**：实时求解硅 `PN/PIN` 结、`PCM` 晶化/熔融脉冲、微加热器与静电拉入失稳；
-> - **相互作用表象 `RK4IP` GNLSE、Strang-SSFM LLE、2D 角谱 (`ASM`) 反向传播与双正交非厄米本征求解**：实时求解超连续谱、孤子微梳、片上可训练衍射网络 `PDDNN` 与高阶奇异点 `EP2/EP3/EP4`。
+> - **通用任意版图 2D 全波 TE/TM 麦克斯韦 FDFD（`2.5D EIM + SC-PML` + SuperLU）**：实时求解表面光栅、`MMI` 分束/交叉、任意上传 `.GDS` 掩膜与精确伴随梯度逆向设计；
+> - **2D 非线性泊松-玻尔兹曼 TCAD、Crank-Nicolson 瞬态热有限元、Hermite 三次梁 MEMS 有限元与实验数据反演**：实时求解硅 `PN/PIN` 结、`PCM` 晶化/熔融脉冲、微加热器、静电拉入失稳、VNA `.s2p` 寄生去嵌、鲨鱼鳍 `R_th` 拟合与示波器双指数 BIC 提取；
+> - **相互作用表象 `RK4IP` GNLSE、Strang-SSFM LLE、2D 角谱 (`ASM`) 反向传播、MPW 光学 LVS 与双正交非厄米本征求解**：实时求解超连续谱、孤子微梳 + Gordon-Haus/TRN 抖动、片上可训练衍射网络 `PDDNN`、整片 CMP 填充/曲率审计与高阶奇异点 `EP2/EP3/EP4`。
 
 ---
 
-## 四方独立求解器验证总览（全 13 套件 · `14/14` 物理审计 `PASS` + `v3.10–v3.13` 全栈）
+## 四方独立求解器验证总览（全 13 套件 · `14/14` 物理审计 `PASS` + `v3.10–v3.15` 全栈）
 
 **MicroRing Studio (`v3.9.0`)** 全部 13 项物理套件均为纯开源第一性原理独立求解器（`scikit-fem` + `NumPy/SciPy`，无任何商业求解器痕迹或预制查表）。全部基准均从同一份中立物理规格 JSON 出发，独立头对头对标 **Ansys Lumerical 2026 R1**（`MODE`、`3D/2D FDTD` RTX 5090 GPU、`EME`、`CHARGE` 完整 3×3 结+正向 PIN、`HEAT` 稳态+瞬态、`INTERCONNECT`）、**COMSOL Multiphysics 6.4**（`ewfd`、`emw`、`es`、`ht` 2D/3D 严格 BDF 瞬态、`GeneralFormPDE`）与 **Ansys HFSS 2026 R1**（`10–340 GHz` 三维全波驱动模式与 `220 µm` 周期 Bragg 阻带），同时完成 **369 篇独立 DOI 实验论文实算核验（`367/369 PASS`，`99.5%`；其余 2 篇非均匀 Floquet/PSO 逆向优化器件按物理适用边界如实保留，不做人为拟合）**。
 
@@ -56,6 +56,7 @@
 | **V12** | `OPA` 互耦、`GeSi` FKE `EAM`、`TFLN PPLN`、`Ce:YIG` 3×3 旋磁 `NRPS`、`MEMS` 谐振、`27` 种 2D vdW、`EP3` 间距与盲导 `MMI` 交叉 `.GDS` | **COMSOL 6.4**（`ewfd`+`solid`）& **Lumerical `3D FDTD`**（GPU） | `OPA` 互耦 **`0.33%`**；`GeSi EAM` 吸收 **`0.01%`**；`PPLN` $\Lambda_{\mathrm{QPM}}$ **`3.9791 vs 3.9793 µm`（`0.01%`）**；`Ce:YIG` 3×3 旋磁 `NRPS` **`46.054 vs 45.985 rad/cm`（`0.15%`）**；`MEMS` 悬臂/双固支 $f_0$ **`2.44%–2.49%`**（精确 $\sqrt{1-\nu^2}$）；2D vdW（`MXene` `0.36%`、`α-MoO₃` `0°/90°` `1.34%/2.14%`）；`EP3` 环间距 **`0.10%`**；3D FDTD 盲导 `MMI` 交叉 `.GDS` **`94.88%`（`0.228 vs 0.246 dB`）** |
 | **V13** | 3D GSG 焊盘+渐变线（`10–110 GHz`）、3D 拱形 `350 µm` 金丝键合（`5–65 GHz`）、3D 倒装 `40 µm` 微凸点（`10–110 GHz`）与 IEEE 802.3bs `TDECQ` | **Ansys HFSS 2026 R1（`3D Modal`）** & IEEE 802.3bs | GSG 焊盘渐变线 `|S21|` 平均误差 **`0.112 dB`（`1.28%`）**、相位误差 `2.92°`；3D 金丝键合环路电感 $L_{\mathrm{eff}}$ **`0.3335 vs 0.3210 nH`（`3.90%`）**、`S21` 误差 **`0.173 dB`**；3D 倒装微凸点 `|S21|` 误差 **`0.026 dB`**（`50 GHz S11 -31.51 vs -31.49 dB`）；零 ISI `TDECQ = 0.0000 dB` 精确闭合 |
 | **V14** | 超低损/厚膜 `Si3N4` 激光/陀螺/克尔波导、盲导角向光栅 `OAM` 涡旋微环 `.GDS` 与 10 大前沿微环应用 | **COMSOL 6.4 (`ewfd`)** & **Lumerical `3D FDTD`**（GPU） | `100×2800 nm` 超低损波导 $n_{\mathrm{eff}}$ **`0.037%`**、$n_g$ **`0.031%`**、$A_{\mathrm{eff}}$ `0.54%`；`800×1600 nm` 厚膜 $n_{\mathrm{eff}}$ **`0.181%`**、$n_g$ **`0.163%`**；3D FDTD 盲导 `OAM` 微环 `.GDS` 实测纯度 **`98.06%`** 涡旋辐射（绕数 `3.000`、中心暗核 `-27.9 dB`）；精确萨格纳克公式（`0.000%`）、纳米颗粒自校准测径（`0.000%`）、储备池留出 XOR `100%` 与 `1D SSH` `0.000 GHz` 无序免疫 |
+| **V15** | 低温 `NbN` 纳米线 `SNSPD`、异质 `III-V-on-Si` 混成锥、盲导通用 2D-FDFD `1×2 MMI` `.GDS`、实验反演与 MPW 光学 LVS | **COMSOL 6.4 (`ewfd`)** & **Lumerical `3D FDTD`**（GPU） | `NbN` SNSPD $n_{\mathrm{eff}}$ **`0.20%`**、吸收 **`0.9432 vs 1.0206 dB/µm`（`7.58%`）**；`III-V-on-Si` 窄/宽端 $n_{\mathrm{eff}}$ **`0.025%`/`0.003%`**；盲导 `1×2 MMI` 2D-FDFD 对比 3D FDTD **`0.101 vs 0.174 dB`（差 `0.074 dB`）**；VNA `.s2p` `L_wb`/`Z0` 反演误差 **`0.09%`/`0.12%`**、鲨鱼鳍 `R_th` **`1.30%`**、瞬态 BIC `tau_1` **`0.11%`**；MPW CMP 密度 `28.73%` 与光学 LVS 故障拦截 `PASS` |
 
 <details>
 <summary><b>展开查看 18 子图四方商业软件对比总图（套件 1–13：MicroRing vs. Lumerical / COMSOL / HFSS 3D）</b></summary>
@@ -72,6 +73,12 @@
 
 ## 核心亮点
 
+- **实验数据反演、通用任意 `.GDS` 2D FDFD、芯片级 MPW 布局/光学 LVS、低温 `SNSPD`/异质 `III-V`/量子噪声与交互教程（`v3.15.0`，`45` 个 MCP 工具，`56` 个前沿模式）**：
+  - **实验测量反演引擎（`lab_data_inversion.py`）**：直接读取实测 VNA Touchstone `.s2p`/`.csv` 去嵌射频封装寄生参数（`Z0`、`n_RF`、`alpha_0`、`alpha_d`、`L_wb`、`C_pad`，误差 `0.09%–0.12%`），从高功率鲨鱼鳍双稳态谱提取热阻 `R_th` 与本征 `Q`（误差 `1.30%`），执行示波器阶跃单/双指数 BIC 判别拟合（`tau_1` 误差 `0.11%`、`t_10_90`、`f_3dB`），并量化 OSA 光谱/相噪实验与仿真残差。
+  - **通用任意版图 2D 全波 TE/TM 麦克斯韦 FDFD（`generic_2d_fdfd.py`）**：`2.5D EIM + SC-PML` 稀疏直接求解器（端口波导贯通吸收层），支持内建原语（`mmi_1x2`、`bend_90`、`y_splitter`、`ring_coupler`）及任意上传 `.GDS` 版图（`1×2 MMI` `0.101 dB`，盲导 `.GDS` 进 Lumerical 3D FDTD 为 `0.174 dB`，差值 `0.074 dB`），前端原生 Viridis 二维场强热图实时绘制。
+  - **芯片级 MPW 整片布局、CMP 虚拟填充与几何光学 LVS（`chip_floorplan_optical_lvs.py`）**：自动生成 `127/250 µm` 光纤阵列端面口、四角套刻对准标记、芯片丝印编号与 CMP 密度合规填充（密度由 `0.25%` 提升至 `28.73%`），内置几何光学 LVS 检查端口连通性、Menger 曲率最小弯曲半径违规与波导网间碰撞。
+  - **低温 `4 K / 10 mK` 光子学、波导集成 `SNSPD`、异质 `III-V-on-Si/SiN` 混成锥与量子损耗/微梳抖动（`cryo_snspd_iiiv_quantum.py`）**：Debye $T^3$ 热光系数塌缩审计、2D-FEM 波导集成 `NbN`/`WSi`/`MoSi` 超导单光子探测器（基于 Jackson 镜像屏蔽去极化微扰，`alpha = 0.943 vs 1.021 dB/µm`，与 COMSOL 6.4 误差 `7.58%` + `.GDS`）、二阶 `Nedelec2×P2` 异质 `III-V-on-Si/SiN` 有源-无源模场过渡锥（窄/宽端 $n_{\mathrm{eff}}$ 与 COMSOL 6.4 误差 `0.025%`/`0.003%` + `.GDS`），以及量子损耗链压缩度/`HOM` 可见度与 `LLE` 孤子微梳 Gordon-Haus/`TRN` 时序抖动（`-124.91 dBc/Hz @ 1 MHz`）。
+  - **Stage-12 交互升级与 4 份交互式 Jupyter 教程**：56 个前沿模式归为 8 大 `<optgroup>` 分类，新增一键 **`⬇ .GDS`**、**`⬇ .CSV`**、**`⬇ .SVG / .s2p`** 导出按钮、4 参数动态栏与二维场热图/OAM 螺旋相位画布，随仓交付 4 份可直接运行的教学 Notebook（`notebooks/01..04_*.ipynb`）。
 - **全套 10 大前沿微环应用实时物理引擎（`v3.14.0`，`41` 个 MCP 工具，`50` 个 Stage-12 模式，5 个全新独立模块）**：
   - **外腔游标可调激光器、自注入锁定（`SIL`）超窄线宽激光器 + 热折射噪声（`TRN`）与集成 `RFOG` 光学陀螺（`mrr_lasers_gyro.py`）**：实时 2D-FEM 求解 `Si3N4`/`SiO2` 模场（与 COMSOL 6.4 误差 `0.031%–0.037%`），覆盖双环游标反射（`11×` 展宽、`75 dB` SMSR、`0.55 kHz` 线宽）、Kondratiev 瑞利背向散射自注入锁定（`500 kHz -> 0.33 Hz` 本征线宽 + `TRN` 噪声谱）以及集成 `RFOG` 萨格纳克标度因子（精确解析 `0.000%`）、锁区死区、克尔非互易漂移与散粒噪声 `ARW` + `.GDS`。
   - **微环微波光子学处理器（`mrr_microwave_photonics.py`）**：多环级联真时延波束成形（`TTD/OBFN`，`474.6 ps`，`DBP = 2.85`）、`36.9 dB` 超深射频陷波滤波器（`RF Gain`/`NF`/`SFDR3`）、光电振荡器 `OEO` Leeson 相噪（`-105.2 dBc/Hz @ 10 kHz`）及全光时域微分器（RMSE `7.87%`）/ 积分器（RMSE `3.03%`）+ `.GDS`。

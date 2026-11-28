@@ -1913,66 +1913,91 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
       <div class="stage-view" id="view-frontier">
         <div class="card">
           <div class="card-head">
-            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite: Nonlinear LLE · CROW/Euler/Sensor/TD-CMT · Quantum/Laser · SWG/PhCR · Piezo SAW/SBS · Nanoantenna TCMT</span>
+            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite (56 Live First-Principles Engines · Zero Canned Presets)</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn sm primary" id="btn-run-frontier" onclick="runFrontierPhysicsUI()" data-i18n="fr_btn_run">▶ Run Frontier Solver</button>
+              <button class="btn sm" id="btn-fr-gds" onclick="exportFrontierGDS()" title="Generate and download foundry .GDS mask for current mode">⬇ .GDS</button>
+              <button class="btn sm" id="btn-fr-csv" onclick="exportFrontierCSV()" title="Export unit-labeled active curve data to .CSV">⬇ .CSV</button>
+              <button class="btn sm" id="btn-fr-svg" onclick="exportFrontierSVGorS2P()" title="Download Touchstone .s2p (EOM) or editable vector .SVG plot">⬇ .SVG / .s2p</button>
             </div>
           </div>
 
           <div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:10px;align-items:end;">
             <div class="form-row" style="margin:0;">
-              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (100% Native First-Principles)</label>
+              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (56 Live Modes · 8 Categories)</label>
               <select id="fr-mode" onchange="onFrontierModeChange()">
-                <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA)</option>
-                <option value="fwm_bs">🌈 4-Wave Cross-Band FWM-BS Quantum Frequency Conversion</option>
-                <option value="shg">✨ χ⁽²⁾ Second-Harmonic Generation (Pump Depletion)</option>
-                <option value="bistability">🦈 Thermal + Kerr Optical Bistability (Shark-Fin Hysteresis)</option>
-                <option value="crow">🔗 High-Order N-Ring Series CROW Filter (Redheffer + Group Delay)</option>
-                <option value="scissor">🧬 High-Order N-Ring Parallel SCISSOR Array (4-Port Unitary)</option>
-                <option value="euler_bend">🌀 Euler Clothoid Racetrack Bend &amp; Lateral Offset</option>
-                <option value="sensor_athermal">🧫 Biosensor / Gas Cavity Enhancement &amp; TiO₂ Athermal</option>
-                <option value="td_cmt_modulator">⚡ Large-Signal TD-CMT Modulator (NRZ/PAM4 + Transient Chirp)</option>
-                <option value="mzi_mrr">🔀 MZI-Coupled Tunable-κ Microring Resonator</option>
-                <option value="photonic_molecule">⚛️ Dual-Ring Photonic Molecule &amp; PT Exceptional Point</option>
-                <option value="quantum_sfwm">🔮 Quantum SFWM Photon Pairs, JSA Schmidt Purity &amp; Squeezing</option>
-                <option value="mrr_laser">💡 Active Rare-Earth (Er) / Heterogeneous InGaAsP MRR Laser</option>
-                <option value="swg">🧱 Sub-Wavelength Grating (SWG) Ring (2nd-Order Rytov + Bloch)</option>
-                <option value="phcr">💎 Photonic Crystal Ring (PhCR) Selective Mode Splitting</option>
-                <option value="saw">🔊 2D Piezoelectric SAW / Lamb S₀ Acousto-Optic MRR</option>
-                <option value="sbs">🌊 2D Solid-Mechanics Forward &amp; Backward SBS Brillouin Gain</option>
-                <option value="nanoantenna_tcmt">📡 Nanoantenna / Metasurface TCMT (MIM / Fano / SEIRA / EP)</option>
-                <option value="twod_material">🧪 2D vdW Materials on MRR (27 Materials: Graphene/BLG · TMDs · α-MoO₃ · MXene · NbOCl₂)</option>
-                <option value="waveguide_pd">⚡ On-Chip Ge-on-Si PIN / MUTC Waveguide Photodetector</option>
-                <option value="oeo_neuron">🧠 On-Chip O-E-O Photodetector → MRM Nonlinear Neuron</option>
-                <option value="psr">🔄 Adiabatic Polarization Splitter-Rotator (PSR: TM₀↔TE₁)</option>
-                <option value="mdm_te1">🔀 Mode-Division Multiplexer &amp; PBS (MDM TE₀↔TE₁/TE₂)</option>
-                <option value="pcm_mrr">💾 Non-Volatile PCM MRR Switch (Sb₂Se₃ / GSST / GST / VO₂)</option>
-                <option value="pcm_pulse">🔥 PCM 2D Transient Thermal SET/RESET Pulse FEM</option>
-                <option value="mrr_weight_bank">🧮 Photonic Neural Net: N×M MRR Weight Bank + Crosstalk</option>
-                <option value="mzi_mesh">🕸️ Coherent Unitary MZI Mesh (Exact Clements / Reck)</option>
-                <option value="wbg">📶 Waveguide Bragg Grating (π-Shifted / Apodized / Chirped)</option>
-                <option value="awg">🌈 Arrayed Waveguide Grating (AWG 1×8 / 1×16 WDM Demux)</option>
-                <option value="pic_netlist">🔌 Native PIC S-Matrix Circuit Netlist (License-Free INTERCONNECT)</option>
-                <option value="inverse_adjoint">🧬 2D-FDFD Exact Adjoint Inverse-Design Y-Branch Optimizer</option>
-                <option value="mrr_ep">🌀 MRR Exceptional Point Suite (Chiral EP2 · Fab-Immune ES · EP3/EP4 · Anti-PT · Encircling)</option>
-                <option value="opa_lidar">📡 Optical Phased Array &amp; 2D Solid-State LiDAR (OPA + SLSR + GDS)</option>
-                <option value="slab_diffractive">🔷 On-Chip 2D Slab Rowland FPR &amp; Trainable Diffractive PDDNN (Live ASM Backprop)</option>
-                <option value="eam_modulator">⚡ Electro-Absorption Modulator (GeSi Airy Franz-Keldysh &amp; InP MQW QCSE)</option>
-                <option value="optical_amplifier">🔊 On-Chip Optical Amplifier (InGaAsP SOA &amp; Er:Si₃N₄ EDWA + ASE NF)</option>
-                <option value="gnlse_ppln">💥 Single-Pass Waveguide Nonlinear: RK4IP GNLSE Supercontinuum &amp; PPLN QPM</option>
-                <option value="routing_crossings">✚ 2D-FDFD MMI Waveguide Crossing, Milton-Burns Taper &amp; PIC Auto-Router</option>
-                <option value="isolator_mems">🧲 Non-Reciprocal Ce:YIG/Spatiotemporal Isolator &amp; Photonic MEMS Pull-In Switch</option>
-                <option value="eom_rf_eye">👁️ EOM RF Packaging (GSG Taper / Wirebond / Flip-Chip) + 100G–400G Eye/BER/TDECQ/FFE</option>
-                <option value="vernier_sil_laser">🔦 External-Cavity Vernier Tunable Laser &amp; Self-Injection-Locked (SIL) Laser + TRN</option>
-                <option value="mrr_gyroscope">🧭 Integrated RFOG Sagnac Optical Gyroscope (Lock-In, Kerr Bias &amp; ARW)</option>
-                <option value="mrr_mwp">📻 MRR Microwave Photonics (TTD/OBFN · RF Notch · OEO · Optical Diff/Integrator)</option>
-                <option value="eo_comb_sfd">🎹 Resonant EO Frequency Comb (1R / Coupled 2R) &amp; Synthetic Frequency Dimension</option>
-                <option value="opo_kerr_ssb">🌀 Kerr SSB Magnet-Free Passive Isolator &amp; Integrated χ⁽³⁾ / χ⁽²⁾ MRR OPO</option>
-                <option value="oam_vortex_mrr">🌪️ Integrated Angular-Grating OAM Vortex Beam MRR Emitter (3D Vector Dipole + GDS)</option>
-                <option value="optomech_transducer">🔬 Cavity Optomechanics (OMIT / Cooling) &amp; Microwave-to-Optical Quantum Transducer</option>
-                <option value="topological_mrr">🛡️ Topological Photonic MRR Lattices (1D SSH Zero-Mode &amp; 2D Hafezi Quantum Hall)</option>
-                <option value="reservoir_switch">🧠 Silicon MRR Photonic Reservoir Computer (XOR / NARMA-10) &amp; N×N Optical Switch Matrix</option>
-                <option value="nanoparticle_dcs">🦠 Single-Nanoparticle Mode-Splitting Sizing &amp; Dual-MRR Comb Spectroscopy (DCS)</option>
+                <optgroup label="1. Nonlinear, Microcombs, OPO &amp; Kerr SSB">
+                  <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA)</option>
+                  <option value="eo_comb_sfd">🎹 Resonant EO Frequency Comb (1R / Coupled 2R) &amp; Synthetic Frequency Dimension</option>
+                  <option value="opo_kerr_ssb">🌀 Kerr SSB Magnet-Free Passive Isolator &amp; Integrated χ⁽³⁾ / χ⁽²⁾ MRR OPO</option>
+                  <option value="fwm_bs">🌈 4-Wave Cross-Band FWM-BS Quantum Frequency Conversion</option>
+                  <option value="shg">✨ χ⁽²⁾ Second-Harmonic Generation (Pump Depletion)</option>
+                  <option value="gnlse_ppln">💥 Single-Pass Waveguide Nonlinear: RK4IP GNLSE Supercontinuum &amp; PPLN QPM</option>
+                  <option value="bistability">🦈 Thermal + Kerr Optical Bistability (Shark-Fin Hysteresis)</option>
+                </optgroup>
+                <optgroup label="2. High-Speed Modulators, Packaging, Lasers &amp; Amplifiers">
+                  <option value="eom_rf_eye">👁️ EOM RF Packaging (GSG Taper / Wirebond / Flip-Chip) + 100G–400G Eye/BER/TDECQ/FFE</option>
+                  <option value="eam_modulator">⚡ Electro-Absorption Modulator (GeSi Airy Franz-Keldysh &amp; InP MQW QCSE)</option>
+                  <option value="td_cmt_modulator">⚡ Large-Signal TD-CMT Modulator (NRZ/PAM4 + Transient Chirp)</option>
+                  <option value="vernier_sil_laser">🔦 External-Cavity Vernier Tunable Laser &amp; Self-Injection-Locked (SIL) Laser + TRN</option>
+                  <option value="mrr_laser">💡 Active Rare-Earth (Er) / Heterogeneous InGaAsP MRR Laser</option>
+                  <option value="optical_amplifier">🔊 On-Chip Optical Amplifier (InGaAsP SOA &amp; Er:Si₃N₄ EDWA + ASE NF)</option>
+                  <option value="heterogeneous_iiiv">🧬 Heterogeneous III-V-on-Si/SiN Hybrid Active-Passive Mode Taper (2D-FEM Γ_MQW)</option>
+                </optgroup>
+                <optgroup label="3. Microwave Photonics, Gyroscopes &amp; Acousto-Optics">
+                  <option value="mrr_mwp">📻 MRR Microwave Photonics (TTD/OBFN · RF Notch · OEO · Optical Diff/Integrator)</option>
+                  <option value="mrr_gyroscope">🧭 Integrated RFOG Sagnac Optical Gyroscope (Lock-In, Kerr Bias &amp; ARW)</option>
+                  <option value="saw">🔊 2D Piezoelectric SAW / Lamb S₀ Acousto-Optic MRR</option>
+                  <option value="sbs">🌊 2D Solid-Mechanics Forward &amp; Backward SBS Brillouin Gain</option>
+                </optgroup>
+                <optgroup label="4. Quantum, Cryogenic 4 K / SNSPD, Optomechanics, EP &amp; Topology">
+                  <option value="cryo_snspd">❄️ Cryogenic 4 K/10 mK Tuning Audit &amp; 2D-FEM Waveguide SNSPD (NbN/WSi/MoSi)</option>
+                  <option value="quantum_loss_jitter">📉 Quantum Squeezing/HOM Loss-Chain &amp; LLE Microcomb Quantum Timing Jitter</option>
+                  <option value="quantum_sfwm">🔮 Quantum SFWM Photon Pairs, JSA Schmidt Purity &amp; Squeezing</option>
+                  <option value="optomech_transducer">🔬 Cavity Optomechanics (OMIT / Cooling) &amp; Microwave-to-Optical Quantum Transducer</option>
+                  <option value="mrr_ep">🌀 MRR Exceptional Point Suite (Chiral EP2 · Fab-Immune ES · EP3/EP4 · Anti-PT · Encircling)</option>
+                  <option value="topological_mrr">🛡️ Topological Photonic MRR Lattices (1D SSH Zero-Mode &amp; 2D Hafezi Quantum Hall)</option>
+                  <option value="oam_vortex_mrr">🌪️ Integrated Angular-Grating OAM Vortex Beam MRR Emitter (3D Vector Dipole + GDS)</option>
+                  <option value="photonic_molecule">⚛️ Dual-Ring Photonic Molecule &amp; PT Exceptional Point</option>
+                </optgroup>
+                <optgroup label="5. Photonic AI, Optical Computing &amp; Switch Fabrics">
+                  <option value="reservoir_switch">🧠 Silicon MRR Photonic Reservoir Computer (XOR / NARMA-10) &amp; N×N Optical Switch Matrix</option>
+                  <option value="mrr_weight_bank">🧮 Photonic Neural Net: N×M MRR Weight Bank + Crosstalk</option>
+                  <option value="mzi_mesh">🕸️ Coherent Unitary MZI Mesh (Exact Clements / Reck)</option>
+                  <option value="slab_diffractive">🔷 On-Chip 2D Slab Rowland FPR &amp; Trainable Diffractive PDDNN (Live ASM Backprop)</option>
+                  <option value="oeo_neuron">🧠 On-Chip O-E-O Photodetector → MRM Nonlinear Neuron</option>
+                  <option value="pcm_mrr">💾 Non-Volatile PCM MRR Switch (Sb₂Se₃ / GSST / GST / VO₂)</option>
+                  <option value="pcm_pulse">🔥 PCM 2D Transient Thermal SET/RESET Pulse FEM</option>
+                </optgroup>
+                <optgroup label="6. Full-Wave 2D FDFD, Inverse Design, Routing &amp; Chip MPW Sign-Off">
+                  <option value="generic_2d_fdfd">🧲 Universal Arbitrary-Layout 2D Full-Wave TE/TM FDFD (Primitives or Uploaded .GDS)</option>
+                  <option value="mpw_floorplan">🏭 Chip-Level MPW Die Floorplan (127 µm Fiber Array + CMP Dummy Fill) &amp; Optical LVS</option>
+                  <option value="inverse_adjoint">🧬 2D-FDFD Exact Adjoint Inverse-Design Y-Branch Optimizer</option>
+                  <option value="pic_netlist">🔌 Native PIC S-Matrix Circuit Netlist (License-Free INTERCONNECT)</option>
+                  <option value="routing_crossings">✚ 2D-FDFD MMI Waveguide Crossing, Milton-Burns Taper &amp; PIC Auto-Router</option>
+                  <option value="opa_lidar">📡 Optical Phased Array &amp; 2D Solid-State LiDAR (OPA + SLSR + GDS)</option>
+                  <option value="isolator_mems">🧲 Non-Reciprocal Ce:YIG/Spatiotemporal Isolator &amp; Photonic MEMS Pull-In Switch</option>
+                </optgroup>
+                <optgroup label="7. Passive Filters, Detectors, Polarization, MDM, SWG &amp; PhCR">
+                  <option value="crow">🔗 High-Order N-Ring Series CROW Filter (Redheffer + Group Delay)</option>
+                  <option value="scissor">🧬 High-Order N-Ring Parallel SCISSOR Array (4-Port Unitary)</option>
+                  <option value="euler_bend">🌀 Euler Clothoid Racetrack Bend &amp; Lateral Offset</option>
+                  <option value="mzi_mrr">🔀 MZI-Coupled Tunable-κ Microring Resonator</option>
+                  <option value="waveguide_pd">⚡ On-Chip Ge-on-Si PIN / MUTC Waveguide Photodetector</option>
+                  <option value="psr">🔄 Adiabatic Polarization Splitter-Rotator (PSR: TM₀↔TE₁)</option>
+                  <option value="mdm_te1">🔀 Mode-Division Multiplexer &amp; PBS (MDM TE₀↔TE₁/TE₂)</option>
+                  <option value="wbg">📶 Waveguide Bragg Grating (π-Shifted / Apodized / Chirped)</option>
+                  <option value="awg">🌈 Arrayed Waveguide Grating (AWG 1×8 / 1×16 WDM Demux)</option>
+                  <option value="swg">🧱 Sub-Wavelength Grating (SWG) Ring (2nd-Order Rytov + Bloch)</option>
+                  <option value="phcr">💎 Photonic Crystal Ring (PhCR) Selective Mode Splitting</option>
+                </optgroup>
+                <optgroup label="8. Lab Data Inversion, Biosensing, Dual-Comb &amp; 2D vdW Materials">
+                  <option value="lab_inversion">📊 Lab Data Inversion Suite (VNA .s2p De-Embed · Shark-Fin R_th · Step BIC · OSA Overlay)</option>
+                  <option value="nanoparticle_dcs">🦠 Single-Nanoparticle Mode-Splitting Sizing &amp; Dual-MRR Comb Spectroscopy (DCS)</option>
+                  <option value="sensor_athermal">🧫 Biosensor / Gas Cavity Enhancement &amp; TiO₂ Athermal</option>
+                  <option value="twod_material">🧪 2D vdW Materials on MRR (27 Materials: Graphene/BLG · TMDs · α-MoO₃ · MXene · NbOCl₂)</option>
+                  <option value="nanoantenna_tcmt">📡 Nanoantenna / Metasurface TCMT (MIM / Fano / SEIRA / EP)</option>
+                </optgroup>
               </select>
             </div>
             <div class="form-row" style="margin:0;">
@@ -1987,6 +2012,17 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
               <label id="fr-lbl-p2">Primary Parameter 2</label>
               <input id="fr-p2" type="number" step="any" value="25"/>
             </div>
+          </div>
+          <div id="fr-extra-row" style="display:none;grid-template-columns:1fr 1fr 2fr;gap:10px;align-items:end;margin-top:8px;">
+            <div class="form-row" style="margin:0;">
+              <label id="fr-lbl-p3">Extra Parameter 3</label>
+              <input id="fr-p3" type="number" step="any" value="0"/>
+            </div>
+            <div class="form-row" style="margin:0;">
+              <label id="fr-lbl-p4">Extra Parameter 4</label>
+              <input id="fr-p4" type="number" step="any" value="0"/>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);" id="fr-extra-hint">All parameters re-solve live governing equations from scratch.</div>
           </div>
         </div>
 
@@ -7015,16 +7051,70 @@ function onFrontierModeChange(skipRun) {
     setOpts([['nanoparticle_sizing', 'Single-Nanoparticle / Virus Self-Referenced Mode-Splitting Sizing'], ['dual_comb_HCN', 'Dual-MRR Comb Absorption Spectroscopy (HCN 1542 nm)'], ['dual_comb_CO2', 'Dual-MRR Comb Absorption Spectroscopy (CO₂ 1572 nm)'], ['dual_comb_CH4', 'Dual-MRR Comb Absorption Spectroscopy (CH₄ 1653 nm)']]);
     lblP1.textContent = 'Particle Radius a [nm] / Conc [ppm]'; p1.value = '45';
     lblP2.textContent = 'Particle n / Δf_rep [MHz]'; p2.value = '1.59';
+  } else if (mode === 'lab_inversion') {
+    lblSub.textContent = 'Lab Inversion Engine';
+    setOpts([['vna_s2p_deembed', 'VNA .s2p RF De-Embedding (Z₀, n_RF, α, L_wb, C_pad)'], ['sharkfin_fit', 'High-Power Shark-Fin Bistability R_th & Q Fitter'], ['transient_step_fit', 'Oscilloscope Transient Step Bi-Exp BIC Fitter'], ['lab_vs_sim_overlay', 'OSA / Phase-Noise Lab-vs-Sim Residual Overlay']]);
+    lblP1.textContent = 'L_elec [mm] / P_in [mW]'; p1.value = '5';
+    lblP2.textContent = 'Noise σ (Demo)'; p2.value = '0.008';
+  } else if (mode === 'generic_2d_fdfd') {
+    lblSub.textContent = '2D Full-Wave Structure';
+    setOpts([['mmi_1x2', 'Compact 1×2 Self-Imaging MMI Splitter (TE 2D-FDFD)'], ['bend_90', 'Sharp 90° Micro-Bend Radiation & S11 Audit'], ['y_splitter', 'Compact S-Bend 1×2 Y-Branch Splitter'], ['ring_coupler', 'Single-Pass Bus-to-Ring Coupler Cutout']]);
+    lblP1.textContent = 'MMI L / Bend R / Gap [µm]'; p1.value = '4.7';
+    lblP2.textContent = 'Wavelength [nm]'; p2.value = '1550';
+  } else if (mode === 'mpw_floorplan') {
+    lblSub.textContent = 'MPW Sign-Off Engine';
+    setOpts([['mpw_floorplan', 'MPW Die Floorplan (127 µm Fiber Array + CMP Dummy Fill)'], ['optical_lvs', 'Geometric Optical LVS (Connectivity + Min Bend R + Collisions)']]);
+    lblP1.textContent = 'Die Width [µm] / Min R [µm]'; p1.value = '1200';
+    lblP2.textContent = 'Die Height [µm] / Pitch [µm]'; p2.value = '900';
+  } else if (mode === 'cryo_snspd') {
+    lblSub.textContent = 'Cryo / SNSPD Engine';
+    setOpts([['NbN', 'Waveguide NbN Hairpin SNSPD (2D-FEM α, SDE, L_k, Jitter)'], ['WSi', 'Waveguide WSi Hairpin SNSPD (High η_int = 98%)'], ['MoSi', 'Waveguide MoSi Hairpin SNSPD'], ['cryo_tuning_audit', 'Cryogenic 4 K / 10 mK Debye dn/dT & P_π Collapse Audit']]);
+    lblP1.textContent = 'L_det [µm] / Temp T [K]'; p1.value = '35';
+    lblP2.textContent = 't_nw [nm] / Cooling [mW]'; p2.value = '6';
+  } else if (mode === 'heterogeneous_iiiv') {
+    lblSub.textContent = 'Passive Lower Core';
+    setOpts([['Si', 'Heterogeneous InP/MQW-on-220nm SOI Hybrid Taper'], ['Si3N4', 'Heterogeneous InP/MQW-on-Si₃N₄ Hybrid Taper']]);
+    lblP1.textContent = 'Bonding SiO₂ [nm]'; p1.value = '50';
+    lblP2.textContent = 'III-V Slab H [µm]'; p2.value = '0.21';
+  } else if (mode === 'quantum_loss_jitter') {
+    lblSub.textContent = 'Quantum / Noise Engine';
+    setOpts([['quantum_loss_chain', 'Quantum Squeezing & HOM Visibility Loss-Chain Audit'], ['microcomb_timing_jitter', 'LLE Soliton Microcomb Gordon-Haus + TRN Timing Jitter']]);
+    lblP1.textContent = 'On-Chip Sq [dB] / R [µm]'; p1.value = '10';
+    lblP2.textContent = 'Coupling Loss [dB] / τ [fs]'; p2.value = '0.8';
   } else {
     lblSub.textContent = 'Nanoantenna Mode';
     setOpts([['seira_molecular', 'SEIRA Molecular (Au MIM + PMMA 1730 cm⁻¹)'], ['mim_absorber', '1-Port MIM Perfect Absorber'], ['fano_eit_qbic', '2-Mode Fano / EIT / q-BIC Metasurface'], ['metasurface_ep', 'Exceptional Point Coupled Metasurface']]);
     lblP1.textContent = 'Resonance ν₀ [cm⁻¹]'; p1.value = '1730';
     lblP2.textContent = 'Coupling g [cm⁻¹]'; p2.value = '18';
   }
+  const exRow = document.getElementById('fr-extra-row');
+  const lblP3 = document.getElementById('fr-lbl-p3'), p3 = document.getElementById('fr-p3');
+  const lblP4 = document.getElementById('fr-lbl-p4'), p4 = document.getElementById('fr-p4');
+  if (exRow) {
+    if (mode === 'eom_rf_eye') {
+      exRow.style.display = 'grid';
+      lblP3.textContent = 'Wirebond L [µm]'; p3.value = '350';
+      lblP4.textContent = 'SMF-28 Fiber [km]'; p4.value = '0';
+    } else if (mode === 'generic_2d_fdfd') {
+      exRow.style.display = 'grid';
+      lblP3.textContent = 'Grid dx [µm]'; p3.value = '0.065';
+      lblP4.textContent = 'Wavelength Pts'; p4.value = '5';
+    } else if (mode === 'cryo_snspd') {
+      exRow.style.display = 'grid';
+      lblP3.textContent = 'Nanowire W [nm]'; p3.value = '100';
+      lblP4.textContent = 'Spacer SiO₂ [nm]'; p4.value = '10';
+    } else if (mode === 'oam_vortex_mrr') {
+      exRow.style.display = 'grid';
+      lblP3.textContent = 'Tooth Depth [µm]'; p3.value = '0.065';
+      lblP4.textContent = 'Bus Gap [µm]'; p4.value = '0.16';
+    } else {
+      exRow.style.display = 'none';
+    }
+  }
   if (!skipRun) runFrontierPhysicsUI();
 }
 
-async function runFrontierPhysicsUI() {
+async function runFrontierPhysicsUI(extraOpts) {
   if (frontierBusy) return;
   frontierBusy = true;
   const btn = document.getElementById('btn-run-frontier');
@@ -7195,7 +7285,52 @@ async function runFrontierPhysicsUI() {
   } else if (mode === 'nanoparticle_dcs') {
     if (sub1 === 'nanoparticle_sizing') { body.mode = 'nanoparticle_sizing'; body.particle_radius_nm = Math.max(5, v1); body.particle_n = Math.max(1.35, v2); }
     else { body.mode = 'dual_comb_spectroscopy'; body.gas_species = sub1.split('_')[2] || 'HCN'; body.gas_concentration_ppm = Math.max(50, v1 > 100 ? v1 : 2000); body.delta_f_rep_mhz = Math.max(0.5, v2 > 1.8 ? v2 : 5.0); }
+  } else if (mode === 'lab_inversion') {
+    body.mode = sub1;
+    if (sub1 === 'sharkfin_fit') body.input_power_mw = Math.max(1, v1);
+    else body.electrode_length_mm = Math.max(0.5, v1);
+    body.synthetic_noise_std = Math.max(0, Math.min(0.2, v2));
+  } else if (mode === 'generic_2d_fdfd') {
+    body.structure = sub1; body.wavelength_nm = Math.max(450, v2);
+    if (sub1 === 'bend_90') body.bend_radius_um = Math.max(1.5, v1);
+    else if (sub1 === 'ring_coupler') body.coupler_gap_um = Math.max(0.10, v1 < 1.5 ? v1 : 0.20);
+    else body.mmi_length_um = Math.max(2.5, v1);
+    const v3 = parseFloat(document.getElementById('fr-p3')?.value || '0.065');
+    const v4 = parseInt(document.getElementById('fr-p4')?.value || '5', 10);
+    if (!isNaN(v3) && v3 >= 0.04) body.grid_dx_um = v3;
+    if (!isNaN(v4) && v4 >= 1) body.num_wavelengths = Math.min(11, v4);
+  } else if (mode === 'mpw_floorplan') {
+    body.mode = sub1;
+    if (sub1 === 'optical_lvs') { body.min_bend_radius_um = Math.max(1.0, v1 < 100 ? v1 : 5.0); }
+    else { body.die_width_um = Math.max(600, v1); body.die_height_um = Math.max(500, v2); }
+  } else if (mode === 'cryo_snspd') {
+    if (sub1 === 'cryo_tuning_audit') { body.mode = 'cryo_tuning_audit'; body.temperature_k = Math.max(0.01, v1 < 300 ? v1 : 4.0); body.cooling_power_mw = Math.max(0.01, v2 > 0 ? v2 : 100.0); }
+    else {
+      body.mode = 'waveguide_snspd'; body.snspd_material = sub1; body.detector_length_um = Math.max(5, v1); body.nanowire_thickness_nm = Math.max(3, v2);
+      const v3 = parseFloat(document.getElementById('fr-p3')?.value || '100');
+      const v4 = parseFloat(document.getElementById('fr-p4')?.value || '10');
+      if (!isNaN(v3)) body.nanowire_width_nm = Math.max(40, v3);
+      if (!isNaN(v4)) body.spacer_thickness_nm = Math.max(0, v4);
+    }
+  } else if (mode === 'heterogeneous_iiiv') {
+    body.si_material = sub1; body.bonding_oxide_nm = Math.max(10, v1); body.iiiv_height_um = Math.max(0.10, v2);
+  } else if (mode === 'quantum_loss_jitter') {
+    body.mode = sub1;
+    if (sub1 === 'microcomb_timing_jitter') { body.ring_radius_um = Math.max(20, v1 > 15 ? v1 : 228); body.soliton_pulse_fwhm_fs = Math.max(15, v2 > 10 ? v2 : 65); }
+    else { body.onchip_squeezing_db = Math.max(0.5, v1); body.chip_to_fiber_loss_db = Math.max(0, v2); }
   }
+  if (mode === 'eom_rf_eye') {
+    const v3 = parseFloat(document.getElementById('fr-p3')?.value || '350');
+    const v4 = parseFloat(document.getElementById('fr-p4')?.value || '0');
+    if (!isNaN(v3) && v3 >= 50) body.wirebond_length_um = v3;
+    if (!isNaN(v4) && v4 >= 0) body.fiber_length_km = v4;
+  } else if (mode === 'oam_vortex_mrr') {
+    const v3 = parseFloat(document.getElementById('fr-p3')?.value || '0.065');
+    const v4 = parseFloat(document.getElementById('fr-p4')?.value || '0.16');
+    if (!isNaN(v3) && v3 > 0.01) body.grating_tooth_depth_um = v3;
+    if (!isNaN(v4) && v4 >= 0.08) body.bus_gap_um = v4;
+  }
+  if (extraOpts && typeof extraOpts === 'object') Object.assign(body, extraOpts);
 
   try {
     document.getElementById('spec-status').textContent = 'Solving Frontier Physics (' + mode + ')...';
@@ -7231,8 +7366,22 @@ function renderFrontierResult(d) {
   const curves = d.spectrum || d.curves || d.traces || d.dispersion || d;
   const pickPair = (obj) => {
     if (!obj || typeof obj !== 'object') return null;
-    const xKeys = ['wavenumber_cm1', 'wavelength_nm', 'detuning_ghz', 'freq_ghz', 'mode_index_mu', 'time_ps', 'time_ns', 'phi_mzi_rad', 'pump_power_mw', 'pump_drive', 'z_um', 's_um', 'theta_rad'];
-    const yKeys = ['absorbance', 'reflectance', 'transmittance', 'thru_dB', 'drop_dB', 'power_dBm', 'D_int_GHz', 'group_delay_ps', 'intensity_norm', 'output_power_mw', 'transmission', 'efficiency_pct', 'Q_loaded', 'ux_norm', 'uy_norm', 'delta_R_pct', 'chirp_GHz', 'split_GHz'];
+    const xKeys = [
+      'wavenumber_cm1', 'wavelength_nm', 'detuning_ghz', 'detuning_pm', 'freq_ghz', 'rf_freq_GHz', 'freq_offset_Hz',
+      'optical_freq_GHz', 'mode_index_mu', 'time_ps', 'time_ns', 'time_us', 'phi_mzi_rad', 'phi_deg', 'theta_deg',
+      'theta_rad', 'pump_power_mw', 'pump_power_mW', 'pump_drive', 'rotation_deg_per_s', 'temperature_K',
+      'detector_length_um', 'si_width_um', 'y_position_um', 'total_loss_dB', 'test_symbol_index', 'z_um', 's_um'
+    ];
+    const yKeys = [
+      'absorbance', 'reflectance', 'transmittance', 'thru_dB', 'drop_dB', 'power_dBm', 'D_int_GHz', 'group_delay_ps',
+      'intensity_norm', 'output_power_mw', 'transmission', 'efficiency_pct', 'Q_loaded', 'ux_norm', 'uy_norm',
+      'delta_R_pct', 'chirp_GHz', 'split_GHz', 'vernier_reflection_dB', 'S_df_total_Hz2_per_Hz', 'sagnac_beat_locked_kHz',
+      'phase_noise_dBc_Hz', 'total_phase_noise_dBc_Hz', 'isolation_dB', 'farfield_intensity_norm', 'phase_Ephi_deg',
+      'mrr_output', 'ideal_calculus', 'mrr_reservoir_pred', 'target_y', 'S21_measured_dB', 'S21_fitted_dB',
+      'S21_deembedded_dB', 'T_measured', 'T_sharkfin_fit', 'measured_trace', 'fitted_trace', 'lab_measured',
+      'simulation_model', 'total_transmission_dB', 'reflection_S11_dB', 'local_pattern_density_pct',
+      'onchip_absorption_pct', 'SDE_pct', 'TO_P_pi_mW', 'gamma_IIIV_pct', 'gamma_Si_pct', 'measured_squeezing_dB'
+    ];
     let xk = xKeys.find(k => Array.isArray(obj[k]) && obj[k].length > 1);
     if (!xk) xk = Object.keys(obj).find(k => Array.isArray(obj[k]) && obj[k].length > 2 && typeof obj[k][0] === 'number');
     if (!xk) return null;
@@ -7256,7 +7405,15 @@ function renderFrontierResult(d) {
       x: p1.x, y: (d.spectrum || d.curves || d.traces || d)[yk] || p1.x.map(() => 0), color: palette[idx % 4], label: yk
     })), p1.xk, p1.ys[0]);
   }
-  if (d.eye_diagram_eq && Array.isArray(d.eye_diagram_eq.traces_mA) && d.eye_diagram_eq.traces_mA.length) {
+  if (d.field_2d && Array.isArray(d.field_2d.intensity_norm) && d.field_2d.intensity_norm.length) {
+    document.getElementById('fr-plot2-title').textContent = d.field_2d.title || `${d.analysis || 'Frontier'} · 2D Field Intensity`;
+    drawHeatmapPlot('cv-frontier-aux', d.field_2d.intensity_norm, d.field_2d.x_um || [], d.field_2d.y_um || []);
+  } else if (d.azimuthal_ring && Array.isArray(d.azimuthal_ring.phi_deg) && d.azimuthal_ring.phi_deg.length) {
+    document.getElementById('fr-plot2-title').textContent = `${d.analysis || 'OAM'} · Azimuthal Helical Phase Winding (ℓ=${m.OAM_topological_charge_ell ?? '—'})`;
+    drawLinePlot('cv-frontier-aux', [
+      { x: d.azimuthal_ring.phi_deg, y: d.azimuthal_ring.phase_Ephi_deg, color: '#a78bfa', label: 'arg(E_φ) [deg]' }
+    ], 'Azimuthal Angle φ [deg]', 'Helical Phase [deg]');
+  } else if (d.eye_diagram_eq && Array.isArray(d.eye_diagram_eq.traces_mA) && d.eye_diagram_eq.traces_mA.length) {
     const tUi = d.eye_diagram_eq.t_ui || [];
     const trs = d.eye_diagram_eq.traces_mA.slice(0, 36).map((tr, idx) => ({
       x: tUi, y: tr, color: idx % 2 === 0 ? 'rgba(56,189,248,0.55)' : 'rgba(52,211,153,0.45)', label: idx === 0 ? 'Equalized Eye (2-UI)' : ''
@@ -7283,6 +7440,90 @@ function renderFrontierResult(d) {
       <td style="font-family:monospace;color:#38bdf8;">${fmtV(m[k])}</td>
       <td style="color:var(--text-muted);">${d.analysis || 'frontier'}</td>
     </tr>`).join('');
+}
+
+function drawHeatmapPlot(canvasId, z2d, xArr, yArr) {
+  const cv = document.getElementById(canvasId);
+  if (!cv || !Array.isArray(z2d) || !z2d.length) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width = cv.clientWidth || 520;
+  const H = cv.height = cv.clientHeight || 250;
+  ctx.fillStyle = '#090e1a';
+  ctx.fillRect(0, 0, W, H);
+  const padL = 46, padR = 16, padT = 14, padB = 32;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const ny = z2d.length, nx = z2d[0].length || 1;
+  let zmax = 1e-12;
+  for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) if (z2d[r][c] > zmax) zmax = z2d[r][c];
+  const cw = pw / nx, ch = ph / ny;
+  // Viridis-like perceptually uniform LUT
+  const cmap = (t) => {
+    const v = Math.max(0, Math.min(1, t));
+    const R = Math.round(255 * Math.min(1, Math.max(0, 0.27 + 1.45 * v * v - 0.72 * v * v * v)));
+    const G = Math.round(255 * Math.min(1, Math.max(0, 0.02 + 0.96 * v)));
+    const B = Math.round(255 * Math.min(1, Math.max(0, 0.33 + 0.55 * Math.sin(Math.PI * v) - 0.30 * v)));
+    return `rgb(${R},${G},${B})`;
+  };
+  for (let r = 0; r < ny; r++) {
+    for (let c = 0; c < nx; c++) {
+      ctx.fillStyle = cmap(Math.sqrt(Math.max(0, z2d[r][c] / zmax)));
+      ctx.fillRect(padL + c * cw, padT + (ny - 1 - r) * ch, Math.ceil(cw + 0.5), Math.ceil(ch + 0.5));
+    }
+  }
+  ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.strokeRect(padL, padT, pw, ph);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+  const xl = xArr.length ? `${xArr[0]} .. ${xArr[xArr.length - 1]} µm` : 'X [µm]';
+  ctx.fillText(xl, padL + 0.5 * pw, H - 8);
+  ctx.save(); ctx.translate(14, padT + 0.5 * ph); ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yArr.length ? `${yArr[0]} .. ${yArr[yArr.length - 1]} µm` : 'Y [µm]', 0, 0);
+  ctx.restore();
+}
+
+async function exportFrontierGDS() {
+  await runFrontierPhysicsUI({ export_gds: true });
+  const d = lastFrontierResult;
+  if (d && d.gds_download_url) {
+    window.open(d.gds_download_url, '_blank');
+  } else {
+    document.getElementById('spec-status').textContent = 'Note: Current Frontier mode is analytical/no-mask (no .GDS geometry).';
+  }
+}
+
+function exportFrontierCSV() {
+  const d = lastFrontierResult;
+  if (!d) return;
+  const src = d.spectrum || d.curves || d.traces || d.dispersion || d;
+  const arrKeys = Object.keys(src).filter(k => Array.isArray(src[k]) && src[k].length > 1 && typeof src[k][0] === 'number');
+  if (!arrKeys.length) return;
+  const n = src[arrKeys[0]].length;
+  const rows = [arrKeys.join(',')];
+  for (let i = 0; i < n; i++) rows.push(arrKeys.map(k => src[k][i] ?? '').join(','));
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `MicroRing_${d.analysis || 'frontier'}_data.csv`;
+  a.click();
+}
+
+function exportFrontierSVGorS2P() {
+  const d = lastFrontierResult;
+  if (!d) return;
+  if (d.s2p_download_url) { window.open(d.s2p_download_url, '_blank'); return; }
+  const src = d.spectrum || d.curves || d.traces || d;
+  const arrKeys = Object.keys(src).filter(k => Array.isArray(src[k]) && src[k].length > 2 && typeof src[k][0] === 'number');
+  if (arrKeys.length < 2) return;
+  const x = src[arrKeys[0]], y = src[arrKeys[1]];
+  const xmin = Math.min(...x), xmax = Math.max(...x), ymin = Math.min(...y), ymax = Math.max(...y);
+  const W = 680, H = 360, pL = 62, pR = 24, pT = 30, pB = 46;
+  const sx = (v) => pL + ((v - xmin) / Math.max(xmax - xmin, 1e-12)) * (W - pL - pR);
+  const sy = (v) => (H - pB) - ((v - ymin) / Math.max(ymax - ymin, 1e-12)) * (H - pT - pB);
+  const pts = x.map((xv, i) => `${sx(xv).toFixed(2)},${sy(y[i]).toFixed(2)}`).join(' ');
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#ffffff;font-family:Arial,sans-serif;">\n  <rect x="${pL}" y="${pT}" width="${W - pL - pR}" height="${H - pT - pB}" fill="none" stroke="#111827" stroke-width="1.2"/>\n  <polyline fill="none" stroke="#0072B2" stroke-width="2" points="${pts}"/>\n  <text x="${W / 2}" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#111827">${d.analysis || 'MicroRing Studio'} — ${arrKeys[1]}</text>\n  <text x="${W / 2}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#111827">${arrKeys[0]}</text>\n  <text x="16" y="${H / 2}" text-anchor="middle" font-size="11" fill="#111827" transform="rotate(-90 16 ${H / 2})">${arrKeys[1]}</text>\n</svg>`;
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `MicroRing_${d.analysis || 'frontier'}.svg`;
+  a.click();
 }
 
 // ==================== BOOTSTRAP ====================

@@ -165,6 +165,17 @@ from .mrr_reservoir_switch_sensing import (
     simulate_mrr_nanoparticle_and_dcs,
     simulate_mrr_reservoir_and_switch,
 )
+from .lab_data_inversion import LabInversionConfig, simulate_lab_data_inversion
+from .generic_2d_fdfd import Generic2DFDFDConfig, simulate_generic_2d_fdfd
+from .chip_floorplan_optical_lvs import MPWFloorplanConfig, simulate_chip_floorplan_or_optical_lvs
+from .cryo_snspd_iiiv_quantum import (
+    CryoSNSPDConfig,
+    HeterogeneousIIIVConfig,
+    QuantumLossJitterConfig,
+    simulate_cryo_photonics_and_snspd,
+    simulate_heterogeneous_iiiv_taper,
+    simulate_quantum_loss_chain_and_comb_jitter,
+)
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1596,7 +1607,24 @@ async def api_nonlinear_lle(request: Request) -> JSONResponse:
 
 
 def _advanced_frontier_sync(payload: dict) -> dict:
+    GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     analysis = str(payload.get("analysis") or "high_order_filter").lower().strip()
+    want_gds = bool(payload.get("export_gds"))
+    if want_gds and not payload.get("export_gds_path"):
+        payload = dict(payload)
+        payload["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_Frontier_{re.sub(r'[^a-zA-Z0-9_]+', '_', analysis)}.gds")
+
+    def _attach_downloads(res: dict) -> dict:
+        m = res.get("metrics") or {}
+        gp = m.get("gds_path") or res.get("gds_path")
+        if gp and Path(str(gp)).is_file():
+            res["gds_download_url"] = f"/api/download_file?name={Path(str(gp)).name}"
+        rf_p = res.get("rf_packaging") or {}
+        if rf_p.get("touchstone_s2p"):
+            s2p_f = GDS_EXPORT_DIR / f"MicroRing_EOM_{m.get('launch_type', 'gsg')}.s2p"
+            s2p_f.write_text(rf_p["touchstone_s2p"], encoding="utf-8")
+            res["s2p_download_url"] = f"/api/download_file?name={s2p_f.name}"
+        return res
     if analysis in ("high_order_filter", "crow", "scissor"):
         kw = _filter_dataclass_kwargs(HighOrderFilterConfig, payload)
         if analysis in ("crow", "scissor") and "architecture" not in kw:
@@ -1788,14 +1816,51 @@ def _advanced_frontier_sync(payload: dict) -> dict:
         kw = _filter_dataclass_kwargs(MRRSensingSpecConfig, payload)
         if analysis != "nanoparticle_dcs" and "mode" not in kw:
             kw["mode"] = analysis
-        return {"analysis": "nanoparticle_dcs", **simulate_mrr_nanoparticle_and_dcs(MRRSensingSpecConfig(**kw))}
-    return _nonlinear_lle_sync(payload)
+        return _attach_downloads({"analysis": "nanoparticle_dcs", **simulate_mrr_nanoparticle_and_dcs(MRRSensingSpecConfig(**kw))})
+    if analysis in ("lab_inversion", "vna_s2p_deembed", "sharkfin_fit", "transient_step_fit", "lab_vs_sim_overlay"):
+        kw = _filter_dataclass_kwargs(LabInversionConfig, payload)
+        if analysis != "lab_inversion" and "mode" not in kw:
+            kw["mode"] = analysis
+        return _attach_downloads({"analysis": "lab_inversion", **simulate_lab_data_inversion(LabInversionConfig(**kw))})
+    if analysis in ("generic_2d_fdfd", "fdfd_2d", "gds_fdfd"):
+        kw = _filter_dataclass_kwargs(Generic2DFDFDConfig, payload)
+        return _attach_downloads({"analysis": "generic_2d_fdfd", **simulate_generic_2d_fdfd(Generic2DFDFDConfig(**kw))})
+    if analysis in ("mpw_floorplan", "optical_lvs", "chip_floorplan"):
+        kw = _filter_dataclass_kwargs(MPWFloorplanConfig, payload)
+        if analysis == "optical_lvs" and "mode" not in kw:
+            kw["mode"] = "optical_lvs"
+        return _attach_downloads({"analysis": "mpw_floorplan", **simulate_chip_floorplan_or_optical_lvs(MPWFloorplanConfig(**kw))})
+    if analysis in ("cryo_snspd", "waveguide_snspd", "cryo_tuning_audit", "snspd"):
+        kw = _filter_dataclass_kwargs(CryoSNSPDConfig, payload)
+        if analysis == "cryo_tuning_audit" and "mode" not in kw:
+            kw["mode"] = "cryo_tuning_audit"
+        return _attach_downloads({"analysis": "cryo_snspd", **simulate_cryo_photonics_and_snspd(CryoSNSPDConfig(**kw))})
+    if analysis in ("heterogeneous_iiiv", "iiiv_taper", "hybrid_iiiv"):
+        kw = _filter_dataclass_kwargs(HeterogeneousIIIVConfig, payload)
+        return _attach_downloads({"analysis": "heterogeneous_iiiv", **simulate_heterogeneous_iiiv_taper(HeterogeneousIIIVConfig(**kw))})
+    if analysis in ("quantum_loss_jitter", "quantum_loss_chain", "microcomb_timing_jitter"):
+        kw = _filter_dataclass_kwargs(QuantumLossJitterConfig, payload)
+        if analysis != "quantum_loss_jitter" and "mode" not in kw:
+            kw["mode"] = analysis
+        return _attach_downloads({"analysis": "quantum_loss_jitter", **simulate_quantum_loss_chain_and_comb_jitter(QuantumLossJitterConfig(**kw))})
+    return _attach_downloads(_nonlinear_lle_sync(payload))
 
 
 async def api_frontier_physics(request: Request) -> JSONResponse:
     try:
         payload = await request.json()
         res = await anyio.to_thread.run_sync(_advanced_frontier_sync, payload)
+        # Ensure gds_download_url & s2p_download_url are always populated even for earlier Stage-12 branches!
+        m = res.get("metrics") or {}
+        gp = m.get("gds_path") or res.get("gds_path")
+        if gp and Path(str(gp)).is_file() and "gds_download_url" not in res:
+            res["gds_download_url"] = f"/api/download_file?name={Path(str(gp)).name}"
+        rf_p = res.get("rf_packaging") or {}
+        if rf_p.get("touchstone_s2p") and "s2p_download_url" not in res:
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            s2p_f = GDS_EXPORT_DIR / f"MicroRing_EOM_{m.get('launch_type', 'gsg')}.s2p"
+            s2p_f.write_text(rf_p["touchstone_s2p"], encoding="utf-8")
+            res["s2p_download_url"] = f"/api/download_file?name={s2p_f.name}"
         return JSONResponse(res)
     except Exception as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)

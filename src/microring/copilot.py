@@ -175,6 +175,17 @@ from .mrr_reservoir_switch_sensing import (
     simulate_mrr_nanoparticle_and_dcs,
     simulate_mrr_reservoir_and_switch,
 )
+from .lab_data_inversion import LabInversionConfig, simulate_lab_data_inversion
+from .generic_2d_fdfd import Generic2DFDFDConfig, simulate_generic_2d_fdfd
+from .chip_floorplan_optical_lvs import MPWFloorplanConfig, simulate_chip_floorplan_or_optical_lvs
+from .cryo_snspd_iiiv_quantum import (
+    CryoSNSPDConfig,
+    HeterogeneousIIIVConfig,
+    QuantumLossJitterConfig,
+    simulate_cryo_photonics_and_snspd,
+    simulate_heterogeneous_iiiv_taper,
+    simulate_quantum_loss_chain_and_comb_jitter,
+)
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1163,6 +1174,12 @@ def parse_photonics_intent(message: str) -> dict:
         ("topological_mrr", r"topological[-_\s]*(?:photonic|mrr|ring|lattice)|\bssh\b[-_\s]*(?:chain|ring|mrr|lattice)|hafezi|quantum[-_\s]*hall[-_\s]*(?:ring|mrr|lattice)|chiral[-_\s]*edge|拓扑光子|手性边界态|哈菲兹"),
         ("reservoir_switch", r"photonic[-_\s]*reservoir|\bprc\b|narma[-_\s]*10|delayed[-_\s]*xor|switch[-_\s]*fabric|switch[-_\s]*matrix|crossbar[-_\s]*mrr|benes[-_\s]*mrr|光子储备池|储备池计算|光交换矩阵"),
         ("nanoparticle_dcs", r"nanoparticle|virion|mode[-_\s]*splitting[-_\s]*siz|dual[-_\s]*comb|absorption[-_\s]*spectroscop|纳米颗粒|病毒测径|双光梳光谱"),
+        ("lab_inversion", r"vna[-_\s]*(?:s2p|de[-_\s]*embed)|de[-_\s]*embed.*s2p|shark[-_\s]*fin[-_\s]*fit|fit[-_\s]*shark[-_\s]*fin|transient[-_\s]*step[-_\s]*fit|step[-_\s]*response[-_\s]*fit|osa[-_\s]*overlay|lab[-_\s]*vs[-_\s]*sim|去嵌|鲨鱼鳍拟合|阶跃响应拟合|实测.*对比"),
+        ("generic_2d_fdfd", r"generic[-_\s]*2d[-_\s]*fdfd|arbitrary[-_\s]*gds[-_\s]*fdfd|2d[-_\s]*fdfd[-_\s]*(?:bend|splitter|mmi|gds)|通用.*fdfd|任意版图.*fdfd"),
+        ("mpw_floorplan", r"mpw[-_\s]*(?:die|floorplan|chip)|cmp[-_\s]*dummy[-_\s]*fill|optical[-_\s]*lvs|bend[-_\s]*radius[-_\s]*audit|流片拼版|虚拟填充|光学lvs|最小弯曲半径检查"),
+        ("cryo_snspd", r"\bsnspd\b|superconducting[-_\s]*nanowire|cryogenic[-_\s]*(?:4k|10mk|photonic|tuning)|4\s*k.*(?:heater|dn/dt|tuning)|超导纳米线|低温光子|深低温"),
+        ("heterogeneous_iiiv", r"heterogeneous[-_\s]*iii[-_\s]*v|iii[-_\s]*v[-_\s]*on[-_\s]*si|hybrid[-_\s]*mqw[-_\s]*taper|异质键合|三五族.*硅|混合量子阱"),
+        ("quantum_loss_jitter", r"quantum[-_\s]*loss[-_\s]*chain|hom[-_\s]*visibility|squeez.*loss[-_\s]*chain|microcomb[-_\s]*timing[-_\s]*jitter|gordon[-_\s]*haus|量子损耗链|压缩.*损耗|光梳时间抖动"),
         ("mrr_ep", r"exceptional[-_\s]*surface|chiral[-_\s]*ep|anti[-_\s]*pt|\bep2\b|\bep3\b|\bep4\b|ep[-_\s]*encircl|petermann|mrr[-_\s]*ep|ring[-_\s]*ep|奇异面|高阶奇异点|手性奇异点|反pt|环绕奇异点|微环.*ep|微环.*奇异点"),
         ("awg", r"\bawg\b|arrayed[-_\s]*waveguide[-_\s]*grating|阵列波导光栅"),
         ("wbg", r"\bwbg\b|waveguide[-_\s]*bragg|pi[-_\s]*phase[-_\s]*shift|apodized[-_\s]*bragg|波导布拉格光栅"),
@@ -2780,6 +2797,32 @@ def _process_chat_turn_core(
             low_m = user_message.lower()
             nm = "dual_comb_spectroscopy" if ("dual" in low_m or "comb" in low_m or "spectro" in low_m or "双光梳" in low_m) else "nanoparticle_sizing"
             f_res = {"analysis": "nanoparticle_dcs", **simulate_mrr_nanoparticle_and_dcs(MRRSensingSpecConfig(mode=nm))}
+        elif f_kind == "lab_inversion":
+            low_m = user_message.lower()
+            lm = "sharkfin_fit" if ("shark" in low_m or "鲨鱼鳍" in low_m) else (
+                "transient_step_fit" if ("transient" in low_m or "step" in low_m or "阶跃" in low_m) else (
+                    "lab_vs_sim_overlay" if ("osa" in low_m or "overlay" in low_m or "对比" in low_m) else "vna_s2p_deembed"
+                )
+            )
+            f_res = {"analysis": "lab_inversion", **simulate_lab_data_inversion(LabInversionConfig(mode=lm))}
+        elif f_kind == "generic_2d_fdfd":
+            low_m = user_message.lower()
+            st = "bend_90" if "bend" in low_m else ("y_splitter" if "y_split" in low_m or "y-split" in low_m else "mmi_1x2")
+            f_res = {"analysis": "generic_2d_fdfd", **simulate_generic_2d_fdfd(Generic2DFDFDConfig(structure=st))}
+        elif f_kind == "mpw_floorplan":
+            low_m = user_message.lower()
+            mm = "optical_lvs" if ("lvs" in low_m or "bend" in low_m or "弯曲" in low_m) else "mpw_floorplan"
+            f_res = {"analysis": "mpw_floorplan", **simulate_chip_floorplan_or_optical_lvs(MPWFloorplanConfig(mode=mm))}
+        elif f_kind == "cryo_snspd":
+            low_m = user_message.lower()
+            cm = "cryo_tuning_audit" if (("cryo" in low_m or "4k" in low_m or "4 k" in low_m or "低温" in low_m) and "snspd" not in low_m and "纳米线" not in low_m) else "waveguide_snspd"
+            f_res = {"analysis": "cryo_snspd", **simulate_cryo_photonics_and_snspd(CryoSNSPDConfig(mode=cm))}
+        elif f_kind == "heterogeneous_iiiv":
+            f_res = {"analysis": "heterogeneous_iiiv", **simulate_heterogeneous_iiiv_taper(HeterogeneousIIIVConfig())}
+        elif f_kind == "quantum_loss_jitter":
+            low_m = user_message.lower()
+            qm = "microcomb_timing_jitter" if ("jitter" in low_m or "gordon" in low_m or "抖动" in low_m) else "quantum_loss_chain"
+            f_res = {"analysis": "quantum_loss_jitter", **simulate_quantum_loss_chain_and_comb_jitter(QuantumLossJitterConfig(mode=qm))}
         else:
             f_res = {"analysis": "nanoantenna_tcmt", **simulate_nanoantenna_tcmt(NanoantennaTCMTConfig())}
 

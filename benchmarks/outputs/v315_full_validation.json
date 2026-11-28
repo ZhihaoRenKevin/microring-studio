@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-11-28 21:58:35",
+  "machine": "Kevin",
+  "elapsed_s": 56.4,
+  "comsol_6_4": {
+    "nbn_waveguide_snspd": {
+      "comsol_n_eff": 2.4605,
+      "microring_n_eff": 2.46552,
+      "comsol_alpha_dB_per_um": 1.0206,
+      "microring_alpha_dB_per_um": 0.9432,
+      "alpha_rel_err_pct": 7.58
+    },
+    "heterogeneous_iiiv_on_si": {
+      "narrow_Si_0p25um_comsol_neff": 2.69571,
+      "narrow_Si_0p25um_microring_neff": 2.69638,
+      "narrow_neff_err_pct": 0.025,
+      "narrow_comsol_gamma_IIIV_pct": 73.93,
+      "narrow_microring_gamma_IIIV_pct": 76.62,
+      "wide_Si_1p25um_comsol_neff": 2.96345,
+      "wide_Si_1p25um_microring_neff": 2.96355,
+      "wide_neff_err_pct": 0.003,
+      "wide_comsol_gamma_IIIV_pct": 32.47
+    }
+  },
+  "lumerical_3d_fdtd_gpu_mmi_blind_gds": {
+    "microring_2D_TE_FDFD_T_pct": 97.71,
+    "microring_2D_TE_FDFD_IL_dB": 0.1007,
+    "lumerical_3D_FDTD_T_pct": 96.07,
+    "lumerical_3D_FDTD_IL_dB": 0.1743,
+    "IL_diff_dB": 0.0736
+  },
+  "lab_lvs_quantum_audits": {
+    "vna_s2p_Lwb_err_pct": 0.09,
+    "vna_s2p_Z0_err_pct": 0.12,
+    "sharkfin_Rth_err_pct": 1.3,
+    "transient_tau1_err_pct": 0.11,
+    "mpw_post_fill_density_pct": 28.73,
+    "optical_lvs_clean_pass": true,
+    "optical_lvs_fault_caught": true,
+    "quantum_squeezing_measured_dB": 3.2,
+    "microcomb_1MHz_PN_dBc_Hz": -124.91
+  }
+}

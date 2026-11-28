@@ -1,7 +1,7 @@
 """MicroRing Studio (`microring`) - License-Free Photonic IC, MZI, Coupler, Eigenmode, CMT & GDSII Suite."""
 from __future__ import annotations
 
-__version__ = "3.14.0"
+__version__ = "3.15.0"
 
 from .active_tuning import (
     HEATER_METAL_CATALOG,
@@ -15,6 +15,7 @@ from .active_tuning import (
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_cryo_snspd_iiiv,
     agent_design_mrr,
     agent_design_mzi,
     agent_eam_soa,
@@ -23,11 +24,14 @@ from .agent_tools import (
     agent_eocomb_opo_ssb,
     agent_fab_tolerance,
     agent_fit_spectrum,
+    agent_generic_2d_fdfd,
     agent_gnlse_ppln,
     agent_high_q_fdtd,
     agent_inspect_gds,
     agent_io_coupler,
     agent_isolator_mems,
+    agent_lab_inversion,
+    agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
@@ -84,6 +88,33 @@ from .mrr_reservoir_switch_sensing import (
     MRRSystemAppConfig,
     simulate_mrr_nanoparticle_and_dcs,
     simulate_mrr_reservoir_and_switch,
+)
+from .lab_data_inversion import (
+    LabInversionConfig,
+    compare_lab_vs_sim_spectrum,
+    fit_sharkfin_bistability_trace,
+    fit_transient_step_response,
+    fit_vna_rf_s2p_deembed,
+    simulate_lab_data_inversion,
+)
+from .generic_2d_fdfd import (
+    Generic2DFDFDConfig,
+    simulate_generic_2d_fdfd,
+)
+from .chip_floorplan_optical_lvs import (
+    MPWFloorplanConfig,
+    build_mpw_chip_floorplan_gds,
+    run_optical_lvs_and_bend_audit,
+    simulate_chip_floorplan_or_optical_lvs,
+)
+from .cryo_snspd_iiiv_quantum import (
+    SNSPD_MATERIAL_CATALOG,
+    CryoSNSPDConfig,
+    HeterogeneousIIIVConfig,
+    QuantumLossJitterConfig,
+    simulate_cryo_photonics_and_snspd,
+    simulate_heterogeneous_iiiv_taper,
+    simulate_quantum_loss_chain_and_comb_jitter,
 )
 from .photodetector_oeo import (
     OEONeuronConfig,
@@ -419,6 +450,29 @@ __all__ = [
     "MRRSensingSpecConfig",
     "simulate_mrr_reservoir_and_switch",
     "simulate_mrr_nanoparticle_and_dcs",
+    "agent_lab_inversion",
+    "agent_generic_2d_fdfd",
+    "agent_mpw_floorplan_lvs",
+    "agent_cryo_snspd_iiiv",
+    "LabInversionConfig",
+    "fit_vna_rf_s2p_deembed",
+    "fit_sharkfin_bistability_trace",
+    "fit_transient_step_response",
+    "compare_lab_vs_sim_spectrum",
+    "simulate_lab_data_inversion",
+    "Generic2DFDFDConfig",
+    "simulate_generic_2d_fdfd",
+    "MPWFloorplanConfig",
+    "build_mpw_chip_floorplan_gds",
+    "run_optical_lvs_and_bend_audit",
+    "simulate_chip_floorplan_or_optical_lvs",
+    "SNSPD_MATERIAL_CATALOG",
+    "CryoSNSPDConfig",
+    "HeterogeneousIIIVConfig",
+    "QuantumLossJitterConfig",
+    "simulate_cryo_photonics_and_snspd",
+    "simulate_heterogeneous_iiiv_taper",
+    "simulate_quantum_loss_chain_and_comb_jitter",
     "LAUNCH_TYPE_CATALOG",
     "EOMRFLinkConfig",
     "compute_gsg_flip_chip_bump_abcd",

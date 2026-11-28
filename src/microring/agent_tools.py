@@ -196,6 +196,17 @@ from .mrr_reservoir_switch_sensing import (
     simulate_mrr_nanoparticle_and_dcs,
     simulate_mrr_reservoir_and_switch,
 )
+from .lab_data_inversion import LabInversionConfig, simulate_lab_data_inversion
+from .generic_2d_fdfd import Generic2DFDFDConfig, simulate_generic_2d_fdfd
+from .chip_floorplan_optical_lvs import MPWFloorplanConfig, simulate_chip_floorplan_or_optical_lvs
+from .cryo_snspd_iiiv_quantum import (
+    CryoSNSPDConfig,
+    HeterogeneousIIIVConfig,
+    QuantumLossJitterConfig,
+    simulate_cryo_photonics_and_snspd,
+    simulate_heterogeneous_iiiv_taper,
+    simulate_quantum_loss_chain_and_comb_jitter,
+)
 
 AGENT_OUT_DIR = Path(os.environ.get("MICRORING_AGENT_OUT", str(get_default_output_root() / "agent_runs")))
 
@@ -2009,6 +2020,73 @@ def agent_reservoir_switch_sensing(params: dict) -> dict:
     res = simulate_mrr_reservoir_and_switch(MRRSystemAppConfig(**kw))
     m = res["metrics"]
     return {"mode": res["mode"]} | {k: v for k, v in list(m.items())[:8] if v is not None} | {"ms": res["elapsed_ms"]}
+
+
+def agent_lab_inversion(params: dict) -> dict:
+    """Live Lab-to-Sim Data Inversion (<150 tokens): VNA .s2p de-embedding, Shark-fin R_th fit, Transient step BIC fit & OSA overlay."""
+    valid = {f.name for f in fields(LabInversionConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    res = simulate_lab_data_inversion(LabInversionConfig(**kw))
+    m = res["metrics"]
+    return {"mode": res["mode"]} | {k: v for k, v in list(m.items())[:8] if v is not None} | {"ms": res["elapsed_ms"]}
+
+
+def agent_generic_2d_fdfd(params: dict) -> dict:
+    """Universal Arbitrary-Layout 2D Full-Wave Maxwell TE/TM FDFD & 2.5D EIM solver for primitives or uploaded `.GDS` (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(Generic2DFDFDConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"fdfd_{kw.get('structure', 'mmi_1x2')}.gds")
+    res = simulate_generic_2d_fdfd(Generic2DFDFDConfig(**kw))
+    m = res["metrics"]
+    return {k: v for k, v in list(m.items())[:9] if v is not None} | {"ms": res["elapsed_ms"]}
+
+
+def agent_mpw_floorplan_lvs(params: dict) -> dict:
+    """Foundry MPW Die Floorplan + 127 um Fiber Array + CMP Dummy Fill Density Checker & Geometric Optical LVS (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(MPWFloorplanConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path") and kw.get("mode", "mpw_floorplan") == "mpw_floorplan":
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"mpw_die_{int(kw.get('die_width_um', 1200))}x{int(kw.get('die_height_um', 900))}.gds")
+    res = simulate_chip_floorplan_or_optical_lvs(MPWFloorplanConfig(**kw))
+    m = res["metrics"]
+    return {"mode": res["mode"]} | {k: v for k, v in list(m.items())[:8] if v is not None} | {"ms": res["elapsed_ms"]}
+
+
+def agent_cryo_snspd_iiiv(params: dict) -> dict:
+    """Live Cryogenic 4 K/10 mK Tuning Audit, 2D-FEM Waveguide SNSPD, Heterogeneous III-V-on-Si Taper & Quantum Loss-Chain / Comb Jitter (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    analysis = str(params.get("analysis") or params.get("mode") or "waveguide_snspd").lower().strip()
+    if analysis in ("heterogeneous_iiiv", "iiiv", "iii_v", "hybrid_taper"):
+        valid = {f.name for f in fields(HeterogeneousIIIVConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / "hybrid_iiiv_si_taper.gds")
+        res = simulate_heterogeneous_iiiv_taper(HeterogeneousIIIVConfig(**kw))
+        m = res["metrics"]
+        return {"mode": "heterogeneous_iiiv"} | {k: v for k, v in list(m.items())[:8] if v is not None} | {"ms": res["elapsed_ms"]}
+    if analysis in ("quantum_loss_chain", "microcomb_timing_jitter", "quantum_loss", "comb_jitter", "hom"):
+        valid = {f.name for f in fields(QuantumLossJitterConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        kw["mode"] = "microcomb_timing_jitter" if ("jitter" in analysis) else "quantum_loss_chain"
+        res = simulate_quantum_loss_chain_and_comb_jitter(QuantumLossJitterConfig(**kw))
+        m = res["metrics"]
+        return {"mode": res["mode"]} | {k: v for k, v in list(m.items())[:8] if v is not None} | {"ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(CryoSNSPDConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    kw["mode"] = "cryo_tuning_audit" if ("cryo" in analysis and "snspd" not in analysis) else "waveguide_snspd"
+    if params.get("export_gds") and not kw.get("export_gds_path") and kw["mode"] == "waveguide_snspd":
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"snspd_{kw.get('snspd_material', 'NbN')}.gds")
+    res = simulate_cryo_photonics_and_snspd(CryoSNSPDConfig(**kw))
+    m = res["metrics"]
+    return {"mode": res["mode"]} | {k: v for k, v in list(m.items())[:8] if v is not None} | {"ms": res["elapsed_ms"]}
+
 
 
 

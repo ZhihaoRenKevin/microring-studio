@@ -52,6 +52,10 @@ When helping users design, sweep, fit, or lay out Photonic IC microring resonato
 | **Resonant EO Comb (1R/2R), SFD, Kerr SSB Magnet-Free Isolator & chi(3)/chi(2) MRR OPO** | `uv run microring agent eocomb-opo-ssb --analysis kerr_ssb_isolator --gds` |
 | **Angular-Grating OAM Vortex MRR, Cavity Optomechanics/Transducer & Topological SSH/Hafezi** | `uv run microring agent oam-optomech-topo --analysis oam_vortex_mrr --gds` |
 | **Silicon MRR Photonic Reservoir (XOR/NARMA-10), N×N Switch, Nanoparticle Sizing & Dual-Comb** | `uv run microring agent reservoir-switch-sensing --analysis photonic_reservoir` |
+| **Lab-to-Sim Data Inversion (VNA `.s2p` De-Embed, Shark-Fin `R_th`, Transient BIC, OSA Overlay)** | `uv run microring agent lab-inversion --mode vna_s2p_deembed` |
+| **Universal Arbitrary-Layout / `.GDS` 2D Full-Wave TE/TM Maxwell FDFD (+ 2D Field Map)** | `uv run microring agent generic-fdfd --structure mmi_1x2 --pol TE --gds` |
+| **Chip-Level MPW Die Floorplan (`127/250 µm` FA + CMP Fill) & Geometric Optical LVS** | `uv run microring agent mpw-floorplan --mode mpw_floorplan --gds` |
+| **Cryogenic `4 K/10 mK` Tuning, 2D-FEM Waveguide `SNSPD`, Heterogeneous `III-V` Taper & Quantum Loss/Jitter** | `uv run microring agent cryo-snspd-iiiv --analysis waveguide_snspd --gds` |
 
 ## Valid Keys Quick Reference
 - **7 Topologies (`--top`)**: `point_circular_ap`, `point_circular_ad`, `racetrack_ap`, `racetrack_ad`, `pulley_ap`, `pulley_ad`, `vernier_crow_ad`

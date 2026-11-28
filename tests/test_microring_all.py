@@ -396,7 +396,7 @@ def test_agent_tools_and_mcp_minimal_tokens() -> None:
     init_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "microring-studio"
     list_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 41
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 45
 
     # 2. Compact MCP design + critical coupling + GDS export (< 550 chars => < ~140 tokens!)
     call_resp = handle_mcp_request({
@@ -2719,6 +2719,96 @@ def test_all_10_mrr_applications_and_41mcp() -> None:
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
 
 
+def test_v315_lab_inversion_fdfd_mpw_lvs_cryo_snspd_iiiv_and_45mcp() -> None:
+    import gdstk as _gdstk
+    from microring import (
+        CryoSNSPDConfig,
+        Generic2DFDFDConfig,
+        HeterogeneousIIIVConfig,
+        LabInversionConfig,
+        MPWFloorplanConfig,
+        QuantumLossJitterConfig,
+        simulate_chip_floorplan_or_optical_lvs,
+        simulate_cryo_photonics_and_snspd,
+        simulate_generic_2d_fdfd,
+        simulate_heterogeneous_iiiv_taper,
+        simulate_lab_data_inversion,
+        simulate_quantum_loss_chain_and_comb_jitter,
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        vna = simulate_lab_data_inversion(LabInversionConfig(mode="vna_s2p_deembed"))
+        assert abs(vna["metrics"]["extracted_Z0_ohm"] - 48.5) < 1.0 and abs(vna["metrics"]["extracted_L_wirebond_nH"] - 0.22) < 0.02
+        sf = simulate_lab_data_inversion(LabInversionConfig(mode="sharkfin_fit"))
+        assert abs(sf["metrics"]["extracted_R_th_K_per_mW"] - 1.85) / 1.85 < 0.06 and sf["metrics"]["fit_R2"] > 0.98
+        tr = simulate_lab_data_inversion(LabInversionConfig(mode="transient_step_fit"))
+        assert tr["metrics"]["selected_model_BIC"] == "bi_exponential" and abs(tr["metrics"]["tau_fast_us"] - 4.5) < 0.4
+        ov = simulate_lab_data_inversion(LabInversionConfig(mode="lab_vs_sim_overlay"))
+        assert ov["metrics"]["pearson_r"] > 0.98
+
+        mmi_gds = tp / "fdfd_mmi.gds"
+        r_mmi = simulate_generic_2d_fdfd(Generic2DFDFDConfig(structure="mmi_1x2", num_wavelengths=3, export_gds_path=str(mmi_gds)))
+        assert r_mmi["metrics"]["total_transmission_pct"] > 85.0 and r_mmi["metrics"]["passivity_sum"] <= 1.02
+        assert mmi_gds.is_file() and len(r_mmi["field_2d"]["intensity_norm"]) > 10
+        r_b90 = simulate_generic_2d_fdfd(Generic2DFDFDConfig(structure="bend_90", num_wavelengths=1))
+        assert r_b90["metrics"]["total_transmission_pct"] > 90.0 and r_b90["metrics"]["reflection_S11_dB"] < -20.0
+        r_imp = simulate_generic_2d_fdfd(Generic2DFDFDConfig(structure="gds_import", gds_path=str(mmi_gds), output_port_ys_um=[0.6, -0.6], num_wavelengths=1))
+        assert r_imp["metrics"]["total_transmission_pct"] > 75.0
+
+        mpw_gds = tp / "mpw_die.gds"
+        mpw = simulate_chip_floorplan_or_optical_lvs(MPWFloorplanConfig(mode="mpw_floorplan", export_gds_path=str(mpw_gds)))
+        assert mpw_gds.is_file() and mpw["metrics"]["cmp_dummy_tiles"] > 500 and mpw["metrics"]["cmp_density_window_pass"]
+        lvs_ok = simulate_chip_floorplan_or_optical_lvs(MPWFloorplanConfig(mode="optical_lvs", gds_path=str(mpw_gds), min_bend_radius_um=5.0))
+        assert lvs_ok["metrics"]["optical_lvs_clean"] is True and lvs_ok["metrics"]["bend_radius_violations"] == 0
+        bad_gds = tp / "mpw_bad.gds"
+        lib = _gdstk.read_gds(str(mpw_gds))
+        lib.top_level()[0].add(_gdstk.ellipse((250.0, 250.0), 2.225, inner_radius=1.775, tolerance=0.01, layer=1))
+        lib.write_gds(str(bad_gds))
+        lvs_bad = simulate_chip_floorplan_or_optical_lvs(MPWFloorplanConfig(mode="optical_lvs", gds_path=str(bad_gds), min_bend_radius_um=5.0))
+        assert lvs_bad["metrics"]["optical_lvs_clean"] is False and lvs_bad["metrics"]["bend_radius_violations"] >= 1
+
+        cryo = simulate_cryo_photonics_and_snspd(CryoSNSPDConfig(mode="cryo_tuning_audit", temperature_k=4.0))
+        assert cryo["metrics"]["dn_dT_collapse_factor"] > 1e4 and cryo["metrics"]["thermo_optic_viable"] is False
+        snspd = simulate_cryo_photonics_and_snspd(CryoSNSPDConfig(mode="waveguide_snspd", export_gds_path=str(tp / "snspd.gds")))
+        assert snspd["metrics"]["modal_absorption_dB_per_um"] > 0.5 and snspd["metrics"]["system_detection_eff_SDE_pct"] > 70.0 and Path(snspd["metrics"]["gds_path"]).is_file()
+        iiiv = simulate_heterogeneous_iiiv_taper(HeterogeneousIIIVConfig(export_gds_path=str(tp / "iiiv.gds")))
+        assert 0.35 < iiiv["metrics"]["crossover_si_width_um"] < 1.15 and iiiv["metrics"]["max_IIIV_confinement_pct"] > 65.0 and Path(iiiv["metrics"]["gds_path"]).is_file()
+        ql = simulate_quantum_loss_chain_and_comb_jitter(QuantumLossJitterConfig(mode="quantum_loss_chain"))
+        assert 1.5 < ql["metrics"]["measured_squeezing_dB"] < ql["metrics"]["onchip_squeezing_dB"] and ql["metrics"]["HOM_visibility_pct"] > 70.0
+        jt = simulate_quantum_loss_chain_and_comb_jitter(QuantumLossJitterConfig(mode="microcomb_timing_jitter"))
+        assert jt["metrics"]["phase_noise_1MHz_dBc_Hz"] < -110.0 and jt["metrics"]["rms_timing_jitter_1k_10M_fs"] < 200.0
+
+        c_en = process_chat_turn(create_initial_session(lang="en"), "Simulate waveguide NbN SNSPD detector on SOI", gds_export_dir=tp)
+        assert c_en["ui_view"] == "frontier" and c_en["frontier_result"]["analysis"] == "cryo_snspd"
+        c_zh = process_chat_turn(create_initial_session(lang="zh"), "对实测鲨鱼鳍拟合提取热阻", gds_export_dir=tp, lang="zh")
+        assert c_zh["ui_view"] == "frontier" and c_zh["frontier_result"]["analysis"] == "lab_inversion"
+
+        async def _check_v315_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"btn-fr-gds" in b0 and b"drawHeatmapPlot" in b0 and b"<optgroup" in b0
+            for ak in ("lab_inversion", "generic_2d_fdfd", "mpw_floorplan", "cryo_snspd", "heterogeneous_iiiv", "quantum_loss_jitter"):
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak, "export_gds": True})
+                assert st == 200
+                d = json.loads(body)
+                assert "metrics" in d
+                if ak in ("generic_2d_fdfd", "mpw_floorplan", "cryo_snspd", "heterogeneous_iiiv"):
+                    assert "gds_download_url" in d, f"Missing gds_download_url for {ak}"
+
+        asyncio.run(_check_v315_http())
+
+    for tool_name, args in [
+        ("microring_lab_inversion", {"mode": "vna_s2p_deembed"}),
+        ("microring_generic_2d_fdfd", {"structure": "mmi_1x2", "num_wavelengths": 1}),
+        ("microring_mpw_floorplan_lvs", {"mode": "optical_lvs"}),
+        ("microring_cryo_snspd_iiiv", {"analysis": "waveguide_snspd"}),
+    ]:
+        mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 901, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
+
+
 
 def main() -> None:
     tests = [
@@ -2754,12 +2844,13 @@ def main() -> None:
         ("Live 2D-FDFD MMI Crossing, Taper, Auto-Router, Ce:YIG Isolator, MEMS & 35-MCP Integration", test_crossings_router_isolator_mems_and_v312_fullstack),
         ("Live HFSS-Class EOM RF Packaging ABCD, 100G-224G NRZ/PAM4 Eye/BER/TDECQ/FFE & 36-MCP", test_eom_rf_packaging_eye_ber_tdecq_and_36mcp),
         ("All 10 Remaining MRR Applications (Vernier/SIL/RFOG, MWP, EO-Comb/SFD, Kerr SSB/OPO, OAM, Optomech/Topo, PRC/Switch/NP/DCS) & 41-MCP", test_all_10_mrr_applications_and_41mcp),
+        ("v3.15 Lab Inversion, Universal 2D FDFD, MPW Floorplan/Optical LVS, Cryo SNSPD/III-V/Quantum & 45-MCP + UI Exports", test_v315_lab_inversion_fdfd_mpw_lvs_cryo_snspd_iiiv_and_45mcp),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]
         tests = [(lbl, fn) for lbl, fn in tests if any(tk in lbl.lower() or tk in fn.__name__.lower() for tk in toks)]
     print("=" * 72)
-    print("Running MicroRing Studio v3.14.0 Full Verification Suite")
+    print("Running MicroRing Studio v3.15.0 Full Verification Suite")
     print("=" * 72)
     for label, fn in tests:
         print(f"[RUN ] {label} ...", flush=True)

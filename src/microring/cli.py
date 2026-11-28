@@ -19,6 +19,7 @@ from . import __version__
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_cryo_snspd_iiiv,
     agent_design_mrr,
     agent_design_mzi,
     agent_eam_soa,
@@ -27,11 +28,14 @@ from .agent_tools import (
     agent_eocomb_opo_ssb,
     agent_fab_tolerance,
     agent_fit_spectrum,
+    agent_generic_2d_fdfd,
     agent_gnlse_ppln,
     agent_high_q_fdtd,
     agent_inspect_gds,
     agent_io_coupler,
     agent_isolator_mems,
+    agent_lab_inversion,
+    agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
@@ -505,6 +509,29 @@ def main() -> None:
     p_rss.add_argument("--gds", action="store_true", dest="export_gds")
     p_rss.add_argument("--json", type=str, default=None, dest="raw_json")
 
+    p_lab = ag_sub.add_parser("lab-inversion", help="Live Lab-to-Sim Data Inversion (VNA .s2p de-embed, Shark-Fin R_th fit, Transient BIC fit, OSA overlay)")
+    p_lab.add_argument("--mode", type=str, default="vna_s2p_deembed")
+    p_lab.add_argument("--data", type=str, default=None, dest="data_path")
+    p_lab.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_f2d = ag_sub.add_parser("generic-fdfd", help="Universal Arbitrary-Layout 2D Full-Wave Maxwell TE/TM FDFD & .GDS import solver")
+    p_f2d.add_argument("--structure", type=str, default="mmi_1x2")
+    p_f2d.add_argument("--pol", type=str, default="TE", dest="polarization")
+    p_f2d.add_argument("--gds-in", type=str, default=None, dest="gds_path")
+    p_f2d.add_argument("--gds", action="store_true", dest="export_gds")
+    p_f2d.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_mpw = ag_sub.add_parser("mpw-floorplan", help="Chip-Level MPW Die Floorplan + CMP Dummy Fill & Geometric Optical LVS")
+    p_mpw.add_argument("--mode", type=str, default="mpw_floorplan")
+    p_mpw.add_argument("--gds-in", type=str, default=None, dest="gds_path")
+    p_mpw.add_argument("--gds", action="store_true", dest="export_gds")
+    p_mpw.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_cry = ag_sub.add_parser("cryo-snspd-iiiv", help="Cryogenic 4K/10mK Tuning, 2D-FEM Waveguide SNSPD, Heterogeneous III-V Taper & Quantum Loss/Jitter")
+    p_cry.add_argument("--analysis", type=str, default="waveguide_snspd")
+    p_cry.add_argument("--gds", action="store_true", dest="export_gds")
+    p_cry.add_argument("--json", type=str, default=None, dest="raw_json")
+
     args = parser.parse_args()
 
     if args.cmd in (None, "app"):
@@ -629,6 +656,14 @@ def main() -> None:
             _print_compact(agent_oam_optomech_topo(d))
         elif args.agent_cmd == "reservoir-switch-sensing":
             _print_compact(agent_reservoir_switch_sensing(d))
+        elif args.agent_cmd == "lab-inversion":
+            _print_compact(agent_lab_inversion(d))
+        elif args.agent_cmd == "generic-fdfd":
+            _print_compact(agent_generic_2d_fdfd(d))
+        elif args.agent_cmd == "mpw-floorplan":
+            _print_compact(agent_mpw_floorplan_lvs(d))
+        elif args.agent_cmd == "cryo-snspd-iiiv":
+            _print_compact(agent_cryo_snspd_iiiv(d))
 
 
 if __name__ == "__main__":

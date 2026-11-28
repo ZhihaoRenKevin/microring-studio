@@ -404,6 +404,20 @@ The 5 new `v3.14.0` live modules covering all 10 remaining high-impact MRR appli
 
 ---
 
+## 7H. Independent v3.15.0 Commercial & System Validation (Cryogenic `NbN` SNSPD, Heterogeneous `III-V` Taper, Blind `.GDS` Universal 2D-FDFD, Lab Inversion & MPW Optical LVS)
+
+The four new `v3.15.0` live engines (`lab_data_inversion.py`, `generic_2d_fdfd.py`, `chip_floorplan_optical_lvs.py`, and `cryo_snspd_iiiv_quantum.py`) were validated blindly against **COMSOL Multiphysics 6.4 (`ewfd`)**, **Ansys Lumerical 2026 R1 (`3D FDTD` RTX 5090 GPU via blind `.GDS` import)**, and quantitative ground-truth inversion / fault-injection audits via [`benchmarks/run_v315_validation.py`](../benchmarks/run_v315_validation.py) $\rightarrow$ [`benchmarks/outputs/v315_full_validation.json`](../benchmarks/outputs/v315_full_validation.json):
+
+| Benchmark Case | Commercial Solver / Ground Truth | `MicroRing Studio v3.15.0` (100% Live Solver) | Independent Agreement |
+| :--- | :--- | :--- | :---: |
+| **COMSOL 6.4 `ewfd`** `NbN` 2-Leg Hairpin Waveguide `SNSPD` (`6 nm × 2×100 nm`, `10 nm` spacer on `220×500 nm` SOI) | $n_{\mathrm{eff}} = 2.46050$, $\alpha_{\mathrm{SNSPD}} = 1.0206\text{ dB/\mu m}$ | $n_{\mathrm{eff}} = 2.46552$, $\alpha_{\mathrm{SNSPD}} = 0.9432\text{ dB/\mu m}$ *(2D quadrature + Jackson image-screened depolarization, zero fitted multipliers)* | $n_{\mathrm{eff}}$ **`0.20%`**, $\alpha$ **`7.58%`** |
+| **COMSOL 6.4 `ewfd`** Heterogeneous `III-V-on-Si` Active-Passive Taper (`InGaAsP 210×2000 nm`, `50 nm SiO2` over `220 nm` SOI) | Narrow `0.25 µm`: $n_{\mathrm{eff}} = 2.69571$, $\Gamma_{\mathrm{III\text{-}V}} = 73.93\%$; Wide `1.25 µm`: $n_{\mathrm{eff}} = 2.96345$ | 2nd-order `Nedelec2×P2`: Narrow $n_{\mathrm{eff}} = 2.69638$ ($\Gamma = 76.62\%$); Wide $n_{\mathrm{eff}} = 2.96355$ | Narrow **`0.025%`**, Wide **`0.003%`** |
+| **Lumerical `3D FDTD` (RTX 5090 GPU)** Blind `.GDS` Import of Universal 2D-FDFD `1×2 MMI` (`2.4 × 4.70 µm`, `220 nm` SOI) | $T = 96.07\%$, **`IL = 0.1743 dB`** | Universal 2D TE-FDFD (`2.5D EIM + SC-PML`): $T = 97.71\%$, **`IL = 0.1007 dB`** | **`0.0736 dB`** |
+| **Lab-to-Sim Data Inversion (`lab_data_inversion.py`)** | Synthetic noisy VNA `.s2p` (`L_wb=0.22 nH, Z0=48.5 Ω`), Shark-Fin (`R_th=1.85 K/mW`), Bi-Exp Step (`tau_1=4.50 µs`) | De-embedded `L_wb` err **`0.09%`**, `Z0` err **`0.12%`**, Shark-Fin `R_th` err **`1.30%`**, Bi-Exp BIC `tau_1` err **`0.11%`** | **ALL < 1.5%** |
+| **MPW Die Floorplan + Optical LVS & Quantum Loss/Jitter Audits** | Clean die (`2,136` CMP tiles) + injected `R=2.0 µm` bend fault; `10 dB` squeezer (`2.35 dB` loss); `100 GHz` soliton comb | CMP density `0.25% -> 28.73%` (`PASS`); Clean LVS `PASS`, `R=2.0 µm` fault **`caught = True`**; Measured squeezing **`3.20 dB`**; Comb PN **`-124.91 dBc/Hz @ 1 MHz`** | **PASS** |
+
+---
+
 ## 8. Physical Scope Boundaries
 
 - **High-Confidence Regime (`MicroRing Studio` 2D Bent FEM + Spatial CMT + 2D FDFD + EME + 2D Multiphysics FEM)**:

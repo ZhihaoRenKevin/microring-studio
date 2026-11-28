@@ -18,6 +18,7 @@ from . import __version__
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_cryo_snspd_iiiv,
     agent_design_mrr,
     agent_design_mzi,
     agent_eam_soa,
@@ -26,11 +27,14 @@ from .agent_tools import (
     agent_eocomb_opo_ssb,
     agent_fab_tolerance,
     agent_fit_spectrum,
+    agent_generic_2d_fdfd,
     agent_gnlse_ppln,
     agent_high_q_fdtd,
     agent_inspect_gds,
     agent_io_coupler,
     agent_isolator_mems,
+    agent_lab_inversion,
+    agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
@@ -769,6 +773,65 @@ MCP_TOOLS = [
             },
         },
     },
+    {
+        "name": "microring_lab_inversion",
+        "description": "Live Lab-to-Sim experimental data inversion: VNA .s2p RF de-embedding (Z0/n_RF/alpha/L_wb/C_pad), high-power Shark-Fin R_th/Q fit, oscilloscope transient bi-exponential BIC fit & OSA lab-vs-sim overlay.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "vna_s2p_deembed | sharkfin_fit | transient_step_fit | lab_vs_sim_overlay"},
+                "data_path": {"type": "string"},
+                "electrode_length_mm": {"type": "number"},
+                "input_power_mw": {"type": "number"},
+                "step_edge": {"type": "string", "description": "rising | falling"},
+            },
+        },
+    },
+    {
+        "name": "microring_generic_2d_fdfd",
+        "description": "Universal arbitrary-layout 2D full-wave Maxwell TE/TM FDFD (2.5D EIM + SC-PML) solver for parametric PIC primitives or ANY uploaded .GDS polygon layout returning S-parameters & 2D field map.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "structure": {"type": "string", "description": "mmi_1x2 | bend_90 | y_splitter | ring_coupler | gds_import"},
+                "polarization": {"type": "string", "description": "TE | TM"},
+                "core_material": {"type": "string"},
+                "gds_path": {"type": "string"},
+                "wavelength_nm": {"type": "number"},
+                "num_wavelengths": {"type": "integer"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_mpw_floorplan_lvs",
+        "description": "Chip-level MPW die floorplan generator (127/250 um fiber array, fiducials, CMP dummy fill density audit) & geometric Optical LVS (connectivity, min bend radius curvature & waveguide collision check).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "mpw_floorplan | optical_lvs"},
+                "die_width_um": {"type": "number"},
+                "die_height_um": {"type": "number"},
+                "gds_path": {"type": "string"},
+                "min_bend_radius_um": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_cryo_snspd_iiiv",
+        "description": "Live Cryogenic 4 K/10 mK Debye tuning audit, 2D-FEM Waveguide SNSPD (NbN/WSi/MoSi SDE/L_k/jitter), Heterogeneous III-V-on-Si hybrid taper (Gamma_MQW) & Quantum Squeezing Loss-Chain / Microcomb Timing Jitter.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "analysis": {"type": "string", "description": "waveguide_snspd | cryo_tuning_audit | heterogeneous_iiiv | quantum_loss_chain | microcomb_timing_jitter"},
+                "snspd_material": {"type": "string", "description": "NbN | WSi | MoSi"},
+                "temperature_k": {"type": "number"},
+                "bonding_oxide_nm": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
 ]
 
 _DISPATCH = {
@@ -813,6 +876,10 @@ _DISPATCH = {
     "microring_eocomb_opo_ssb": agent_eocomb_opo_ssb,
     "microring_oam_optomech_topo": agent_oam_optomech_topo,
     "microring_reservoir_switch_sensing": agent_reservoir_switch_sensing,
+    "microring_lab_inversion": agent_lab_inversion,
+    "microring_generic_2d_fdfd": agent_generic_2d_fdfd,
+    "microring_mpw_floorplan_lvs": agent_mpw_floorplan_lvs,
+    "microring_cryo_snspd_iiiv": agent_cryo_snspd_iiiv,
 }
 
 

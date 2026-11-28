@@ -2,6 +2,22 @@
 
 All notable changes to **MicroRing Studio** are documented in this file.
 
+## [3.15.0] - 2026-11-28
+
+### Added (Lab Data Inversion, Universal Arbitrary-.GDS 2D FDFD, MPW Floorplan/Optical LVS, Cryogenic SNSPD / Heterogeneous III-V / Quantum Loss-Jitter, Stage-12 8-Category Export UX & Jupyter Tutorials)
+- **Lab-to-Sim Experimental Data Inversion (`lab_data_inversion.py`)**:
+  - Live VNA Touchstone `.s2p`/`.csv` RF parasitic de-embedding (`Z0`, `n_RF`, `alpha_0`, `alpha_d`, `L_wb`, `C_pad`; validated to `0.09%` `L_wb` / `0.12%` `Z0` error), high-power Shark-Fin thermal-Kerr bistability `R_th` & intrinsic `Q` extraction (`1.30%` error), oscilloscope transient step single-vs-bi-exponential BIC fitter (`tau_1` `0.11%`, `t_10_90`, `f_3dB`), and OSA/phase-noise lab-vs-sim residual overlay.
+- **Universal Arbitrary-Layout 2D Full-Wave TE/TM Maxwell FDFD (`generic_2d_fdfd.py`)**:
+  - `2.5D EIM + SC-PML` sparse direct solver with PML-extruded ports for primitives (`mmi_1x2`, `bend_90`, `y_splitter`, `ring_coupler`) or any arbitrary uploaded `.GDS` layout (`1×2 MMI` `T = 97.71%` / `IL = 0.1007 dB` vs Ansys Lumerical `3D FDTD` RTX 5090 GPU blind `.GDS` import `T = 96.07%` / `IL = 0.1743 dB`, diff **`0.0736 dB`**), exporting downsampled 2D intensity maps for the Stage-12 Viridis heatmap canvas.
+- **Chip-Level MPW Die Floorplan, CMP Dummy Fill & Geometric Optical LVS (`chip_floorplan_optical_lvs.py`)**:
+  - Synthesizes full MPW dies with `127/250 µm` fiber-array edge ports, 4-corner alignment fiducials, silkscreen die IDs, and automated CMP dummy fill density auditing (`2,136` tiles lifting pattern density `0.25% -> 28.73%`), plus geometric Optical LVS verifying port connectivity, Menger-curvature minimum bend-radius compliance, and inter-net collisions (clean `PASS` + injected `R = 2.0 µm` bend fault caught).
+- **Cryogenic `4 K / 10 mK` Photonics, Waveguide `SNSPD`, Heterogeneous `III-V-on-Si/SiN` Taper & Quantum Loss/Comb Jitter (`cryo_snspd_iiiv_quantum.py`)**:
+  - Cryogenic Debye $T^3$ $dn/dT$ tuning collapse audit + 2D-FEM waveguide-integrated `NbN`/`WSi`/`MoSi` `SNSPD` using exact 2D quadrature and Jackson image-screened finite-strip depolarization (`n_eff = 2.46552 vs 2.46050` [`0.20%`], `alpha = 0.9432 vs 1.0206 dB/µm` [**`7.58%`**] vs COMSOL 6.4 `ewfd`, zero fitted multipliers, + `.GDS`).
+  - 2nd-order `Nedelec2×P2` heterogeneous `III-V-on-Si/SiN` hybrid active-passive taper (`InGaAsP` over `SOI`, narrow `w_Si = 0.25 µm` `n_eff` **`0.025%`**, wide `w_Si = 1.25 µm` `n_eff` **`0.003%`** vs COMSOL 6.4 `ewfd`, + `.GDS`).
+  - End-to-end quantum photonic loss-chain squeezing (`10.0 -> 3.20 dB` through `2.35 dB` loss) / `HOM` visibility + `LLE` soliton microcomb Gordon-Haus & `TRN` timing jitter (`-124.91 dBc/Hz @ 1 MHz`, `40.1 fs`).
+- **Stage-12 UX, Full-Stack Wiring & Tutorials**:
+  - Grouped all **`56` live Frontier modes** into **8 `<optgroup>` categories**, added 1-click **`⬇ .GDS`**, **`⬇ .CSV`**, and **`⬇ .SVG / .s2p`** download buttons, dynamic `fr-p3/p4` parameter bar, native Viridis 2D field heatmap & OAM helical phase canvases, **`45` MCP tools** (`#42–#45`), 4 new CLI commands, Bilingual EN/ZH Copilot intents, 4 runnable Jupyter Notebooks (`notebooks/01..04_*.ipynb`), unified `v3.10–v3.15` commercial validation addendum, and Test `#33` (`33/33` suites).
+
 ## [3.14.0] - 2026-11-28
 
 ### Added (Complete 10-Application Frontier MRR Ecosystem — 5 Live Modules, 41 MCP Tools, 50 Stage-12 Modes — Validated Against COMSOL 6.4 & Lumerical 3D FDTD RTX 5090 GPU)
