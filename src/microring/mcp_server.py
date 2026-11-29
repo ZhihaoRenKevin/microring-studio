@@ -18,6 +18,7 @@ from . import __version__
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
     agent_design_mzi,
@@ -51,6 +52,7 @@ from .agent_tools import (
     agent_pic_netlist,
     agent_polarization_mdm,
     agent_prism_optimize,
+    agent_ramzi_multi_mrr_eom,
     agent_ramzi_suite,
     agent_reservoir_switch_sensing,
     agent_routing_crossings,
@@ -869,6 +871,39 @@ MCP_TOOLS = [
             },
         },
     },
+    {
+        "name": "microring_ramzi_multi_mrr_eom",
+        "description": "Live RAMZI & Multi-MRR EOM deep physics suite: multiphysics Si-PN TCAD / TFLN RF-packaging co-optimized RAMZI EOM, dual-ring Photonic Molecule EO Frequency Shifter / CS-SSB (exact non-RWA Floquet), CROW slow-light traveling-wave EOM (V_piL compression & velocity matching), 5th-order SFDR5 dual-drive RAMZI (T''=T'''=T^(5)=0), and Coherent I/Q RAMZI (16/64-QAM EVM) + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "analysis": {"type": "string", "description": "multiphysics_ramzi_eom | photonic_molecule_eo | crow_slow_light_eom | high_order_ramzi_and_iq"},
+                "platform_mode": {"type": "string", "description": "si_pn_depletion | tfln_pockels_rf"},
+                "pn_junction_type": {"type": "string", "description": "lateral_pn | l_shaped_pn | u_shaped_pn"},
+                "high_order_mode": {"type": "string", "description": "sfdr5_cascaded_ramzi | iq_ramzi_qam"},
+                "qam_order": {"type": "integer", "description": "16 or 64"},
+                "crow_num_rings": {"type": "integer"},
+                "crow_core_material": {"type": "string", "description": "LN_Xcut | Si"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_coupled_cavity_nonlinear",
+        "description": "Live Coupled-Cavity & RAMZI Nonlinear Photonics suite: true 2-field coupled SSFM LLE microcomb (high-efficiency pump-recycled platicon / dimer soliton molecule / tunable AMX dispersive wave), CROW slow-light enhanced SHG (S^2) & FWM (S^4) with optimal N_opt, octave-spanning Dichroic MZI/RAMZI nonlinear cavity (1550/775 nm TFLN & 1550/750 nm 4H-SiC), auxiliary-ring AMX exact dispersion phase matching, and dual coupled Kerr optical diode + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "analysis": {"type": "string", "description": "coupled_dual_ring_lle | crow_slow_light_nonlinear | dichroic_ramzi_nonlinear_cavity | multi_ring_phase_matching | coupled_kerr_optical_diode"},
+                "lle_regime": {"type": "string", "description": "high_eff_pump_recycled | dimer_soliton_molecule | tunable_amx_dw"},
+                "nl_process": {"type": "string", "description": "fwm_chi3 | shg_chi2"},
+                "dichroic_process": {"type": "string", "description": "tfln_shg_1550_775 | sic_fwm_bs_1550_750"},
+                "pm_process": {"type": "string", "description": "sic_fwm_bs_qfc | tfln_shg"},
+                "initial_mismatch_ghz": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
 ]
 
 _DISPATCH = {
@@ -919,6 +954,8 @@ _DISPATCH = {
     "microring_cryo_snspd_iiiv": agent_cryo_snspd_iiiv,
     "microring_ramzi_suite": agent_ramzi_suite,
     "microring_multi_mrr": agent_multi_mrr,
+    "microring_ramzi_multi_mrr_eom": agent_ramzi_multi_mrr_eom,
+    "microring_coupled_cavity_nonlinear": agent_coupled_cavity_nonlinear,
 }
 
 

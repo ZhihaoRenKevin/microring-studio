@@ -209,6 +209,8 @@ from .cryo_snspd_iiiv_quantum import (
 )
 from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
 from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
+from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mrr_eom
+from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
 
 AGENT_OUT_DIR = Path(os.environ.get("MICRORING_AGENT_OUT", str(get_default_output_root() / "agent_runs")))
 
@@ -2135,6 +2137,65 @@ def agent_multi_mrr(params: dict) -> dict:
         "max_passivity_T_plus_D", "regime", "EIT_contrast_dB", "peak_slow_light_delay_ps", "slow_light_factor_S",
         "extended_FSR_nm", "interstitial_SMSR_dB", "adjacent_crosstalk_dB", "yield_1dB_before_pct",
         "yield_1dB_after_pct", "mean_total_heater_power_mW", "gds_path",
+    ]
+    out = {"analysis": res["analysis"]}
+    for k in keep_keys:
+        if k in m and m[k] is not None:
+            out[k] = m[k]
+    out["ms"] = round(float(m.get("runtime_s", 0.0)) * 1000.0, 1)
+    return out
+
+
+def agent_ramzi_multi_mrr_eom(params: dict) -> dict:
+    """Live Multiphysics Si-PN/TFLN RAMZI EOM, Photonic Molecule EO Frequency Shifter/CS-SSB, CROW Slow-Light EOM, 5th-Order SFDR5 RAMZI & Coherent I/Q QAM RAMZI (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(RAMZIMultiMRREOMConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("mode") and "analysis" not in kw:
+        m_str = str(params["mode"]).lower().strip()
+        if m_str in ("sfdr5_cascaded_ramzi", "iq_ramzi_qam"):
+            kw["analysis"] = "high_order_ramzi_and_iq"
+            kw["high_order_mode"] = m_str
+        else:
+            kw["analysis"] = m_str
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"ramzi_eom_{kw.get('analysis', 'multiphysics')}.gds")
+    res = simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(**kw))
+    m = res["metrics"]
+    keep_keys = [
+        "platform", "mode", "core_material", "co_optimized_kappa_power", "coopt_RAMZI_SFDR3_dB_Hz",
+        "SFDR3_gain_over_MZM_dB", "total_EO_3dBe_BW_GHz", "peak_rabi_conversion_eff_pct",
+        "carrier_suppression_dB", "unwanted_sideband_suppression_dB", "slow_light_factor_S",
+        "slow_light_V_pi_L_Vcm", "BW_3dBe_TRail_GHz", "optimal_ring_count_N_opt",
+        "SFDR5_dual_drive_RAMZI_dB_Hz", "SFDR_gain_over_MZM_dB", "SFDR5_IMD3_slope",
+        "IQ_RAMZI_EVM_total_pct", "IQ_MZM_EVM_total_pct", "nonlinear_EVM_reduction_x", "gds_path",
+    ]
+    out = {"analysis": res["analysis"]}
+    for k in keep_keys:
+        if k in m and m[k] is not None:
+            out[k] = m[k]
+    out["ms"] = round(float(m.get("runtime_s", 0.0)) * 1000.0, 1)
+    return out
+
+
+def agent_coupled_cavity_nonlinear(params: dict) -> dict:
+    """Live Coupled Dual-Ring SSFM LLE Microcomb (High-Eff Pump-Recycled / Dimer Soliton / AMX-DW), CROW Slow-Light SHG(S^2)/FWM(S^4), Dichroic MZI Nonlinear Cavity, AMX Phase Matching & Coupled Kerr Optical Diode (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(CoupledCavityNonlinearConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("mode") and "analysis" not in kw:
+        kw["analysis"] = str(params["mode"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path") and kw.get("analysis", "coupled_dual_ring_lle") != "crow_slow_light_nonlinear":
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"coupled_nl_{kw.get('analysis', 'lle')}.gds")
+    res = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(**kw))
+    m = res["metrics"]
+    keep_keys = [
+        "lle_regime", "nl_process", "process", "core_material", "pump_to_comb_efficiency_pct",
+        "comb_lines_above_m60dBm", "slow_light_factor_S", "optimal_ring_count_N_opt",
+        "enhancement_at_N_opt_dB", "synthesized_MZI_dL_um", "dichroic_signal_extraction_pct",
+        "net_conversion_boost_over_point_coupler_x", "optimal_aux_detuning_GHz",
+        "residual_mismatch_after_GHz", "conversion_boost_x", "linear_reciprocity_err",
+        "peak_nonreciprocal_contrast_dB", "optimal_operating_power_mW", "gds_path",
     ]
     out = {"analysis": res["analysis"]}
     for k in keep_keys:

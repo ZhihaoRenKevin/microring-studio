@@ -178,6 +178,8 @@ from .cryo_snspd_iiiv_quantum import (
 )
 from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
 from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
+from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mrr_eom
+from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1886,6 +1888,48 @@ def _advanced_frontier_sync(payload: dict) -> dict:
             GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
             kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['analysis']}.gds")
         return _attach_downloads(simulate_multi_mrr_suite(MultiMRRConfig(**kw)))
+    if analysis in (
+        "multiphysics_ramzi_eom", "photonic_molecule_eo", "crow_slow_light_eom", "high_order_ramzi_and_iq",
+        "sfdr5_cascaded_ramzi", "iq_ramzi_qam", "pm_eo", "crow_eom",
+    ):
+        kw = _filter_dataclass_kwargs(RAMZIMultiMRREOMConfig, payload)
+        if analysis in ("sfdr5_cascaded_ramzi", "iq_ramzi_qam"):
+            kw["analysis"] = "high_order_ramzi_and_iq"
+            kw.setdefault("high_order_mode", analysis)
+        elif analysis == "pm_eo":
+            kw["analysis"] = "photonic_molecule_eo"
+        elif analysis == "crow_eom":
+            kw["analysis"] = "crow_slow_light_eom"
+        else:
+            kw["analysis"] = analysis
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['analysis']}.gds")
+        return _attach_downloads(simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(**kw)))
+    if analysis in (
+        "coupled_dual_ring_lle", "crow_slow_light_nonlinear", "dichroic_ramzi_nonlinear_cavity",
+        "multi_ring_phase_matching", "coupled_kerr_optical_diode",
+        "pump_recycled_lle", "dimer_soliton", "dichroic_nl", "amx_phase_matching", "kerr_diode",
+    ):
+        kw = _filter_dataclass_kwargs(CoupledCavityNonlinearConfig, payload)
+        alias_nl = {
+            "pump_recycled_lle": ("coupled_dual_ring_lle", ("lle_regime", "high_eff_pump_recycled")),
+            "dimer_soliton": ("coupled_dual_ring_lle", ("lle_regime", "dimer_soliton_molecule")),
+            "dichroic_nl": ("dichroic_ramzi_nonlinear_cavity", None),
+            "amx_phase_matching": ("multi_ring_phase_matching", None),
+            "kerr_diode": ("coupled_kerr_optical_diode", None),
+        }
+        if analysis in alias_nl:
+            an_n, extra_kv = alias_nl[analysis]
+            kw["analysis"] = an_n
+            if extra_kv and extra_kv[0] not in kw:
+                kw[extra_kv[0]] = extra_kv[1]
+        else:
+            kw["analysis"] = analysis
+        if kw["analysis"] != "crow_slow_light_nonlinear" and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['analysis']}.gds")
+        return _attach_downloads(simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(**kw)))
     return _attach_downloads(_nonlinear_lle_sync(payload))
 
 

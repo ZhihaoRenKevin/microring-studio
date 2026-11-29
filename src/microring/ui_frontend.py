@@ -1913,7 +1913,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
       <div class="stage-view" id="view-frontier">
         <div class="card">
           <div class="card-head">
-            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite (56 Live First-Principles Engines · Zero Canned Presets)</span>
+            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite (72 Live First-Principles Engines · Zero Canned Presets)</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn sm primary" id="btn-run-frontier" onclick="runFrontierPhysicsUI()" data-i18n="fr_btn_run">▶ Run Frontier Solver</button>
               <button class="btn sm" id="btn-fr-gds" onclick="exportFrontierGDS()" title="Generate and download foundry .GDS mask for current mode">⬇ .GDS</button>
@@ -1924,10 +1924,15 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
 
           <div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:10px;align-items:end;">
             <div class="form-row" style="margin:0;">
-              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (63 Live Modes · 8 Categories)</label>
+              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (72 Live Modes · 8 Categories)</label>
               <select id="fr-mode" onchange="onFrontierModeChange()">
                 <optgroup label="1. Nonlinear, Microcombs, OPO &amp; Kerr SSB">
                   <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA)</option>
+                  <option value="coupled_dual_ring_lle">🔥 Coupled Dual-Ring SSFM LLE (High-Eff Pump-Recycled Comb / Dimer Soliton / AMX-DW)</option>
+                  <option value="crow_slow_light_nonlinear">🐢 CROW Slow-Light Enhanced Nonlinearity (χ⁽²⁾ SHG S² / χ⁽³⁾ FWM S⁴ &amp; N_opt)</option>
+                  <option value="dichroic_ramzi_nonlinear_cavity">🌈 Dichroic MZI/RAMZI Nonlinear Cavity (Independent Pump &amp; SH/Signal Q_ext)</option>
+                  <option value="multi_ring_phase_matching">🎯 Auxiliary-Ring AMX Exact Phase Matching (4H-SiC FWM-BS / TFLN SHG)</option>
+                  <option value="coupled_kerr_optical_diode">🧲 Dual Coupled Kerr MRR All-Optical Non-Reciprocal Diode &amp; Bistable Switch</option>
                   <option value="eo_comb_sfd">🎹 Resonant EO Frequency Comb (1R / Coupled 2R) &amp; Synthetic Frequency Dimension</option>
                   <option value="opo_kerr_ssb">🌀 Kerr SSB Magnet-Free Passive Isolator &amp; Integrated χ⁽³⁾ / χ⁽²⁾ MRR OPO</option>
                   <option value="fwm_bs">🌈 4-Wave Cross-Band FWM-BS Quantum Frequency Conversion</option>
@@ -1937,6 +1942,10 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                 </optgroup>
                 <optgroup label="2. High-Speed Modulators, Packaging, Lasers &amp; Amplifiers">
                   <option value="ramzi_linearized_modulator">📈 Active Ring-Modulated Linearized RAMZI (SFDR3 / IMD3 / Floquet S21_EO)</option>
+                  <option value="multiphysics_ramzi_eom">⚡ Multiphysics Si-PN TCAD / TFLN RF-Packaging Co-Optimized RAMZI EOM</option>
+                  <option value="photonic_molecule_eo">⚛️ Dual-Ring Photonic Molecule EO Frequency Shifter &amp; CS-SSB Modulator</option>
+                  <option value="crow_slow_light_eom">🐢 Multi-Ring CROW Slow-Light Traveling-Wave EOM (V_πL &amp; Velocity Match)</option>
+                  <option value="high_order_ramzi_and_iq">🚀 5th-Order SFDR5 Dual-Drive RAMZI &amp; Coherent I/Q RAMZI (16/64-QAM EVM)</option>
                   <option value="ramzi_large_signal_link">👁️ Large-Signal RAMZI vs MZM Link (PAM4 Eye / RLM / TDECQ / SFDR3)</option>
                   <option value="eom_rf_eye">👁️ EOM RF Packaging (GSG Taper / Wirebond / Flip-Chip) + 100G–400G Eye/BER/TDECQ/FFE</option>
                   <option value="eam_modulator">⚡ Electro-Absorption Modulator (GeSi Airy Franz-Keldysh &amp; InP MQW QCSE)</option>
@@ -7123,6 +7132,51 @@ function onFrontierModeChange(skipRun) {
     setOpts([['Si', '220 nm SOI CROW + TiN Multi-Heater Alignment'], ['Si3N4', '400 nm Si₃N₄ CROW + Thermal Alignment']]);
     lblP1.textContent = 'Ring Count N (3–6)'; p1.value = '4';
     lblP2.textContent = 'Width Disorder σ_W [nm]'; p2.value = '2.0';
+  } else if (mode === 'multiphysics_ramzi_eom') {
+    lblSub.textContent = 'Multiphysics Platform';
+    setOpts([['si_pn_depletion', 'Si PN Depletion TCAD (Live dn(V) + FCA(V) + RC)'], ['tfln_pockels_rf', 'X-Cut TFLN Pockels + RF Packaging ABCD']]);
+    lblP1.textContent = 'Ring Radius R [µm]'; p1.value = '20';
+    lblP2.textContent = 'PN DC Bias [V]'; p2.value = '-2.0';
+  } else if (mode === 'photonic_molecule_eo') {
+    lblSub.textContent = 'Core Platform';
+    setOpts([['LN_Xcut', 'X-Cut TFLN Photonic Molecule CS-SSB'], ['BTO', 'BaTiO₃ Photonic Molecule Shifter'], ['Si', 'SOI Photonic Molecule Shifter']]);
+    lblP1.textContent = 'Coupling μ [GHz]'; p1.value = '12';
+    lblP2.textContent = 'Mod Depth Δf [GHz]'; p2.value = '2.25';
+  } else if (mode === 'crow_slow_light_eom') {
+    lblSub.textContent = 'Core Platform';
+    setOpts([['LN_Xcut', 'X-Cut TFLN CROW Slow-Light EOM'], ['Si', 'SOI Silicon CROW Slow-Light EOM']]);
+    lblP1.textContent = 'Ring Count N (2–12)'; p1.value = '6';
+    lblP2.textContent = 'Inter-Ring κ'; p2.value = '0.25';
+  } else if (mode === 'high_order_ramzi_and_iq') {
+    lblSub.textContent = 'High-Order Architecture';
+    setOpts([['sfdr5_cascaded_ramzi', '5th-Order SFDR5 Dual-Drive RAMZI (7:1 IMD Slope)'], ['iq_ramzi_qam', 'Coherent I/Q RAMZI Vector Modulator (16/64-QAM EVM)']]);
+    lblP1.textContent = 'QAM Order (16/64)'; p1.value = '16';
+    lblP2.textContent = 'Drive Depth m / Power'; p2.value = '0.84';
+  } else if (mode === 'coupled_dual_ring_lle') {
+    lblSub.textContent = 'Coupled-LLE Regime';
+    setOpts([['high_eff_pump_recycled', 'High-Eff Normal-Dispersion Pump-Recycled Comb (>30%)'], ['dimer_soliton_molecule', 'Anomalous Photonic-Dimer Soliton Molecule'], ['tunable_amx_dw', 'Vernier AMX Tunable Dispersive-Wave Soliton']]);
+    lblP1.textContent = 'Pump Power [mW]'; p1.value = '150';
+    lblP2.textContent = 'Coupling J [GHz]'; p2.value = '2.2';
+  } else if (mode === 'crow_slow_light_nonlinear') {
+    lblSub.textContent = 'Nonlinear Process';
+    setOpts([['fwm_chi3', 'χ⁽³⁾ Four-Wave Mixing (S⁴ Enhancement)'], ['shg_chi2', 'χ⁽²⁾ Second-Harmonic Generation (S² Enhancement)']]);
+    lblP1.textContent = 'Inter-Ring κ'; p1.value = '0.18';
+    lblP2.textContent = 'Max Rings N_max'; p2.value = '12';
+  } else if (mode === 'dichroic_ramzi_nonlinear_cavity') {
+    lblSub.textContent = 'Octave Process';
+    setOpts([['tfln_shg_1550_775', 'X-Cut TFLN SHG (1550 nm → 775 nm)'], ['sic_fwm_bs_1550_750', '4H-SiC FWM-BS QFC (1550 nm → 750 nm)']]);
+    lblP1.textContent = 'Pump Q_int'; p1.value = '1500000';
+    lblP2.textContent = 'Signal/SH Q_int'; p2.value = '800000';
+  } else if (mode === 'multi_ring_phase_matching') {
+    lblSub.textContent = 'Resonant Process';
+    setOpts([['sic_fwm_bs_qfc', '4H-SiC Quadruply-Resonant FWM-BS QFC'], ['tfln_shg', 'TFLN Triply-Resonant SHG']]);
+    lblP1.textContent = 'Initial Δω₀ [GHz]'; p1.value = '2.8';
+    lblP2.textContent = 'Aux Coupling μ [GHz]'; p2.value = '4.5';
+  } else if (mode === 'coupled_kerr_optical_diode') {
+    lblSub.textContent = 'Diode Core';
+    setOpts([['Si3N4', 'High-Q Si₃N₄ Dual-Ring Kerr Diode'], ['4H-SiC', 'High-Q 4H-SiC Dual-Ring Kerr Diode']]);
+    lblP1.textContent = 'Ring 1 Detuning [GHz]'; p1.value = '-3.2';
+    lblP2.textContent = 'Max Power [mW]'; p2.value = '18';
   } else {
     lblSub.textContent = 'Nanoantenna Mode';
     setOpts([['seira_molecular', 'SEIRA Molecular (Au MIM + PMMA 1730 cm⁻¹)'], ['mim_absorber', '1-Port MIM Perfect Absorber'], ['fano_eit_qbic', '2-Mode Fano / EIT / q-BIC Metasurface'], ['metasurface_ep', 'Exceptional Point Coupled Metasurface']]);
@@ -7378,6 +7432,26 @@ async function runFrontierPhysicsUI(extraOpts) {
   } else if (mode === 'multi_mrr_disorder_tuning') {
     body.core_material = sub1; if (sub1 === 'Si3N4') { body.film_height_um = 0.40; body.ring_width_um = 1.00; }
     body.num_rings = Math.max(3, Math.min(6, Math.round(v1))); body.disorder_sigma_w_nm = Math.max(0.2, Math.min(8.0, v2));
+  } else if (mode === 'multiphysics_ramzi_eom') {
+    body.platform_mode = sub1; body.ring_radius_um = Math.max(8, v1); body.pn_dc_bias_v = v2;
+  } else if (mode === 'photonic_molecule_eo') {
+    body.pm_core_material = sub1; body.pm_coupling_mu_ghz = Math.max(2, v1); body.pm_rf_drive_ghz = 2 * Math.max(2, v1); body.pm_mod_depth_ghz = Math.max(0.2, v2);
+  } else if (mode === 'crow_slow_light_eom') {
+    body.crow_core_material = sub1; body.crow_num_rings = Math.max(2, Math.min(12, Math.round(v1))); body.crow_kappa_inter_ring = Math.max(0.03, Math.min(0.85, v2));
+  } else if (mode === 'high_order_ramzi_and_iq') {
+    body.high_order_mode = sub1;
+    if (sub1 === 'iq_ramzi_qam') { body.qam_order = v1 >= 64 ? 64 : 16; body.qam_mod_depth = Math.max(0.3, Math.min(0.94, v2)); }
+    else { body.optical_input_power_dbm = v2 > 1 ? v2 : 14.0; }
+  } else if (mode === 'coupled_dual_ring_lle') {
+    body.lle_regime = sub1; body.pump_power_mw = Math.max(30, v1); body.inter_ring_coupling_ghz = Math.max(0.2, v2);
+  } else if (mode === 'crow_slow_light_nonlinear') {
+    body.nl_process = sub1; body.crow_kappa_inter_ring = Math.max(0.03, Math.min(0.85, v1)); body.crow_max_rings = Math.max(6, Math.min(20, Math.round(v2)));
+  } else if (mode === 'dichroic_ramzi_nonlinear_cavity') {
+    body.dichroic_process = sub1; body.q_int_pump = Math.max(1e4, v1); body.q_int_signal = Math.max(1e4, v2);
+  } else if (mode === 'multi_ring_phase_matching') {
+    body.pm_process = sub1; body.initial_mismatch_ghz = v1; body.aux_coupling_mu_ghz = Math.max(0.5, v2);
+  } else if (mode === 'coupled_kerr_optical_diode') {
+    body.core_material = sub1; body.diode_detuning_ghz = v1; body.diode_max_power_mw = Math.max(4, v2);
   }
   if (mode === 'eom_rf_eye') {
     const v3 = parseFloat(document.getElementById('fr-p3')?.value || '350');
@@ -7428,13 +7502,20 @@ function renderFrontierResult(d) {
     if (!obj || typeof obj !== 'object') return null;
     const xKeys = [
       'wavenumber_cm1', 'wavelength_nm', 'detuning_ghz', 'detuning_GHz', 'detuning_pm', 'freq_ghz', 'rf_freq_GHz', 'eo_freq_GHz', 'freq_offset_Hz',
-      'rf_input_power_dBm', 'voltage_V', 'optical_freq_GHz', 'mode_index_mu', 'time_ps', 'time_ns', 'time_us', 'phi_mzi_rad', 'phi_deg', 'theta_deg',
+      'rf_input_power_dBm', 'voltage_V', 'optical_freq_GHz', 'mode_index_mu', 'mod_depth_GHz', 'harmonic_freq_GHz', 'num_rings_N', 'num_rings_sweep',
+      'aux_detuning_GHz', 'input_power_mW', 'ramzi_I', 'time_ps', 'time_ns', 'time_us', 'phi_mzi_rad', 'phi_deg', 'theta_deg',
       'theta_rad', 'pump_power_mw', 'pump_power_mW', 'pump_drive', 'rotation_deg_per_s', 'temperature_K',
       'detector_length_um', 'si_width_um', 'y_position_um', 'total_loss_dB', 'test_symbol_index', 'z_um', 's_um'
     ];
     const yKeys = [
       'absorbance', 'reflectance', 'transmittance', 'thru_dB', 'drop_dB', 'pass_port_dB', 'reject_port_dB',
       'ramzi_fund_dBm', 'ramzi_imd3_dBm', 'mzm_imd3_dBm', 's21_eo_elec_dB', 'T_ramzi', 'T_mzm',
+      'coopt_ramzi_imd3_dBm', 'naive_ramzi_imd3_dBm', 'real_mzm_imd3_dBm', 's21_total_dB', 's21_electrical_dB',
+      'shifted_m1_eff', 'residual_carrier', 'unwanted_p1_sideband', 'harmonic_power_dB',
+      's21_std_cpw_dB', 's21_t_rail_dB', 's21_vel_matched_dB', 'crow_FOM_GHz_per_V', 'sfdr5_imd3_dBm', 'sfdr3_imd3_dBm',
+      'ramzi_Q', 'ring1_intensity_W', 'ring2_intensity_W', 'crow_efficiency_pct', 'bare_wg_efficiency_pct',
+      'enhancement_dB', 'dichroic_kappa_power', 'conversion_efficiency_pct', 'baseline_untuned_pct', 'residual_mismatch_GHz',
+      'T_forward', 'T_backward', 'nonreciprocal_contrast_dB',
       'thru_linear', 'bare_single_ring', 'vernier_drop_dB', 'single_ring_drop_dB', 'ch0_drop_dB', 'ch_mid_drop_dB',
       'ideal_drop_dB', 'disordered_untuned_dB', 'thermal_aligned_dB',
       'power_dBm', 'D_int_GHz', 'group_delay_ps',
@@ -7485,7 +7566,7 @@ function renderFrontierResult(d) {
     document.getElementById('fr-plot2-title').textContent = `${d.analysis || 'EOM Eye'} · 2-UI Equalized Eye Diagram (TDECQ=${m.TDECQ_dB ?? '—'} dB)`;
     drawLinePlot('cv-frontier-aux', trs, 'Time [UI]', 'Photocurrent [mA]');
   } else if (p2) {
-    const src2 = (d.dispersion && d.dispersion[p2.ys[0]]) ? d.dispersion : ((d.time_domain && d.time_domain[p2.ys[0]]) ? d.time_domain : ((d.sweep && d.sweep[p2.ys[0]]) ? d.sweep : ((d.mode_profile && d.mode_profile[p2.ys[0]]) ? d.mode_profile : (d.spectrum || d.curves || d.traces || d))));
+    const src2 = (d.dispersion && d.dispersion[p2.ys[0]]) ? d.dispersion : ((d.time_domain && d.time_domain[p2.ys[0]]) ? d.time_domain : ((d.sweep && d.sweep[p2.ys[0]]) ? d.sweep : ((d.mode_profile && d.mode_profile[p2.ys[0]]) ? d.mode_profile : ((d.aux && d.aux[p2.ys[0]]) ? d.aux : (d.spectrum || d.curves || d.traces || d)))));
     document.getElementById('fr-plot2-title').textContent = `${d.analysis || 'Frontier'} · ${p2.ys[0]}`;
     drawLinePlot('cv-frontier-aux', p2.ys.slice(0, 2).map((yk, idx) => ({
       x: p2.x, y: src2[yk] || p2.x.map(() => 0), color: palette[(idx + 1) % 4], label: yk

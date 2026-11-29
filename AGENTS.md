@@ -58,6 +58,8 @@ When helping users design, sweep, fit, or lay out Photonic IC microring resonato
 | **Cryogenic `4 K/10 mK` Tuning, 2D-FEM Waveguide `SNSPD`, Heterogeneous `III-V` Taper & Quantum Loss/Jitter** | `uv run microring agent cryo-snspd-iiiv --analysis waveguide_snspd --gds` |
 | **Active Linearized `RAMZI` (`SFDR3`/`IMD3`/Floquet `S21_EO`), Multi-Ring Box IIR Filter & Large-Signal `PAM4` Link** | `uv run microring agent ramzi-suite --analysis ramzi_linearized_modulator --arch dual_ring_push_pull --gds` |
 | **Arbitrary Multi-MRR (`CROW`/`SCISSOR`/`2D Grid`/`Nested`/`Taiji`), `CRIT/EIT`, `3/4R` Vernier/WDM Bank & Disorder Alignment** | `uv run microring agent multi-mrr --analysis coupled_mrr_network --topo grid_2d --gds` |
+| **Multiphysics Si-PN/TFLN `RAMZI` EOM, Photonic Molecule `CS-SSB`, `CROW` Slow-Light EOM, `SFDR5` & Coherent `I/Q` `QAM` RAMZI** | `uv run microring agent ramzi-eom --analysis multiphysics_ramzi_eom --platform si_pn_depletion --gds` |
+| **Coupled 2-Field `SSFM` `LLE` Microcomb, `CROW` Slow-Light `SHG`/`FWM`, Dichroic `MZI` Cavity, `AMX` Phase Matching & Kerr Diode** | `uv run microring agent coupled-nonlinear --analysis coupled_dual_ring_lle --regime high_eff_pump_recycled --gds` |
 
 ## Valid Keys Quick Reference
 - **7 Topologies (`--top`)**: `point_circular_ap`, `point_circular_ad`, `racetrack_ap`, `racetrack_ad`, `pulley_ap`, `pulley_ad`, `vernier_crow_ad`

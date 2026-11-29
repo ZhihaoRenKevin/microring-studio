@@ -188,6 +188,8 @@ from .cryo_snspd_iiiv_quantum import (
 )
 from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
 from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
+from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mrr_eom
+from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1182,6 +1184,15 @@ def parse_photonics_intent(message: str) -> dict:
         ("cryo_snspd", r"\bsnspd\b|superconducting[-_\s]*nanowire|cryogenic[-_\s]*(?:4k|10mk|photonic|tuning)|4\s*k.*(?:heater|dn/dt|tuning)|超导纳米线|低温光子|深低温"),
         ("heterogeneous_iiiv", r"heterogeneous[-_\s]*iii[-_\s]*v|iii[-_\s]*v[-_\s]*on[-_\s]*si|hybrid[-_\s]*mqw[-_\s]*taper|异质键合|三五族.*硅|混合量子阱"),
         ("quantum_loss_jitter", r"quantum[-_\s]*loss[-_\s]*chain|hom[-_\s]*visibility|squeez.*loss[-_\s]*chain|microcomb[-_\s]*timing[-_\s]*jitter|gordon[-_\s]*haus|量子损耗链|压缩.*损耗|光梳时间抖动"),
+        ("multiphysics_ramzi_eom", r"multiphysics[-_\s]*ramzi|tcad[-_\s]*ramzi|pn[-_\s]*ramzi|fca[-_\s]*ramzi|多物理场.*ramzi|硅pn.*ramzi"),
+        ("photonic_molecule_eo", r"photonic[-_\s]*molecule[-_\s]*(?:eo|shift|ssb|freq)|\bcs[-_\s]*ssb\b|rabi[-_\s]*(?:shift|mod)|光子分子.*(?:移频|电光|单边带)"),
+        ("crow_slow_light_eom", r"crow[-_\s]*slow[-_\s]*light[-_\s]*eom|slow[-_\s]*light[-_\s]*(?:crow|mrr)[-_\s]*(?:eom|mod)|慢光.*(?:crow|多环).*调制"),
+        ("high_order_ramzi_and_iq", r"\bsfdr5\b|5th[-_\s]*order[-_\s]*ramzi|dual[-_\s]*drive[-_\s]*ramzi|i\s*/\s*q[-_\s]*ramzi|iq[-_\s]*ramzi|qam[-_\s]*ramzi|五阶.*ramzi|相干.*ramzi|iq.*ramzi"),
+        ("coupled_dual_ring_lle", r"coupled[-_\s]*(?:dual[-_\s]*ring|cavity)[-_\s]*lle|pump[-_\s]*recycl\w*[-_\s]*(?:comb|lle|mrr)|dimer[-_\s]*soliton|soliton[-_\s]*molecule|双腔.*lle|泵浦回收.*光梳|二聚体孤子|孤子分子"),
+        ("crow_slow_light_nonlinear", r"crow[-_\s]*slow[-_\s]*light[-_\s]*(?:nl|nonlinear|shg|fwm)|slow[-_\s]*light[-_\s]*(?:shg|fwm|s\^4)|慢光.*(?:倍频|四波混频|非线性)"),
+        ("dichroic_ramzi_nonlinear_cavity", r"dichroic[-_\s]*(?:mzi|ramzi|coupler|cavity)|independent[-_\s]*q_?ext|双色.*(?:耦合|微腔|ramzi|mzi)"),
+        ("multi_ring_phase_matching", r"amx[-_\s]*phase[-_\s]*match|aux(?:iliary)?[-_\s]*ring[-_\s]*(?:amx|phase|dispersion)|辅助环.*(?:相位匹配|色散补偿|amx)"),
+        ("coupled_kerr_optical_diode", r"kerr[-_\s]*(?:optical[-_\s]*)?diode|non[-_\s]*reciprocal[-_\s]*kerr[-_\s]*mrr|coupled[-_\s]*kerr[-_\s]*diode|克尔.*光二极管|双环.*光二极管"),
         ("ramzi_box_filter", r"ramzi[-_\s]*(?:box|filter|elliptic|chebyshev|interleaver|iir)|(?:box|flat[-_\s]*top|elliptic)[-_\s]*ramzi|多环.*ramzi|盒型.*ramzi|平顶.*ramzi"),
         ("ramzi_large_signal_link", r"ramzi[-_\s]*(?:pam4|eye|rlm|tdecq|link)|(?:pam4|eye)[-_\s]*ramzi|ramzi.*眼图"),
         ("ramzi_linearized_modulator", r"lineariz\w*[-_\s]*ramzi|ramzi[-_\s]*(?:linear|sfdr|imd3|push[-_\s]*pull|modulator)|(?:sfdr|imd3).*ramzi|高线性.*ramzi|线性化.*ramzi|调环.*ramzi"),
@@ -2857,6 +2868,27 @@ def _process_chat_turn_core(
             elif f_kind == "multi_mrr_vernier_wdm" and ("wdm" in low_m or "mux" in low_m or "波分" in low_m):
                 mkw["vernier_mode"] = "wdm_mux_bank"
             f_res = simulate_multi_mrr_suite(MultiMRRConfig(**mkw))
+        elif f_kind in ("multiphysics_ramzi_eom", "photonic_molecule_eo", "crow_slow_light_eom", "high_order_ramzi_and_iq"):
+            low_m = user_message.lower()
+            ekw: dict = {"analysis": f_kind}
+            if f_kind == "multiphysics_ramzi_eom" and ("tfln" in low_m or "ln" in low_m or "铌酸锂" in low_m):
+                ekw["platform_mode"] = "tfln_pockels_rf"
+            elif f_kind == "high_order_ramzi_and_iq" and ("iq" in low_m or "i/q" in low_m or "qam" in low_m or "相干" in low_m):
+                ekw["high_order_mode"] = "iq_ramzi_qam"
+            f_res = simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(**ekw))
+        elif f_kind in ("coupled_dual_ring_lle", "crow_slow_light_nonlinear", "dichroic_ramzi_nonlinear_cavity", "multi_ring_phase_matching", "coupled_kerr_optical_diode"):
+            low_m = user_message.lower()
+            nkw: dict = {"analysis": f_kind}
+            if f_kind == "coupled_dual_ring_lle":
+                if "dimer" in low_m or "molecule" in low_m or "二聚体" in low_m or "孤子分子" in low_m:
+                    nkw["lle_regime"] = "dimer_soliton_molecule"
+                elif "dw" in low_m or "dispersive" in low_m or "amx" in low_m:
+                    nkw["lle_regime"] = "tunable_amx_dw"
+            elif f_kind == "crow_slow_light_nonlinear" and ("shg" in low_m or "倍频" in low_m):
+                nkw["nl_process"] = "shg_chi2"
+            elif f_kind == "dichroic_ramzi_nonlinear_cavity" and ("sic" in low_m or "fwm" in low_m or "碳化硅" in low_m):
+                nkw["dichroic_process"] = "sic_fwm_bs_1550_750"
+            f_res = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(**nkw))
         else:
             f_res = {"analysis": "nanoantenna_tcmt", **simulate_nanoantenna_tcmt(NanoantennaTCMTConfig())}
 

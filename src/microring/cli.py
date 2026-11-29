@@ -19,6 +19,7 @@ from . import __version__
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
     agent_design_mzi,
@@ -52,6 +53,7 @@ from .agent_tools import (
     agent_pic_netlist,
     agent_polarization_mdm,
     agent_prism_optimize,
+    agent_ramzi_multi_mrr_eom,
     agent_ramzi_suite,
     agent_reservoir_switch_sensing,
     agent_routing_crossings,
@@ -553,6 +555,22 @@ def main() -> None:
     p_mmr.add_argument("--gds", action="store_true", dest="export_gds")
     p_mmr.add_argument("--json", type=str, default=None, dest="raw_json")
 
+    p_reom = ag_sub.add_parser("ramzi-eom", help="Live Multiphysics Si-PN/TFLN RAMZI EOM, Photonic Molecule CS-SSB, CROW Slow-Light EOM, SFDR5 & I/Q QAM RAMZI")
+    p_reom.add_argument("--analysis", type=str, default="multiphysics_ramzi_eom")
+    p_reom.add_argument("--platform", type=str, default="si_pn_depletion", dest="platform_mode")
+    p_reom.add_argument("--mode", type=str, default="sfdr5_cascaded_ramzi", dest="high_order_mode")
+    p_reom.add_argument("--qam", type=int, default=16, dest="qam_order")
+    p_reom.add_argument("--gds", action="store_true", dest="export_gds")
+    p_reom.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_cnl = ag_sub.add_parser("coupled-nonlinear", help="Live Coupled Dual-Ring SSFM LLE, CROW Slow-Light SHG/FWM, Dichroic MZI Cavity, AMX Phase Matching & Kerr Diode")
+    p_cnl.add_argument("--analysis", type=str, default="coupled_dual_ring_lle")
+    p_cnl.add_argument("--regime", type=str, default="high_eff_pump_recycled", dest="lle_regime")
+    p_cnl.add_argument("--proc", type=str, default="fwm_chi3", dest="nl_process")
+    p_cnl.add_argument("--dichroic", type=str, default="tfln_shg_1550_775", dest="dichroic_process")
+    p_cnl.add_argument("--gds", action="store_true", dest="export_gds")
+    p_cnl.add_argument("--json", type=str, default=None, dest="raw_json")
+
     args = parser.parse_args()
 
     if args.cmd in (None, "app"):
@@ -689,6 +707,10 @@ def main() -> None:
             _print_compact(agent_ramzi_suite(d))
         elif args.agent_cmd == "multi-mrr":
             _print_compact(agent_multi_mrr(d))
+        elif args.agent_cmd == "ramzi-eom":
+            _print_compact(agent_ramzi_multi_mrr_eom(d))
+        elif args.agent_cmd == "coupled-nonlinear":
+            _print_compact(agent_coupled_cavity_nonlinear(d))
 
 
 if __name__ == "__main__":

@@ -396,7 +396,7 @@ def test_agent_tools_and_mcp_minimal_tokens() -> None:
     init_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "microring-studio"
     list_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 47
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 49
 
     # 2. Compact MCP design + critical coupling + GDS export (< 550 chars => < ~140 tokens!)
     call_resp = handle_mcp_request({
@@ -2869,7 +2869,7 @@ def test_v316_ramzi_suite_and_multi_mrr_47mcp() -> None:
 
         async def _check_v316_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"63 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
+            assert st0 == 200 and b"72 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
             for ak in (
                 "ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link",
                 "coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning",
@@ -2892,6 +2892,134 @@ def test_v316_ramzi_suite_and_multi_mrr_47mcp() -> None:
         txt = mcp_r["result"]["content"][0]["text"]
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
 
+
+def test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp() -> None:
+    from microring import (
+        COUPLED_NONLINEAR_CATALOG,
+        RAMZI_EOM_ANALYSIS_CATALOG,
+        CoupledCavityNonlinearConfig,
+        RAMZIMultiMRREOMConfig,
+        simulate_coupled_cavity_nonlinear,
+        simulate_ramzi_multi_mrr_eom,
+    )
+
+    assert len(RAMZI_EOM_ANALYSIS_CATALOG) == 4 and len(COUPLED_NONLINEAR_CATALOG) == 5
+
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        # 1. Multiphysics Si-PN TCAD Co-Optimized RAMZI EOM (beats both real MZM & naive 0.75/pi RAMZI!)
+        mp_si = simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(
+            analysis="multiphysics_ramzi_eom", platform_mode="si_pn_depletion",
+            export_gds_path=str(tp / "mp_si.gds"),
+        ))
+        assert mp_si["metrics"]["SFDR3_gain_over_MZM_dB"] > 20.0
+        assert mp_si["metrics"]["coopt_vs_naive_gain_dB"] > 25.0
+        assert Path(mp_si["metrics"]["gds_path"]).is_file()
+
+        # 2. Photonic Molecule Dual-MRR EO Frequency Shifter / CS-SSB (non-RWA Floquet)
+        pm = simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(
+            analysis="photonic_molecule_eo", export_gds_path=str(tp / "pm_eo.gds"),
+        ))
+        assert pm["metrics"]["peak_rabi_conversion_eff_pct"] > 75.0
+        assert pm["metrics"]["carrier_suppression_dB"] > 15.0
+        assert pm["metrics"]["unwanted_sideband_suppression_dB"] > 25.0
+        assert pm["metrics"]["total_energy_conservation"] <= 1.001 and Path(pm["metrics"]["gds_path"]).is_file()
+
+        # 3. CROW Slow-Light Traveling-Wave EOM (exact S = pi/(2*sqrt(kappa)) & velocity-matching ordering)
+        cr_eom = simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(
+            analysis="crow_slow_light_eom", crow_core_material="LN_Xcut", export_gds_path=str(tp / "crow_eom.gds"),
+        ))
+        assert abs(cr_eom["metrics"]["slow_light_factor_S"] - np.pi) < 0.01
+        assert cr_eom["metrics"]["BW_3dBe_velocity_matched_GHz"] > cr_eom["metrics"]["BW_3dBe_TRail_GHz"] > cr_eom["metrics"]["BW_3dBe_std_CPW_GHz"]
+        assert Path(cr_eom["metrics"]["gds_path"]).is_file()
+
+        # 4. 5th-Order SFDR5 Dual-Drive RAMZI (7:1 IMD slope) & Coherent I/Q RAMZI 16-QAM EVM
+        sf5 = simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(
+            analysis="high_order_ramzi_and_iq", high_order_mode="sfdr5_cascaded_ramzi",
+            export_gds_path=str(tp / "sfdr5.gds"),
+        ))
+        assert sf5["metrics"]["residual_c3_over_c1"] < 1e-10 and sf5["metrics"]["residual_c5_over_c1"] < 1e-10
+        assert sf5["metrics"]["SFDR5_IMD3_slope"] > 6.5 and sf5["metrics"]["SFDR_gain_over_MZM_dB"] > 24.0
+        assert Path(sf5["metrics"]["gds_path"]).is_file()
+
+        iq = simulate_ramzi_multi_mrr_eom(RAMZIMultiMRREOMConfig(
+            analysis="high_order_ramzi_and_iq", high_order_mode="iq_ramzi_qam", qam_order=16,
+            export_gds_path=str(tp / "iq.gds"),
+        ))
+        assert iq["metrics"]["nonlinear_EVM_reduction_x"] > 3.5
+        assert iq["metrics"]["IQ_RAMZI_EVM_total_pct"] < iq["metrics"]["IQ_MZM_EVM_total_pct"]
+        assert Path(iq["metrics"]["gds_path"]).is_file()
+
+        # 5. Coupled Dual-Ring SSFM LLE (Pump-Recycled >25% + Dimer Soliton + AMX-DW)
+        lle_he = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(
+            analysis="coupled_dual_ring_lle", lle_regime="high_eff_pump_recycled",
+            export_gds_path=str(tp / "lle_he.gds"),
+        ))
+        lle_dm = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(
+            analysis="coupled_dual_ring_lle", lle_regime="dimer_soliton_molecule",
+        ))
+        lle_dw = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(
+            analysis="coupled_dual_ring_lle", lle_regime="tunable_amx_dw",
+        ))
+        assert lle_he["metrics"]["pump_to_comb_efficiency_pct"] > 25.0 and lle_he["metrics"]["comb_lines_above_m60dBm"] >= 50
+        assert lle_dm["metrics"]["ring2_energy_share_pct"] > 35.0 and lle_dm["metrics"]["comb_lines_above_m60dBm"] >= 80
+        assert lle_dw["metrics"]["comb_lines_above_m60dBm"] >= 80 and Path(lle_he["metrics"]["gds_path"]).is_file()
+
+        # 6. CROW Slow-Light Nonlinear (S^4 FWM & S^2 SHG)
+        cfwm = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(analysis="crow_slow_light_nonlinear", nl_process="fwm_chi3"))
+        cshg = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(analysis="crow_slow_light_nonlinear", nl_process="shg_chi2"))
+        assert cfwm["metrics"]["enhancement_at_N_opt_dB"] > 20.0 and cshg["metrics"]["enhancement_at_N_opt_dB"] > 10.0
+
+        # 7. Dichroic RAMZI/MZI Nonlinear Cavity (TFLN SHG & 4H-SiC FWM-BS)
+        dt = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(
+            analysis="dichroic_ramzi_nonlinear_cavity", dichroic_process="tfln_shg_1550_775",
+            export_gds_path=str(tp / "dich_tfln.gds"),
+        ))
+        assert dt["metrics"]["net_conversion_boost_over_point_coupler_x"] > 40.0 and Path(dt["metrics"]["gds_path"]).is_file()
+
+        # 8. Auxiliary-Ring AMX Exact Phase Matching & Dual Coupled Kerr Optical Diode
+        amx = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(
+            analysis="multi_ring_phase_matching", export_gds_path=str(tp / "amx.gds"),
+        ))
+        assert amx["metrics"]["residual_mismatch_after_GHz"] == 0.0 and amx["metrics"]["conversion_boost_x"] > 30.0
+        assert Path(amx["metrics"]["gds_path"]).is_file()
+
+        kd = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(
+            analysis="coupled_kerr_optical_diode", export_gds_path=str(tp / "kerr_diode.gds"),
+        ))
+        assert kd["metrics"]["linear_reciprocity_err"] < 1e-13 and kd["metrics"]["peak_nonreciprocal_contrast_dB"] > 15.0
+        assert Path(kd["metrics"]["gds_path"]).is_file()
+
+        # 9. Copilot EN/ZH Routing + ASGI HTTP (72 Live Modes) + 49-MCP Compact Audit
+        c_en = process_chat_turn(create_initial_session(lang="en"), "Simulate SFDR5 dual-drive RAMZI modulator", gds_export_dir=tp)
+        assert c_en["ui_view"] == "frontier" and c_en["frontier_result"]["analysis"] == "high_order_ramzi_and_iq"
+        c_zh = process_chat_turn(create_initial_session(lang="zh"), "克尔双环光二极管仿真", gds_export_dir=tp, lang="zh")
+        assert c_zh["ui_view"] == "frontier" and c_zh["frontier_result"]["analysis"] == "coupled_kerr_optical_diode"
+
+        async def _check_v317_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"72 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
+            for ak in (
+                "high_order_ramzi_and_iq", "crow_slow_light_nonlinear",
+                "multi_ring_phase_matching", "coupled_kerr_optical_diode",
+            ):
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
+                assert st == 200
+                d = json.loads(body)
+                assert "metrics" in d
+                if ak != "crow_slow_light_nonlinear":
+                    assert "gds_download_url" in d, f"Missing gds_download_url for {ak}"
+
+        asyncio.run(_check_v317_http())
+
+    for tool_name, args in [
+        ("microring_ramzi_multi_mrr_eom", {"analysis": "high_order_ramzi_and_iq", "high_order_mode": "sfdr5_cascaded_ramzi"}),
+        ("microring_coupled_cavity_nonlinear", {"analysis": "multi_ring_phase_matching"}),
+    ]:
+        mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 917, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
 
 
 def main() -> None:
@@ -2930,12 +3058,13 @@ def main() -> None:
         ("All 10 Remaining MRR Applications (Vernier/SIL/RFOG, MWP, EO-Comb/SFD, Kerr SSB/OPO, OAM, Optomech/Topo, PRC/Switch/NP/DCS) & 41-MCP", test_all_10_mrr_applications_and_41mcp),
         ("v3.15 Lab Inversion, Universal 2D FDFD, MPW Floorplan/Optical LVS, Cryo SNSPD/III-V/Quantum & 45-MCP + UI Exports", test_v315_lab_inversion_fdfd_mpw_lvs_cryo_snspd_iiiv_and_45mcp),
         ("v3.16 RAMZI Suite (Linearized SFDR3/Box IIR/PAM4) & Multi-MRR (5 Topos/CRIT-EIT/3R Vernier/WDM/Disorder) & 47-MCP", test_v316_ramzi_suite_and_multi_mrr_47mcp),
+        ("v3.17 RAMZI/Multi-MRR EOM (TCAD/PM-SSB/CROW/SFDR5/IQ-QAM) & Coupled-Cavity Nonlinear (2F-LLE/CROW-NL/Dichroic/AMX/Diode) & 49-MCP", test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]
         tests = [(lbl, fn) for lbl, fn in tests if any(tk in lbl.lower() or tk in fn.__name__.lower() for tk in toks)]
     print("=" * 72)
-    print("Running MicroRing Studio v3.16.0 Full Verification Suite")
+    print("Running MicroRing Studio v3.17.0 Full Verification Suite")
     print("=" * 72)
     for label, fn in tests:
         print(f"[RUN ] {label} ...", flush=True)

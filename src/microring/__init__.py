@@ -1,7 +1,7 @@
 """MicroRing Studio (`microring`) - License-Free Photonic IC, MZI, Coupler, Eigenmode, CMT & GDSII Suite."""
 from __future__ import annotations
 
-__version__ = "3.16.0"
+__version__ = "3.17.0"
 
 from .active_tuning import (
     HEATER_METAL_CATALOG,
@@ -15,6 +15,7 @@ from .active_tuning import (
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
     agent_design_mzi,
@@ -48,6 +49,7 @@ from .agent_tools import (
     agent_pic_netlist,
     agent_polarization_mdm,
     agent_prism_optimize,
+    agent_ramzi_multi_mrr_eom,
     agent_ramzi_suite,
     agent_reservoir_switch_sensing,
     agent_routing_crossings,
@@ -415,6 +417,25 @@ from .wdm_link import (
     WDMLinkConfig,
     simulate_wdm_microring_link,
 )
+from .ramzi_multi_mrr_eom import (
+    RAMZI_EOM_ANALYSIS_CATALOG,
+    RAMZIMultiMRREOMConfig,
+    simulate_crow_slow_light_eom,
+    simulate_high_order_ramzi_and_iq,
+    simulate_multiphysics_ramzi_eom,
+    simulate_photonic_molecule_eo,
+    simulate_ramzi_multi_mrr_eom,
+)
+from .coupled_cavity_nonlinear import (
+    COUPLED_NONLINEAR_CATALOG,
+    CoupledCavityNonlinearConfig,
+    simulate_coupled_cavity_nonlinear,
+    simulate_coupled_dual_ring_lle,
+    simulate_coupled_kerr_optical_diode,
+    simulate_crow_slow_light_nonlinear,
+    simulate_dichroic_ramzi_nonlinear_cavity,
+    simulate_multi_ring_phase_matching,
+)
 
 __all__ = [
     "__version__",
@@ -734,4 +755,21 @@ __all__ = [
     "simulate_multi_mrr_suite",
     "agent_ramzi_suite",
     "agent_multi_mrr",
+    "RAMZI_EOM_ANALYSIS_CATALOG",
+    "RAMZIMultiMRREOMConfig",
+    "simulate_multiphysics_ramzi_eom",
+    "simulate_photonic_molecule_eo",
+    "simulate_crow_slow_light_eom",
+    "simulate_high_order_ramzi_and_iq",
+    "simulate_ramzi_multi_mrr_eom",
+    "COUPLED_NONLINEAR_CATALOG",
+    "CoupledCavityNonlinearConfig",
+    "simulate_coupled_dual_ring_lle",
+    "simulate_crow_slow_light_nonlinear",
+    "simulate_dichroic_ramzi_nonlinear_cavity",
+    "simulate_multi_ring_phase_matching",
+    "simulate_coupled_kerr_optical_diode",
+    "simulate_coupled_cavity_nonlinear",
+    "agent_ramzi_multi_mrr_eom",
+    "agent_coupled_cavity_nonlinear",
 ]

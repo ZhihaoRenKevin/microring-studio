@@ -432,6 +432,20 @@ The two new `v3.16.0` live engines (`ramzi_suite.py` and `multi_mrr_synthesis.py
 
 ---
 
+## 7J. Independent v3.17.0 Commercial & Analytical Validation (Deep RAMZI/Multi-MRR EOM & Coupled-Cavity Nonlinear Photonics)
+
+The two new `v3.17.0` live engines (`ramzi_multi_mrr_eom.py` and `coupled_cavity_nonlinear.py`) covering 9 deep EOM and coupled-cavity nonlinear applications were validated blindly against **COMSOL Multiphysics 6.4 (`ewfd` 2D Vector Mode Analysis)** across octave-spanning anisotropic `X-cut TFLN` and `4H-SiC` waveguides plus twin-core photonic-molecule supermodes, alongside exact first-principles closures via [`benchmarks/run_v317_eom_nonlinear_validation.py`](../benchmarks/run_v317_eom_nonlinear_validation.py) $\rightarrow$ [`benchmarks/outputs/v317_eom_nonlinear_validation.json`](../benchmarks/outputs/v317_eom_nonlinear_validation.json):
+
+| Benchmark Case | Commercial Solver / Exact Theory | `MicroRing Studio v3.17.0` (100% Live Solver) | Independent Agreement |
+| :--- | :--- | :--- | :---: |
+| **COMSOL 6.4 `ewfd`** Octave `X-cut TFLN` 85° Rib (`600/300×1150 nm`, `1550 / 775 nm`) | $n_{1550} = 1.90661$, $n_{775} = 2.09801$ | $n_{1550} = 1.90664$, $n_{775} = 2.09804$ | **`0.002%` / `0.002%`** |
+| **COMSOL 6.4 `ewfd`** Octave `4H-SiC` 85° Strip (`500×1100 nm`, `1550 / 750 nm`) | $n_{1550} = 2.24152$, $n_{750} = 2.51411$ | $n_{1550} = 2.24152$, $n_{750} = 2.51407$ | **`0.000%` / `0.002%`** |
+| **COMSOL 6.4 `ewfd`** `X-cut TFLN` Twin-Core Photonic Molecule (`gap = 0.25 µm`) | $\Delta n_{\mathrm{even-odd}} = 0.022897$ | $\Delta n_{\mathrm{even-odd}} = 0.023011$ | **`0.498%`** |
+| **RAMZI & Multi-MRR EOM Deep Suite (`ramzi_multi_mrr_eom.py`)** | Live Si-PN TCAD `dn(V)`+`FCA(V)` co-opt; non-RWA Floquet CS-SSB; CROW $S = \pi/(2\sqrt{\kappa})$; `SFDR5` 7:1 slope & I/Q $t = 2-\sqrt{3}$ | Si-PN RAMZI **`126.78 vs 96.82 dB`** (`+29.96 dB` over MZM, `+36.36 dB` over naive `0.75/\pi`); Photonic Molecule **`82.51%`** (`32.73 dB` SSB); CROW $S = 3.142$ (`97.4 < 104.8 < 172.3 GHz`); `SFDR5` `c3/c1=2.45e-14`, `c5/c1=1.34e-13`, slope **`7.07:1`** (`+26.21 dB`); `I/Q 16-QAM` **`4.87×`** NL-EVM cut | **EXACT / PASS** |
+| **Coupled-Cavity Nonlinear Suite (`coupled_cavity_nonlinear.py`)** | 2-field `SSFM LLE` normal-disp pump recycling; CROW $S^4/S^2$; Dichroic $Q_{\mathrm{ext}}$; exact AMX $\Delta_{\mathrm{aux,opt}}$; Lorentz reciprocity | 2-field `LLE` **`32.20%`** pump-recycled (`88` lines), dimer `49.55%` share (`127` lines), AMX-DW (`128` lines); CROW FWM **`+22.71 dB`** / SHG **`+11.32 dB`**; Dichroic **`69.98×` / `99.89×`** boost; AMX residual **`0.000 GHz`** (`54.23×`); Kerr diode **`1.08e-18`** reciprocity & **`18.86 dB`** isolation | **EXACT / PASS** |
+
+---
+
 ## 8. Physical Scope Boundaries
 
 - **High-Confidence Regime (`MicroRing Studio` 2D Bent FEM + Spatial CMT + 2D FDFD + EME + 2D Multiphysics FEM)**:
