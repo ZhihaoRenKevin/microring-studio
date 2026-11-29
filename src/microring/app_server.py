@@ -180,6 +180,8 @@ from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
 from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
 from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mrr_eom
 from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
+from .multi_mechanism_comb import MultiMechanismCombConfig, simulate_multi_mechanism_comb
+from .comb_engineering_suite import CombEngineeringConfig, simulate_comb_engineering_suite
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1930,6 +1932,47 @@ def _advanced_frontier_sync(payload: dict) -> dict:
             GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
             kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['analysis']}.gds")
         return _attach_downloads(simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(**kw)))
+    if analysis in (
+        "chi2_quadratic_comb", "eo_kerr_hybrid_comb", "phcr_bidirectional_comb",
+        "turnkey_sil_soliton", "raman_brillouin_comb", "mode_locked_laser_comb",
+        "pockels_comb", "quadratic_comb", "pulse_sync_comb", "phcr_platicon", "turnkey_comb",
+        "raman_comb", "sbs_comb", "mll_comb", "fm_comb",
+    ):
+        kw = _filter_dataclass_kwargs(MultiMechanismCombConfig, payload)
+        alias_mc = {
+            "pockels_comb": ("chi2_quadratic_comb", None),
+            "quadratic_comb": ("chi2_quadratic_comb", None),
+            "pulse_sync_comb": ("eo_kerr_hybrid_comb", ("submode", "pulse_pumped_sync_comb")),
+            "phcr_platicon": ("phcr_bidirectional_comb", None),
+            "turnkey_comb": ("turnkey_sil_soliton", None),
+            "raman_comb": ("raman_brillouin_comb", ("submode", "raman_kerr_competition")),
+            "sbs_comb": ("raman_brillouin_comb", ("submode", "cascaded_sbs_comb")),
+            "mll_comb": ("mode_locked_laser_comb", ("submode", "passive_am_mll")),
+            "fm_comb": ("mode_locked_laser_comb", ("submode", "fm_chirped_comb")),
+        }
+        if analysis in alias_mc:
+            an_mc, ex_mc = alias_mc[analysis]
+            kw["mode"] = an_mc
+            if ex_mc and ex_mc[0] not in kw:
+                kw[ex_mc[0]] = ex_mc[1]
+        else:
+            kw["mode"] = analysis
+        if kw["mode"] != "raman_brillouin_comb" and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['mode']}.gds")
+        res_mc = simulate_multi_mechanism_comb(MultiMechanismCombConfig(**kw))
+        return _attach_downloads({"analysis": kw["mode"], **res_mc})
+    if analysis in (
+        "octave_f2f_pulley_comb", "material_comb_benchmark",
+        "octave_comb", "pulley_comb", "f2f_ofd", "comb_benchmark",
+    ):
+        kw = _filter_dataclass_kwargs(CombEngineeringConfig, payload)
+        kw["mode"] = "material_comb_benchmark" if analysis in ("material_comb_benchmark", "comb_benchmark") else "octave_f2f_pulley_comb"
+        if kw["mode"] == "octave_f2f_pulley_comb" and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_octave_pulley_{kw.get('core_material', 'Si3N4')}.gds")
+        res_ce = simulate_comb_engineering_suite(CombEngineeringConfig(**kw))
+        return _attach_downloads({"analysis": kw["mode"], **res_ce})
     return _attach_downloads(_nonlinear_lle_sync(payload))
 
 

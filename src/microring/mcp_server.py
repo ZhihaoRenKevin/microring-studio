@@ -18,6 +18,7 @@ from . import __version__
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_comb_engineering_suite,
     agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
@@ -37,6 +38,7 @@ from .agent_tools import (
     agent_lab_inversion,
     agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
+    agent_multi_mechanism_comb,
     agent_multi_mrr,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
@@ -904,6 +906,39 @@ MCP_TOOLS = [
             },
         },
     },
+    {
+        "name": "microring_multi_mechanism_comb",
+        "description": "Live Multi-Mechanism Frequency Comb suite: coupled dual-envelope Chi(2)-Chi(3) Quadratic/Pockels dual-band (f+2f) comb with GVM & QPM, time-domain EO+Kerr / synchronous pulse-pumped hybrid LLE with multilayer CPW RF walk-off, PhCR multi-harmonic corrugation + bidirectional CW/CCW Platicon LLE, Turnkey Self-Injection-Locked (SIL) microcomb feedback phase map, crystalline Raman-vs-Kerr FSR avoidance / Stokes soliton & cascaded multi-order Brillouin comb, and gain-cavity Haus/CQGLE AM/FM mode-locked laser comb + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "chi2_quadratic_comb | eo_kerr_hybrid_comb | phcr_bidirectional_comb | turnkey_sil_soliton | raman_brillouin_comb | mode_locked_laser_comb"},
+                "submode": {"type": "string", "description": "pockels_soliton_dual_band | cascaded_chi2_normal_disp | eo_pinned_kerr_soliton | pulse_pumped_sync_comb | raman_kerr_competition | cascaded_sbs_comb | passive_am_mll | fm_chirped_comb"},
+                "core_material": {"type": "string", "description": "LN_Xcut | LT_Xcut | Si3N4 | 4H-SiC | AlN | AlGaAs | GaP | Diamond | Si"},
+                "mll_gain_platform": {"type": "string", "description": "InP_MQW | QD_on_Si | Er_TFLN | Er_Si3N4"},
+                "ring_radius_um": {"type": "number"},
+                "pump_power_mw": {"type": "number"},
+                "phcr_corrugation_nm": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_comb_engineering_suite",
+        "description": "Live Octave-Spanning f-2f Self-Referenced Comb + Broadband Pulley Coupler (vs Point Coupler Q_ext) + Thermal Recoil / Auxiliary Laser & Optical Frequency Division (OFD) microwave phase noise, AND 9-platform Multi-Material Microcomb Benchmark with live parasitic LLE audits (TFLN photorefractive vs LiTaO3, AlGaAs 3PA + thermal, Si 1550 nm 0V vs -15V PIN carrier sweep-out) + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "octave_f2f_pulley_comb | material_comb_benchmark"},
+                "submode": {"type": "string", "description": "tfln_vs_litao3_pr | algaas_3pa_thermal | si_pin_sweepout"},
+                "core_material": {"type": "string", "description": "Si3N4 | 4H-SiC | LT_Xcut | LN_Xcut | AlGaAs"},
+                "ring_radius_um": {"type": "number"},
+                "pulley_wrap_deg": {"type": "number"},
+                "pump_power_mw": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
 ]
 
 _DISPATCH = {
@@ -956,6 +991,8 @@ _DISPATCH = {
     "microring_multi_mrr": agent_multi_mrr,
     "microring_ramzi_multi_mrr_eom": agent_ramzi_multi_mrr_eom,
     "microring_coupled_cavity_nonlinear": agent_coupled_cavity_nonlinear,
+    "microring_multi_mechanism_comb": agent_multi_mechanism_comb,
+    "microring_comb_engineering_suite": agent_comb_engineering_suite,
 }
 
 

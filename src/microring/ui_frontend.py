@@ -1924,10 +1924,18 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
 
           <div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:10px;align-items:end;">
             <div class="form-row" style="margin:0;">
-              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (72 Live Modes · 8 Categories)</label>
+              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (80 Live Modes · 8 Categories)</label>
               <select id="fr-mode" onchange="onFrontierModeChange()">
-                <optgroup label="1. Nonlinear, Microcombs, OPO &amp; Kerr SSB">
-                  <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA)</option>
+                <optgroup label="1. Nonlinear, Multi-Mechanism Microcombs, OPO &amp; Kerr SSB">
+                  <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA/3PA/PR)</option>
+                  <option value="chi2_quadratic_comb">⚡ χ⁽²⁾-χ⁽³⁾ Dual-Envelope Quadratic / Pockels Microcomb (f + 2f GVM/QPM)</option>
+                  <option value="eo_kerr_hybrid_comb">🎛️ EO + Kerr Hybrid &amp; Synchronous Pulse-Pumped Soliton Comb (CPW RF Walk-Off)</option>
+                  <option value="phcr_bidirectional_comb">💎 PhCR Multi-Harmonic Corrugation + Bidirectional CW/CCW Platicon Comb</option>
+                  <option value="turnkey_sil_soliton">🔑 Turnkey Self-Injection-Locked (SIL) Soliton Microcomb (DFB Phase Window)</option>
+                  <option value="raman_brillouin_comb">🎵 Crystalline Raman-vs-Kerr FSR Avoidance / Stokes Soliton &amp; Cascaded SBS Comb</option>
+                  <option value="mode_locked_laser_comb">💫 Gain-Cavity Mode-Locked Laser Comb (Haus / CQGLE: AM Pulse &amp; FM Flat-Top)</option>
+                  <option value="octave_f2f_pulley_comb">📐 Octave f-2f Comb + Broadband Pulley Coupler + Thermal Recoil &amp; OFD Phase Noise</option>
+                  <option value="material_comb_benchmark">📊 Multi-Material Comb Benchmark &amp; Parasitic LLE Audit (3PA / Si PIN / TFLN PR vs LT)</option>
                   <option value="coupled_dual_ring_lle">🔥 Coupled Dual-Ring SSFM LLE (High-Eff Pump-Recycled Comb / Dimer Soliton / AMX-DW)</option>
                   <option value="crow_slow_light_nonlinear">🐢 CROW Slow-Light Enhanced Nonlinearity (χ⁽²⁾ SHG S² / χ⁽³⁾ FWM S⁴ &amp; N_opt)</option>
                   <option value="dichroic_ramzi_nonlinear_cavity">🌈 Dichroic MZI/RAMZI Nonlinear Cavity (Independent Pump &amp; SH/Signal Q_ext)</option>
@@ -7177,6 +7185,46 @@ function onFrontierModeChange(skipRun) {
     setOpts([['Si3N4', 'High-Q Si₃N₄ Dual-Ring Kerr Diode'], ['4H-SiC', 'High-Q 4H-SiC Dual-Ring Kerr Diode']]);
     lblP1.textContent = 'Ring 1 Detuning [GHz]'; p1.value = '-3.2';
     lblP2.textContent = 'Max Power [mW]'; p2.value = '18';
+  } else if (mode === 'chi2_quadratic_comb') {
+    lblSub.textContent = 'Quadratic Comb Regime';
+    setOpts([['pockels_soliton_dual_band', 'Resonant Pockels Dual-Band Soliton (f + 2f, LN_Xcut)'], ['cascaded_chi2_normal_disp', 'Normal-Disp Cascaded χ⁽²⁾ Sign-Flip Soliton (n₂,eff < 0)']]);
+    lblP1.textContent = 'Pump Power [mW]'; p1.value = '40';
+    lblP2.textContent = 'Ring Radius [µm]'; p2.value = '80';
+  } else if (mode === 'eo_kerr_hybrid_comb') {
+    lblSub.textContent = 'Hybrid Comb Drive';
+    setOpts([['eo_pinned_kerr_soliton', 'EO-Pinned Kerr Soliton vs Linear EO Comb (LN_Xcut CPW)'], ['pulse_pumped_sync_comb', 'Synchronous Optical Pulse-Pumped Soliton (Si₃N₄)']]);
+    lblP1.textContent = 'RF Depth β [rad] / Duty'; p1.value = '0.85';
+    lblP2.textContent = 'Ring Radius [µm]'; p2.value = '120';
+  } else if (mode === 'phcr_bidirectional_comb') {
+    lblSub.textContent = 'Normal-Disp Platform';
+    setOpts([['LT_Xcut', 'X-Cut LiTaO₃ PhCR Normal-Disp Platicon'], ['Si3N4', 'Thin Si₃N₄ PhCR Normal-Disp Platicon'], ['4H-SiC', '4H-SiC PhCR Normal-Disp Platicon']]);
+    lblP1.textContent = 'Corrugation A [nm]'; p1.value = '6';
+    lblP2.textContent = 'Pump Power [mW]'; p2.value = '40';
+  } else if (mode === 'turnkey_sil_soliton') {
+    lblSub.textContent = 'SIL Microresonator';
+    setOpts([['Si3N4', 'Ultra-High-Q Si₃N₄ + DFB Turnkey Soliton'], ['4H-SiC', '4H-SiC + DFB Turnkey Soliton'], ['LT_Xcut', 'LiTaO₃ + DFB Turnkey Soliton']]);
+    lblP1.textContent = 'Feedback Phase ψ [deg]'; p1.value = '35';
+    lblP2.textContent = 'Backscatter β_bs'; p2.value = '0.35';
+  } else if (mode === 'raman_brillouin_comb') {
+    lblSub.textContent = 'Phonon Comb Mechanism';
+    setOpts([['raman_kerr_competition', '4H-SiC Crystalline Raman-vs-Kerr FSR Avoidance & Stokes Soliton'], ['cascaded_sbs_comb', 'High-Q Si₃N₄ Alternating CW/CCW Cascaded Brillouin Comb']]);
+    lblP1.textContent = 'Ring Radius [µm]'; p1.value = '35';
+    lblP2.textContent = 'Pump Power [mW]'; p2.value = '60';
+  } else if (mode === 'mode_locked_laser_comb') {
+    lblSub.textContent = 'Gain-Cavity MLL Mode';
+    setOpts([['passive_am_mll', 'InP MQW Passive AM Mode-Locked Pulse Comb (Haus)'], ['fm_chirped_comb', 'QD-on-Si Absorber-Free FM Linearly-Chirped Flat-Top Comb']]);
+    lblP1.textContent = 'Small-Signal Gain g₀'; p1.value = '0.45';
+    lblP2.textContent = 'Henry α_H'; p2.value = '2.8';
+  } else if (mode === 'octave_f2f_pulley_comb') {
+    lblSub.textContent = 'Octave Core Platform';
+    setOpts([['Si3N4', 'Si₃N₄ 1 THz Octave-Spanning f-2f + Pulley Coupler'], ['4H-SiC', '4H-SiC Octave f-2f + Pulley Coupler'], ['LT_Xcut', 'LiTaO₃ Octave f-2f + Pulley Coupler']]);
+    lblP1.textContent = 'Pulley Wrap [deg]'; p1.value = '38';
+    lblP2.textContent = 'Pump Power [mW]'; p2.value = '120';
+  } else if (mode === 'material_comb_benchmark') {
+    lblSub.textContent = 'Live Parasitic Audit';
+    setOpts([['tfln_vs_litao3_pr', 'TFLN Strong Photorefractive vs LiTaO₃ PR-Free LLE'], ['algaas_3pa_thermal', 'AlGaAsOI 35 µW Threshold + 3PA & Thermal Clamping'], ['si_pin_sweepout', 'Si 1550 nm Unbiased FCA vs -15 V PIN Carrier Sweep-Out']]);
+    lblP1.textContent = 'Pump Power [mW]'; p1.value = '45';
+    lblP2.textContent = 'Ref Q_int'; p2.value = '3000000';
   } else {
     lblSub.textContent = 'Nanoantenna Mode';
     setOpts([['seira_molecular', 'SEIRA Molecular (Au MIM + PMMA 1730 cm⁻¹)'], ['mim_absorber', '1-Port MIM Perfect Absorber'], ['fano_eit_qbic', '2-Mode Fano / EIT / q-BIC Metasurface'], ['metasurface_ep', 'Exceptional Point Coupled Metasurface']]);
@@ -7452,6 +7500,28 @@ async function runFrontierPhysicsUI(extraOpts) {
     body.pm_process = sub1; body.initial_mismatch_ghz = v1; body.aux_coupling_mu_ghz = Math.max(0.5, v2);
   } else if (mode === 'coupled_kerr_optical_diode') {
     body.core_material = sub1; body.diode_detuning_ghz = v1; body.diode_max_power_mw = Math.max(4, v2);
+  } else if (mode === 'chi2_quadratic_comb') {
+    body.submode = sub1; body.pump_power_mw = Math.max(5, v1); body.ring_radius_um = Math.max(25, v2);
+  } else if (mode === 'eo_kerr_hybrid_comb') {
+    body.submode = sub1;
+    if (sub1 === 'pulse_pumped_sync_comb') { body.core_material = 'Si3N4'; body.pulse_duty_ratio = Math.max(0.03, Math.min(0.25, v1 > 0.3 ? 0.08 : v1)); }
+    else { body.core_material = 'LN_Xcut'; body.rf_mod_index_beta = Math.max(0.1, v1); }
+    body.ring_radius_um = Math.max(80, v2);
+  } else if (mode === 'phcr_bidirectional_comb') {
+    body.core_material = sub1; body.phcr_corrugation_nm = Math.max(1, v1); body.pump_power_mw = Math.max(5, v2);
+  } else if (mode === 'turnkey_sil_soliton') {
+    body.core_material = sub1; body.sil_feedback_phase_deg = v1; body.sil_backscatter_kappa = Math.max(0.05, Math.min(1.4, v2));
+  } else if (mode === 'raman_brillouin_comb') {
+    body.submode = sub1;
+    if (sub1 === 'cascaded_sbs_comb') { body.core_material = 'Si3N4'; body.q_int = 1e7; body.q_ext = 1e7; body.pump_power_mw = Math.max(5, v2); }
+    else { body.core_material = '4H-SiC'; body.ring_radius_um = Math.max(15, v1); body.pump_power_mw = Math.max(5, v2); }
+  } else if (mode === 'mode_locked_laser_comb') {
+    body.submode = sub1; body.mll_gain_platform = sub1 === 'fm_chirped_comb' ? 'QD_on_Si' : 'InP_MQW';
+    body.mll_small_signal_gain = Math.max(0.2, v1); body.mll_henry_alpha = Math.max(0.1, v2);
+  } else if (mode === 'octave_f2f_pulley_comb') {
+    body.core_material = sub1; body.pulley_wrap_deg = Math.max(8, Math.min(100, v1)); body.pump_power_mw = Math.max(20, v2);
+  } else if (mode === 'material_comb_benchmark') {
+    body.submode = sub1; body.pump_power_mw = Math.max(5, v1); body.q_int = Math.max(1e5, v2);
   }
   if (mode === 'eom_rf_eye') {
     const v3 = parseFloat(document.getElementById('fr-p3')?.value || '350');
@@ -7501,8 +7571,8 @@ function renderFrontierResult(d) {
   const pickPair = (obj) => {
     if (!obj || typeof obj !== 'object') return null;
     const xKeys = [
-      'wavenumber_cm1', 'wavelength_nm', 'detuning_ghz', 'detuning_GHz', 'detuning_pm', 'freq_ghz', 'rf_freq_GHz', 'eo_freq_GHz', 'freq_offset_Hz',
-      'rf_input_power_dBm', 'voltage_V', 'optical_freq_GHz', 'mode_index_mu', 'mod_depth_GHz', 'harmonic_freq_GHz', 'num_rings_N', 'num_rings_sweep',
+      'wavenumber_cm1', 'wavelength_nm', 'detuning_ghz', 'detuning_GHz', 'detuning_pm', 'freq_ghz', 'rf_freq_GHz', 'eo_freq_GHz', 'freq_offset_Hz', 'offset_freq_Hz',
+      'rf_input_power_dBm', 'voltage_V', 'optical_freq_GHz', 'mode_index_mu', 'mu', 'order', 'freq_shift_GHz', 'feedback_phase_deg', 'radius_um', 'mod_depth_GHz', 'harmonic_freq_GHz', 'num_rings_N', 'num_rings_sweep',
       'aux_detuning_GHz', 'input_power_mW', 'ramzi_I', 'time_ps', 'time_ns', 'time_us', 'phi_mzi_rad', 'phi_deg', 'theta_deg',
       'theta_rad', 'pump_power_mw', 'pump_power_mW', 'pump_drive', 'rotation_deg_per_s', 'temperature_K',
       'detector_length_um', 'si_width_um', 'y_position_um', 'total_loss_dB', 'test_symbol_index', 'z_um', 's_um'
@@ -7516,6 +7586,10 @@ function renderFrontierResult(d) {
       'ramzi_Q', 'ring1_intensity_W', 'ring2_intensity_W', 'crow_efficiency_pct', 'bare_wg_efficiency_pct',
       'enhancement_dB', 'dichroic_kappa_power', 'conversion_efficiency_pct', 'baseline_untuned_pct', 'residual_mismatch_GHz',
       'T_forward', 'T_backward', 'nonreciprocal_contrast_dB',
+      'fundamental_comb_dBm', 'sh_comb_dBm', 'hybrid_comb_dBm', 'reference_comb_dBm', 'cw_comb_dBm', 'ccw_comb_dBm',
+      'comb_power_dBm', 'pump_soliton_dB', 'stokes_soliton_dB', 'comb_norm_dB', 'case_A_comb_dBm', 'case_B_comb_dBm',
+      'fundamental_power_W', 'sh_power_W', 'hybrid_power_W', 'cw_power_W', 'power_W', 'inst_freq_chirp_GHz',
+      'log10_Qext_pulley', 'log10_Qext_point', 'L_OFD_dBc_Hz', 'locked_detuning_kappa', 'P_th_Raman_mW', 'P_th_Kerr_mW',
       'thru_linear', 'bare_single_ring', 'vernier_drop_dB', 'single_ring_drop_dB', 'ch0_drop_dB', 'ch_mid_drop_dB',
       'ideal_drop_dB', 'disordered_untuned_dB', 'thermal_aligned_dB',
       'power_dBm', 'D_int_GHz', 'group_delay_ps',
@@ -7539,15 +7613,16 @@ function renderFrontierResult(d) {
     return ys.length ? { xk, x, ys } : null;
   };
 
-  let p1 = pickPair(d.spectrum) || pickPair(d.curves) || pickPair(d.traces) || pickPair(d);
-  let p2 = pickPair(d.dispersion) || pickPair(d.time_domain) || pickPair(d.sweep) || pickPair(d.mode_profile) || pickPair(d.aux);
+  let p1 = pickPair(d.spectrum) || pickPair(d.coupler_octave) || pickPair(d.curves) || pickPair(d.traces) || pickPair(d);
+  let p2 = pickPair(d.waveform) || pickPair(d.phase_map) || pickPair(d.avoidance_map) || pickPair(d.ofd_phase_noise) || pickPair(d.dispersion) || pickPair(d.time_domain) || pickPair(d.sweep) || pickPair(d.mode_profile) || pickPair(d.aux);
   if (!p2 && p1 && p1.ys.length > 1) p2 = { xk: p1.xk, x: p1.x, ys: [p1.ys[1]] };
 
   const palette = ['#38bdf8', '#fb923c', '#34d399', '#a78bfa'];
   if (p1) {
+    const src1 = (d.spectrum && d.spectrum[p1.ys[0]]) ? d.spectrum : ((d.coupler_octave && d.coupler_octave[p1.ys[0]]) ? d.coupler_octave : (d.curves || d.traces || d));
     document.getElementById('fr-plot1-title').textContent = `${d.analysis || 'Frontier'} · ${p1.ys.slice(0, 2).join(' & ')}`;
     drawLinePlot('cv-frontier-main', p1.ys.slice(0, 3).map((yk, idx) => ({
-      x: p1.x, y: (d.spectrum || d.curves || d.traces || d)[yk] || p1.x.map(() => 0), color: palette[idx % 4], label: yk
+      x: p1.x, y: src1[yk] || p1.x.map(() => 0), color: palette[idx % 4], label: yk
     })), p1.xk, p1.ys[0]);
   }
   if (d.field_2d && Array.isArray(d.field_2d.intensity_norm) && d.field_2d.intensity_norm.length) {
@@ -7566,7 +7641,7 @@ function renderFrontierResult(d) {
     document.getElementById('fr-plot2-title').textContent = `${d.analysis || 'EOM Eye'} · 2-UI Equalized Eye Diagram (TDECQ=${m.TDECQ_dB ?? '—'} dB)`;
     drawLinePlot('cv-frontier-aux', trs, 'Time [UI]', 'Photocurrent [mA]');
   } else if (p2) {
-    const src2 = (d.dispersion && d.dispersion[p2.ys[0]]) ? d.dispersion : ((d.time_domain && d.time_domain[p2.ys[0]]) ? d.time_domain : ((d.sweep && d.sweep[p2.ys[0]]) ? d.sweep : ((d.mode_profile && d.mode_profile[p2.ys[0]]) ? d.mode_profile : ((d.aux && d.aux[p2.ys[0]]) ? d.aux : (d.spectrum || d.curves || d.traces || d)))));
+    const src2 = [d.waveform, d.phase_map, d.avoidance_map, d.ofd_phase_noise, d.dispersion, d.time_domain, d.sweep, d.mode_profile, d.aux, d.spectrum, d.curves, d.traces, d].find(o => o && o[p2.ys[0]]) || d;
     document.getElementById('fr-plot2-title').textContent = `${d.analysis || 'Frontier'} · ${p2.ys[0]}`;
     drawLinePlot('cv-frontier-aux', p2.ys.slice(0, 2).map((yk, idx) => ({
       x: p2.x, y: src2[yk] || p2.x.map(() => 0), color: palette[(idx + 1) % 4], label: yk

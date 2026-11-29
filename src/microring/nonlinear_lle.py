@@ -91,6 +91,8 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
     "Si": {
         "beta_tpa_m_per_w": 5.0e-12,
         "tpa_cutoff_um": 2.20,
+        "gamma_3pa_m3_per_w2": 2.5e-26,
+        "tpa3_cutoff_um": 3.30,
         "tau_fc_ns": 0.50,
         "sigma_fca_1550_m2": 1.45e-21,
         "f_raman": 0.043,
@@ -99,7 +101,8 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
         "d33_pm_per_v": 0.0,
         "d31_pm_per_v": 0.0,
         "d36_pm_per_v": 0.0,
-        "source": "Bristow APL 2007; Lin/Painter/Agrawal OE 2007; Griffith Nat. Commun. 2015",
+        "pr_ghz_per_w": 0.0,
+        "source": "Bristow APL 2007; Pearl/Gai 3PA Mid-IR; Griffith Nat. Commun. 2015",
     },
     "a-Si": {
         "beta_tpa_m_per_w": 2.5e-12,
@@ -190,7 +193,8 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
         "d33_pm_per_v": 27.0,
         "d31_pm_per_v": 4.3,
         "d36_pm_per_v": 0.0,
-        "source": "Shoji JOSA B 1997; He Optica 2019; Lu Optica 2019",
+        "pr_ghz_per_w": 1.85,
+        "source": "Shoji JOSA B 1997; He Optica 2019 (TFLN photorefractive blue-shift); Lu Optica 2019",
     },
     "LN_Zcut": {
         "beta_tpa_m_per_w": 0.0,
@@ -203,6 +207,7 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
         "d33_pm_per_v": 27.0,
         "d31_pm_per_v": 4.3,
         "d36_pm_per_v": 0.0,
+        "pr_ghz_per_w": 1.60,
         "source": "Shoji JOSA B 1997; Lu Optica 2019",
     },
     "LT_Xcut": {
@@ -216,7 +221,8 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
         "d33_pm_per_v": 13.8,
         "d31_pm_per_v": 0.85,
         "d36_pm_per_v": 0.0,
-        "source": "Wang Nature 2024 (LiTaO3); Shoji JOSA B 1997",
+        "pr_ghz_per_w": 0.05,
+        "source": "Wang Nature 2024 (LiTaO3 ultra-low photorefractive vs TFLN); Shoji JOSA B 1997",
     },
     "LT_Zcut": {
         "beta_tpa_m_per_w": 0.0,
@@ -229,7 +235,8 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
         "d33_pm_per_v": 13.8,
         "d31_pm_per_v": 0.85,
         "d36_pm_per_v": 0.0,
-        "source": "Shoji JOSA B 1997",
+        "pr_ghz_per_w": 0.05,
+        "source": "Shoji JOSA B 1997; Wang Nature 2024",
     },
     "AlN": {
         "beta_tpa_m_per_w": 0.0,
@@ -338,6 +345,8 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
     "BTO": {
         "beta_tpa_m_per_w": 0.0,
         "tpa_cutoff_um": 0.78,
+        "gamma_3pa_m3_per_w2": 0.0,
+        "tpa3_cutoff_um": 1.15,
         "tau_fc_ns": 1.0,
         "sigma_fca_1550_m2": 0.0,
         "f_raman": 0.10,
@@ -346,13 +355,128 @@ NONLINEAR_MATERIAL_PROPS: dict[str, dict[str, Any]] = {
         "d33_pm_per_v": 6.8,
         "d31_pm_per_v": 15.7,
         "d36_pm_per_v": 0.0,
+        "pr_ghz_per_w": 0.0,
         "source": "Abel Nat. Mater. 2019",
+    },
+    "AlGaAs": {
+        "beta_tpa_m_per_w": 0.0,
+        "tpa_cutoff_um": 1.48,
+        "gamma_3pa_m3_per_w2": 2.0e-26,
+        "tpa3_cutoff_um": 2.22,
+        "tau_fc_ns": 0.12,
+        "sigma_fca_1550_m2": 1.2e-21,
+        "f_raman": 0.04,
+        "raman_freq_thz": 8.70,
+        "raman_fwhm_thz": 0.15,
+        "d33_pm_per_v": 0.0,
+        "d31_pm_per_v": 0.0,
+        "d36_pm_per_v": 100.0,
+        "pr_ghz_per_w": 0.0,
+        "source": "Pu Optica 2016; Chang Nat. Commun. 2020 (Al0.2Ga0.8As, 3PA-limited at 1550 nm)",
+    },
+    "GaP": {
+        "beta_tpa_m_per_w": 0.0,
+        "tpa_cutoff_um": 1.10,
+        "gamma_3pa_m3_per_w2": 4.5e-27,
+        "tpa3_cutoff_um": 1.66,
+        "tau_fc_ns": 0.30,
+        "sigma_fca_1550_m2": 0.8e-21,
+        "f_raman": 0.06,
+        "raman_freq_thz": 12.10,
+        "raman_fwhm_thz": 0.12,
+        "d33_pm_per_v": 0.0,
+        "d31_pm_per_v": 0.0,
+        "d36_pm_per_v": 82.0,
+        "pr_ghz_per_w": 0.0,
+        "source": "Wilson Nat. Photon. 2020 (GaP-on-insulator)",
+    },
+    "ChG_As2S3": {
+        "beta_tpa_m_per_w": 6.2e-15,
+        "tpa_cutoff_um": 1.65,
+        "gamma_3pa_m3_per_w2": 1.0e-27,
+        "tpa3_cutoff_um": 2.40,
+        "tau_fc_ns": 1.0,
+        "sigma_fca_1550_m2": 0.0,
+        "f_raman": 0.11,
+        "raman_freq_thz": 10.30,
+        "raman_fwhm_thz": 1.80,
+        "d33_pm_per_v": 0.0,
+        "d31_pm_per_v": 0.0,
+        "d36_pm_per_v": 0.0,
+        "pr_ghz_per_w": 0.0,
+        "source": "Eggleton Nat. Photon. 2011; Lamont OE 2008 (As2S3 chalcogenide)",
+    },
+    "MgF2": {
+        "beta_tpa_m_per_w": 0.0,
+        "tpa_cutoff_um": 0.23,
+        "gamma_3pa_m3_per_w2": 0.0,
+        "tpa3_cutoff_um": 0.34,
+        "tau_fc_ns": 1.0,
+        "sigma_fca_1550_m2": 0.0,
+        "f_raman": 0.04,
+        "raman_freq_thz": 12.30,
+        "raman_fwhm_thz": 0.30,
+        "d33_pm_per_v": 0.0,
+        "d31_pm_per_v": 0.0,
+        "d36_pm_per_v": 0.0,
+        "pr_ghz_per_w": 0.0,
+        "source": "Herr Nat. Photon. 2014 (crystalline MgF2 WGM)",
+    },
+    "CaF2": {
+        "beta_tpa_m_per_w": 0.0,
+        "tpa_cutoff_um": 0.25,
+        "gamma_3pa_m3_per_w2": 0.0,
+        "tpa3_cutoff_um": 0.37,
+        "tau_fc_ns": 1.0,
+        "sigma_fca_1550_m2": 0.0,
+        "f_raman": 0.03,
+        "raman_freq_thz": 9.65,
+        "raman_fwhm_thz": 0.25,
+        "d33_pm_per_v": 0.0,
+        "d31_pm_per_v": 0.0,
+        "d36_pm_per_v": 0.0,
+        "pr_ghz_per_w": 0.0,
+        "source": "Savchenkov PRL 2008 (crystalline CaF2 WGM)",
+    },
+    "TiO2": {
+        "beta_tpa_m_per_w": 0.0,
+        "tpa_cutoff_um": 0.80,
+        "gamma_3pa_m3_per_w2": 1.5e-27,
+        "tpa3_cutoff_um": 1.20,
+        "tau_fc_ns": 1.0,
+        "sigma_fca_1550_m2": 0.0,
+        "f_raman": 0.08,
+        "raman_freq_thz": 19.10,
+        "raman_fwhm_thz": 0.90,
+        "d33_pm_per_v": 0.0,
+        "d31_pm_per_v": 0.0,
+        "d36_pm_per_v": 0.0,
+        "pr_ghz_per_w": 0.0,
+        "source": "Evans OE 2013 (anatase TiO2)",
+    },
+    "Hydex": {
+        "beta_tpa_m_per_w": 0.0,
+        "tpa_cutoff_um": 0.45,
+        "gamma_3pa_m3_per_w2": 0.0,
+        "tpa3_cutoff_um": 0.68,
+        "tau_fc_ns": 1.0,
+        "sigma_fca_1550_m2": 0.0,
+        "f_raman": 0.15,
+        "raman_freq_thz": 13.50,
+        "raman_fwhm_thz": 9.50,
+        "d33_pm_per_v": 0.0,
+        "d31_pm_per_v": 0.0,
+        "d36_pm_per_v": 0.0,
+        "pr_ghz_per_w": 0.0,
+        "source": "Razzari Nat. Photon. 2010 (doped silica glass Hydex)",
     },
 }
 
 _DEFAULT_NL_PROP: dict[str, Any] = {
     "beta_tpa_m_per_w": 0.0,
     "tpa_cutoff_um": 0.50,
+    "gamma_3pa_m3_per_w2": 0.0,
+    "tpa3_cutoff_um": 0.75,
     "tau_fc_ns": 1.0,
     "sigma_fca_1550_m2": 0.0,
     "f_raman": 0.05,
@@ -361,20 +485,25 @@ _DEFAULT_NL_PROP: dict[str, Any] = {
     "d33_pm_per_v": 0.0,
     "d31_pm_per_v": 0.0,
     "d36_pm_per_v": 0.0,
+    "pr_ghz_per_w": 0.0,
     "source": "Generic dielectric default",
 }
 
 
 def get_nonlinear_material_props(core_material: str) -> dict[str, Any]:
-    """Return peer-reviewed TPA, Raman, and Chi(2) parameters for a catalog material."""
+    """Return peer-reviewed TPA, 3PA, Raman, Chi(2), and Photorefractive parameters."""
     if core_material in NONLINEAR_MATERIAL_PROPS:
-        return dict(NONLINEAR_MATERIAL_PROPS[core_material])
+        out = dict(_DEFAULT_NL_PROP)
+        out.update(NONLINEAR_MATERIAL_PROPS[core_material])
+        return out
     if core_material.startswith("ScAlN"):
-        return dict(NONLINEAR_MATERIAL_PROPS["ScAlN_20"])
-    if core_material == "Hydex":
-        return dict(NONLINEAR_MATERIAL_PROPS["SiO2"])
+        out = dict(_DEFAULT_NL_PROP)
+        out.update(NONLINEAR_MATERIAL_PROPS["ScAlN_20"])
+        return out
     if core_material == "BTO_ccut":
-        return dict(NONLINEAR_MATERIAL_PROPS["BTO"])
+        out = dict(_DEFAULT_NL_PROP)
+        out.update(NONLINEAR_MATERIAL_PROPS["BTO"])
+        return out
     return dict(_DEFAULT_NL_PROP)
 
 
@@ -427,6 +556,10 @@ class LLEConfig:
     thermal_r_th_k_per_mw: float = 0.80       # Effective modal R_th [K/mW absorbed]
     thermal_tau_us: float = 15.0              # Thermal relaxation time [us]
     include_tpa_fca: bool = False             # Auto-active for Si/a-Si/Ge when True
+    include_3pa: bool = False                 # Three-photon absorption (AlGaAs, GaP, Mid-IR Si)
+    pin_reverse_bias_v: float = 0.0           # Reverse-bias PIN sweep-out for Si free carriers [V]
+    include_photorefractive: bool = False     # Blue-shifting photorefractive detuning (TFLN vs LiTaO3)
+    pr_tau_us: float = 40.0                   # Effective PR relaxation timescale [us] in fast LLE
     # Optional custom overrides
     custom_n2_m2_per_w: float | None = None
     d2_override_khz: float | None = None      # Optional override for analytic benchmark tests
@@ -1039,10 +1172,20 @@ def simulate_lle_microcomb(
 
     wl0_um = cfg.wavelength_nm * 1e-3
     use_tpa = bool(cfg.include_tpa_fca) and float(nl_props["beta_tpa_m_per_w"]) > 0.0 and wl0_um < float(nl_props["tpa_cutoff_um"])
+    use_3pa = bool(cfg.include_3pa) and float(nl_props.get("gamma_3pa_m3_per_w2", 0.0)) > 0.0 and wl0_um < float(nl_props.get("tpa3_cutoff_um", 0.0))
     beta_tpa = float(nl_props["beta_tpa_m_per_w"]) if use_tpa else 0.0
-    tau_fc_s = max(float(nl_props["tau_fc_ns"]) * 1e-9, 1e-11)
-    sigma_fca = float(nl_props["sigma_fca_1550_m2"]) * ((wl0_um / 1.55) ** 2) if use_tpa else 0.0
+    gamma_3pa = float(nl_props.get("gamma_3pa_m3_per_w2", 0.0)) if use_3pa else 0.0
+    # Reverse-biased PIN sweep-out dramatically cuts Si free-carrier lifetime (Griffith Nat. Commun. 2015)
+    tau_fc0_ns = max(float(nl_props["tau_fc_ns"]), 0.01)
+    v_pin = abs(float(getattr(cfg, "pin_reverse_bias_v", 0.0)))
+    tau_fc_eff_ns = max(0.010, tau_fc0_ns / (1.0 + (v_pin / 0.75) ** 1.4)) if v_pin > 0.0 else tau_fc0_ns
+    tau_fc_s = tau_fc_eff_ns * 1e-9
+    sigma_fca = float(nl_props["sigma_fca_1550_m2"]) * ((wl0_um / 1.55) ** 2) if (use_tpa or use_3pa) else 0.0
     tpa_amp_rate = (beta_tpa * vg) / (2.0 * max(a_eff_m2, 1e-18))  # 1 / (s * W)
+    tpa3_amp_rate = (gamma_3pa * vg) / (2.0 * max(a_eff_m2 ** 2, 1e-36))  # 1 / (s * W^2)
+    use_pr = bool(getattr(cfg, "include_photorefractive", False)) and float(nl_props.get("pr_ghz_per_w", 0.0)) > 0.0
+    pr_rad_s_per_w = 2.0 * math.pi * float(nl_props.get("pr_ghz_per_w", 0.0)) * 1e9 if use_pr else 0.0
+    tau_pr_s = max(float(getattr(cfg, "pr_tau_us", 40.0)) * 1e-6, 1e-8)
 
     p_in_w = max(float(cfg.pump_power_mw) * 1e-3, 1e-9)
     f_norm_sq = p_in_w / max(p_th_w, 1e-18)
@@ -1128,6 +1271,7 @@ def simulate_lle_microcomb(
     trace_delta_th_ghz: list[float] = []
 
     delta_temp_k = 0.0
+    delta_pr_rad = 0.0
     nc_m3 = 0.0
     tau_th_s = max(float(cfg.thermal_tau_us) * 1e-6, 1e-8)
     r_th_k_per_w = float(cfg.thermal_r_th_k_per_mw) * 1e3
@@ -1145,9 +1289,10 @@ def simulate_lle_microcomb(
             z_cur = float(zeta_schedule[step_i])
             d0_cur = 0.5 * kappa_tot0 * z_cur
             d_th_cur = -(om0 / max(ng0, 1.0)) * dn_dt_mod * delta_temp_k if cfg.include_thermal else 0.0
-            # Silicon FCD blue-shifts cavity (+delta)
-            d_fcd = (om0 / max(ng0, 1.0)) * (8.8e-28 * nc_m3 + 8.5e-24 * (max(nc_m3, 0.0) ** 0.8)) if use_tpa else 0.0
-            l_op = -0.5 * ktot_t - 1j * (d0_cur + d_th_cur + d_fcd + d_int_t) - (0.5 * sigma_fca * vg * nc_m3)
+            d_pr_cur = +delta_pr_rad if use_pr else 0.0
+            # Silicon/semiconductor FCD blue-shifts cavity (+delta)
+            d_fcd = (om0 / max(ng0, 1.0)) * (8.8e-28 * nc_m3 + 8.5e-24 * (max(nc_m3, 0.0) ** 0.8)) if (use_tpa or use_3pa) else 0.0
+            l_op = -0.5 * ktot_t - 1j * (d0_cur + d_th_cur + d_pr_cur + d_fcd + d_int_t) - (0.5 * sigma_fca * vg * nc_m3)
 
             # Half linear step + exact exponential Euler pump term on mu=0
             a_k = _torch.fft.fft(a_t)
@@ -1158,14 +1303,15 @@ def simulate_lle_microcomb(
             a_k[0] = a_k[0] + phi1_0 * (s_in * n_modes)
             a_t = _torch.fft.ifft(a_k)
 
-            # Full nonlinear step (Kerr + causal Raman + TPA)
+            # Full nonlinear step (Kerr + causal Raman + TPA + 3PA)
             p_loc = a_t.real * a_t.real + a_t.imag * a_t.imag
             if h_ram_t is not None:
                 p_ram = _torch.fft.ifft(_torch.fft.fft(p_loc.to(_torch.complex128)) * h_ram_t).real
                 p_eff = (1.0 - f_raman) * p_loc + f_raman * p_ram
             else:
                 p_eff = p_loc
-            a_t = a_t * _torch.exp((1j * g_nl * p_eff - tpa_amp_rate * p_loc) * dt_s)
+            nl_loss = tpa_amp_rate * p_loc + (tpa3_amp_rate * (p_loc * p_loc) if use_3pa else 0.0)
+            a_t = a_t * _torch.exp((1j * g_nl * p_eff - nl_loss) * dt_s)
 
             # Second half linear step
             a_k = _torch.fft.fft(a_t)
@@ -1173,22 +1319,30 @@ def simulate_lle_microcomb(
             a_k[0] = a_k[0] + phi1_0 * (s_in * n_modes)
             a_t = _torch.fft.ifft(a_k)
 
-            # Update slow thermal & free-carrier reservoirs
-            if cfg.include_thermal or use_tpa or (step_i % trace_stride == 0):
+            # Update slow thermal, photorefractive & free-carrier reservoirs
+            if cfg.include_thermal or use_tpa or use_3pa or use_pr or (step_i % trace_stride == 0):
                 p_mean_w = float(_torch.mean(a_t.real * a_t.real + a_t.imag * a_t.imag).item())
                 if cfg.include_thermal:
                     p_abs_w = 0.25 * kappa_int * t_rt_s * p_mean_w
                     delta_temp_k += (dt_s / tau_th_s) * (r_th_k_per_w * p_abs_w - delta_temp_k)
-                if use_tpa:
-                    p2_mean = float(_torch.mean((a_t.real * a_t.real + a_t.imag * a_t.imag) ** 2).item())
-                    gen_fc = (beta_tpa / (2.0 * HBAR_J_S * om0 * (a_eff_m2 ** 2))) * p2_mean
+                if use_pr:
+                    delta_pr_rad += (dt_s / tau_pr_s) * (pr_rad_s_per_w * p_mean_w - delta_pr_rad)
+                if use_tpa or use_3pa:
+                    p_arr = a_t.real * a_t.real + a_t.imag * a_t.imag
+                    gen_fc = 0.0
+                    if use_tpa:
+                        p2_mean = float(_torch.mean(p_arr * p_arr).item())
+                        gen_fc += (beta_tpa / (2.0 * HBAR_J_S * om0 * (a_eff_m2 ** 2))) * p2_mean
+                    if use_3pa:
+                        p3_mean = float(_torch.mean(p_arr * p_arr * p_arr).item())
+                        gen_fc += (gamma_3pa / (3.0 * HBAR_J_S * om0 * (a_eff_m2 ** 3))) * p3_mean
                     nc_m3 = max(0.0, nc_m3 + dt_s * (gen_fc - nc_m3 / tau_fc_s))
                 if step_i % trace_stride == 0:
                     p_pk_w = float(_torch.max(a_t.real * a_t.real + a_t.imag * a_t.imag).item())
                     trace_zeta.append(round(z_cur, 4))
                     trace_p_cav_mw.append(round(p_mean_w * 1e3, 4))
                     trace_p_peak_w.append(round(p_pk_w, 5))
-                    trace_delta_th_ghz.append(round((d_th_cur / (2.0 * math.pi)) * 1e-9, 5))
+                    trace_delta_th_ghz.append(round(((d_th_cur + d_pr_cur) / (2.0 * math.pi)) * 1e-9, 5))
 
         a_final = a_t.detach().cpu().numpy()
     else:
@@ -1198,8 +1352,9 @@ def simulate_lle_microcomb(
             z_cur = float(zeta_schedule[step_i])
             d0_cur = 0.5 * kappa_tot0 * z_cur
             d_th_cur = -(om0 / max(ng0, 1.0)) * dn_dt_mod * delta_temp_k if cfg.include_thermal else 0.0
-            d_fcd = (om0 / max(ng0, 1.0)) * (8.8e-28 * nc_m3 + 8.5e-24 * (max(nc_m3, 0.0) ** 0.8)) if use_tpa else 0.0
-            l_op = -0.5 * kappa_tot_fft - 1j * (d0_cur + d_th_cur + d_fcd + d_int_fft) - (0.5 * sigma_fca * vg * nc_m3)
+            d_pr_cur = +delta_pr_rad if use_pr else 0.0
+            d_fcd = (om0 / max(ng0, 1.0)) * (8.8e-28 * nc_m3 + 8.5e-24 * (max(nc_m3, 0.0) ** 0.8)) if (use_tpa or use_3pa) else 0.0
+            l_op = -0.5 * kappa_tot_fft - 1j * (d0_cur + d_th_cur + d_pr_cur + d_fcd + d_int_fft) - (0.5 * sigma_fca * vg * nc_m3)
 
             # Half linear + exact exponential Euler pump term
             a_k = np.fft.fft(a_c)
@@ -1210,14 +1365,15 @@ def simulate_lle_microcomb(
             a_k[0] += phi1_0 * (s_in * n_modes)
             a_c = np.fft.ifft(a_k)
 
-            # Full nonlinear step (Kerr + causal Raman + TPA)
+            # Full nonlinear step (Kerr + causal Raman + TPA + 3PA)
             p_loc = a_c.real * a_c.real + a_c.imag * a_c.imag
             if h_raman_fft is not None:
                 p_ram = np.fft.ifft(np.fft.fft(p_loc) * h_raman_fft).real
                 p_eff = (1.0 - f_raman) * p_loc + f_raman * p_ram
             else:
                 p_eff = p_loc
-            a_c *= np.exp((1j * g_nl * p_eff - tpa_amp_rate * p_loc) * dt_s)
+            nl_loss = tpa_amp_rate * p_loc + (tpa3_amp_rate * (p_loc * p_loc) if use_3pa else 0.0)
+            a_c *= np.exp((1j * g_nl * p_eff - nl_loss) * dt_s)
 
             # Second half linear step
             a_k = np.fft.fft(a_c)
@@ -1225,21 +1381,29 @@ def simulate_lle_microcomb(
             a_k[0] += phi1_0 * (s_in * n_modes)
             a_c = np.fft.ifft(a_k)
 
-            if cfg.include_thermal or use_tpa or (step_i % trace_stride == 0):
+            if cfg.include_thermal or use_tpa or use_3pa or use_pr or (step_i % trace_stride == 0):
                 p_mean_w = float(np.mean(a_c.real * a_c.real + a_c.imag * a_c.imag))
                 if cfg.include_thermal:
                     p_abs_w = 0.25 * kappa_int * t_rt_s * p_mean_w
                     delta_temp_k += (dt_s / tau_th_s) * (r_th_k_per_w * p_abs_w - delta_temp_k)
-                if use_tpa:
-                    p2_mean = float(np.mean((a_c.real * a_c.real + a_c.imag * a_c.imag) ** 2))
-                    gen_fc = (beta_tpa / (2.0 * HBAR_J_S * om0 * (a_eff_m2 ** 2))) * p2_mean
+                if use_pr:
+                    delta_pr_rad += (dt_s / tau_pr_s) * (pr_rad_s_per_w * p_mean_w - delta_pr_rad)
+                if use_tpa or use_3pa:
+                    p_arr = a_c.real * a_c.real + a_c.imag * a_c.imag
+                    gen_fc = 0.0
+                    if use_tpa:
+                        p2_mean = float(np.mean(p_arr * p_arr))
+                        gen_fc += (beta_tpa / (2.0 * HBAR_J_S * om0 * (a_eff_m2 ** 2))) * p2_mean
+                    if use_3pa:
+                        p3_mean = float(np.mean(p_arr * p_arr * p_arr))
+                        gen_fc += (gamma_3pa / (3.0 * HBAR_J_S * om0 * (a_eff_m2 ** 3))) * p3_mean
                     nc_m3 = max(0.0, nc_m3 + dt_s * (gen_fc - nc_m3 / tau_fc_s))
                 if step_i % trace_stride == 0:
                     p_pk_w = float(np.max(a_c.real * a_c.real + a_c.imag * a_c.imag))
                     trace_zeta.append(round(z_cur, 4))
                     trace_p_cav_mw.append(round(p_mean_w * 1e3, 4))
                     trace_p_peak_w.append(round(p_pk_w, 5))
-                    trace_delta_th_ghz.append(round((d_th_cur / (2.0 * math.pi)) * 1e-9, 5))
+                    trace_delta_th_ghz.append(round(((d_th_cur + d_pr_cur) / (2.0 * math.pi)) * 1e-9, 5))
 
         a_final = a_c
 
@@ -1351,7 +1515,10 @@ def simulate_lle_microcomb(
             "spectral_centroid_mu": round(mu_centroid, 3),
             "raman_shift_THz": round(shift_thz, 4),
             "final_delta_T_K": round(delta_temp_k, 4),
-            "final_free_carrier_cm3": float(f"{nc_m3 * 1e-6:.3e}") if use_tpa else 0.0,
+            "final_pr_shift_GHz": round((delta_pr_rad / (2.0 * math.pi)) * 1e-9, 5) if use_pr else 0.0,
+            "final_free_carrier_cm3": float(f"{nc_m3 * 1e-6:.3e}") if (use_tpa or use_3pa) else 0.0,
+            "effective_tau_fc_ns": round(tau_fc_eff_ns, 4),
+            "active_3pa": bool(use_3pa),
         },
         "spectrum": {
             "mu": mu_sorted.astype(int).tolist(),

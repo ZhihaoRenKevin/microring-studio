@@ -1,7 +1,7 @@
 """MicroRing Studio (`microring`) - License-Free Photonic IC, MZI, Coupler, Eigenmode, CMT & GDSII Suite."""
 from __future__ import annotations
 
-__version__ = "3.17.0"
+__version__ = "3.18.0"
 
 from .active_tuning import (
     HEATER_METAL_CATALOG,
@@ -15,6 +15,7 @@ from .active_tuning import (
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_comb_engineering_suite,
     agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
@@ -34,6 +35,7 @@ from .agent_tools import (
     agent_lab_inversion,
     agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
+    agent_multi_mechanism_comb,
     agent_multi_mrr,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
@@ -436,6 +438,24 @@ from .coupled_cavity_nonlinear import (
     simulate_dichroic_ramzi_nonlinear_cavity,
     simulate_multi_ring_phase_matching,
 )
+from .multi_mechanism_comb import (
+    MULTI_MECH_COMB_CATALOG,
+    MultiMechanismCombConfig,
+    simulate_chi2_quadratic_comb,
+    simulate_eo_kerr_hybrid_comb,
+    simulate_mode_locked_laser_comb,
+    simulate_multi_mechanism_comb,
+    simulate_phcr_bidirectional_comb,
+    simulate_raman_brillouin_comb,
+    simulate_turnkey_sil_soliton,
+)
+from .comb_engineering_suite import (
+    COMB_ENG_CATALOG,
+    CombEngineeringConfig,
+    simulate_comb_engineering_suite,
+    simulate_material_comb_benchmark,
+    simulate_octave_f2f_pulley_comb,
+)
 
 __all__ = [
     "__version__",
@@ -772,4 +792,20 @@ __all__ = [
     "simulate_coupled_cavity_nonlinear",
     "agent_ramzi_multi_mrr_eom",
     "agent_coupled_cavity_nonlinear",
+    "MULTI_MECH_COMB_CATALOG",
+    "MultiMechanismCombConfig",
+    "simulate_chi2_quadratic_comb",
+    "simulate_eo_kerr_hybrid_comb",
+    "simulate_phcr_bidirectional_comb",
+    "simulate_turnkey_sil_soliton",
+    "simulate_raman_brillouin_comb",
+    "simulate_mode_locked_laser_comb",
+    "simulate_multi_mechanism_comb",
+    "COMB_ENG_CATALOG",
+    "CombEngineeringConfig",
+    "simulate_octave_f2f_pulley_comb",
+    "simulate_material_comb_benchmark",
+    "simulate_comb_engineering_suite",
+    "agent_multi_mechanism_comb",
+    "agent_comb_engineering_suite",
 ]

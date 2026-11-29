@@ -211,6 +211,8 @@ from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
 from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
 from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mrr_eom
 from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
+from .multi_mechanism_comb import MultiMechanismCombConfig, simulate_multi_mechanism_comb
+from .comb_engineering_suite import CombEngineeringConfig, simulate_comb_engineering_suite
 
 AGENT_OUT_DIR = Path(os.environ.get("MICRORING_AGENT_OUT", str(get_default_output_root() / "agent_runs")))
 
@@ -2202,6 +2204,66 @@ def agent_coupled_cavity_nonlinear(params: dict) -> dict:
         if k in m and m[k] is not None:
             out[k] = m[k]
     out["ms"] = round(float(m.get("runtime_s", 0.0)) * 1000.0, 1)
+    return out
+
+
+def agent_multi_mechanism_comb(params: dict) -> dict:
+    """Live Multi-Mechanism Frequency Comb Suite: Chi(2) Quadratic/Pockels dual-band (f+2f), EO+Kerr/Pulse-Pumped hybrid, PhCR bidirectional CW/CCW Platicon, Turnkey SIL Soliton, Crystalline Raman-vs-Kerr / Cascaded SBS, and Haus/CQGLE AM/FM Mode-Locked Laser Comb (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(MultiMechanismCombConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"comb_{kw.get('mode', 'chi2_quadratic_comb')}.gds")
+    res = simulate_multi_mechanism_comb(MultiMechanismCombConfig(**kw))
+    m = res["metrics"]
+    keep_keys = [
+        "core_material", "gain_platform", "FSR_GHz", "FSR_fundamental_GHz", "raw_GVM_ps_per_m",
+        "QPM_period_um", "cascaded_n2_eff_over_n2", "fundamental_comb_lines_45dB",
+        "second_harmonic_comb_lines_45dB", "self_referenced_f2f_ready", "RF_optical_walkoff_dn",
+        "hybrid_comb_lines_35dB", "spectral_broadening_ratio", "hybrid_conversion_eff_pct",
+        "selective_splitting_GHz", "platicon_comb_lines_35dB", "platicon_conversion_eff_pct",
+        "deterministic_self_starting", "turnkey_phase_window_deg", "linewidth_narrowing_factor",
+        "turnkey_comb_lines_35dB", "turnkey_achieved", "optimal_kerr_safe_radius_um",
+        "max_Pth_Raman_over_Kerr", "SBS_threshold_mW", "cascaded_stokes_orders",
+        "stokes_1_linewidth_Hz", "pulse_fwhm_ps", "AM_modulation_index", "comb_lines_20dB",
+        "comb_regime", "gds_path",
+    ]
+    out = {"mode": res["mode"], "submode": res.get("submode", "")}
+    for k in keep_keys:
+        if k in m and m[k] is not None:
+            out[k] = m[k]
+    out["ms"] = res.get("elapsed_ms", 0.0)
+    return out
+
+
+def agent_comb_engineering_suite(params: dict) -> dict:
+    """Live Octave-Spanning f-2f + Broadband Pulley Coupler + Thermal Recoil / OFD Phase Noise AND Multi-Material Comb Platform Benchmark & Parasitic LLE Audit (3PA / Si PIN / TFLN PR vs LiTaO3) (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(CombEngineeringConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path") and kw.get("mode", "octave_f2f_pulley_comb") == "octave_f2f_pulley_comb":
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"octave_pulley_{kw.get('core_material', 'Si3N4')}.gds")
+    res = simulate_comb_engineering_suite(CombEngineeringConfig(**kw))
+    m = res["metrics"]
+    keep_keys = [
+        "core_material", "FSR_GHz", "D2_2pi_MHz", "DW_short_nm", "DW_long_nm", "octave_span",
+        "pulley_short_DW_recovery_dB", "thermal_stability_FOM", "needs_aux_thermal_laser",
+        "f2f_beatnote_SNR_dB_100kHz", "f2f_pll_lock_ready", "OFD_phase_noise_10kHz_dBc_Hz",
+        "platforms_benchmarked", "lowest_Pth_platform", "lowest_Pth_mW", "case_A_label",
+        "case_A_peak_W", "case_A_pr_shift_GHz", "case_A_free_carrier_cm3", "case_B_label",
+        "case_B_peak_W", "case_B_pr_shift_GHz", "case_B_free_carrier_cm3", "gds_path",
+    ]
+    out = {"mode": res["mode"]}
+    if res.get("submode"):
+        out["submode"] = res["submode"]
+    for k in keep_keys:
+        if k in m and m[k] is not None:
+            out[k] = m[k]
+    out["ms"] = res.get("elapsed_ms", 0.0)
     return out
 
 

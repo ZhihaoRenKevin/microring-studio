@@ -190,6 +190,8 @@ from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
 from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
 from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mrr_eom
 from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
+from .multi_mechanism_comb import MultiMechanismCombConfig, simulate_multi_mechanism_comb
+from .comb_engineering_suite import CombEngineeringConfig, simulate_comb_engineering_suite
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1184,6 +1186,14 @@ def parse_photonics_intent(message: str) -> dict:
         ("cryo_snspd", r"\bsnspd\b|superconducting[-_\s]*nanowire|cryogenic[-_\s]*(?:4k|10mk|photonic|tuning)|4\s*k.*(?:heater|dn/dt|tuning)|超导纳米线|低温光子|深低温"),
         ("heterogeneous_iiiv", r"heterogeneous[-_\s]*iii[-_\s]*v|iii[-_\s]*v[-_\s]*on[-_\s]*si|hybrid[-_\s]*mqw[-_\s]*taper|异质键合|三五族.*硅|混合量子阱"),
         ("quantum_loss_jitter", r"quantum[-_\s]*loss[-_\s]*chain|hom[-_\s]*visibility|squeez.*loss[-_\s]*chain|microcomb[-_\s]*timing[-_\s]*jitter|gordon[-_\s]*haus|量子损耗链|压缩.*损耗|光梳时间抖动"),
+        ("chi2_quadratic_comb", r"chi2[-_\s]*(?:quadratic|pockels|comb)|pockels[-_\s]*(?:soliton|comb)|quadratic[-_\s]*(?:soliton|comb)|cascaded[-_\s]*chi2[-_\s]*comb|二次.*光梳|泡克耳斯.*光梳|级联.*双波段.*光梳"),
+        ("eo_kerr_hybrid_comb", r"eo[-_\s]*kerr[-_\s]*(?:hybrid|comb|soliton)|eo[-_\s]*pinn\w*[-_\s]*soliton|pulse[-_\s]*pump\w*[-_\s]*(?:comb|soliton|lle)|sync(?:hronous)?[-_\s]*pulse[-_\s]*comb|电光.*克尔.*光梳|脉冲泵浦.*(?:孤子|光梳)"),
+        ("phcr_bidirectional_comb", r"phcr[-_\s]*(?:platicon|comb|lle|bidirectional)|corrugat\w*[-_\s]*ring[-_\s]*(?:platicon|comb)|光子晶体环.*(?:光梳|平顶|暗脉冲)"),
+        ("turnkey_sil_soliton", r"turnkey[-_\s]*(?:sil|soliton|microcomb|comb)|self[-_\s]*injection[-_\s]*lock\w*[-_\s]*(?:soliton|comb|microcomb)|交钥匙.*(?:孤子|光梳)|自注入锁定.*(?:孤子|光梳)"),
+        ("raman_brillouin_comb", r"raman[-_\s]*(?:vs[-_\s]*kerr|competition|avoidance|stokes[-_\s]*soliton)|cascaded[-_\s]*(?:sbs|brillouin)[-_\s]*comb|stokes[-_\s]*soliton|拉曼.*(?:竞争|避让|孤子)|布里渊.*光梳"),
+        ("mode_locked_laser_comb", r"mode[-_\s]*lock\w*[-_\s]*(?:laser|mll)[-_\s]*comb|haus[-_\s]*master|cqgle|\bfm[-_\s]*(?:chirp\w*)?[-_\s]*comb\b|锁模.*(?:激光)?光梳|调频.*平顶.*光梳"),
+        ("octave_f2f_pulley_comb", r"octave[-_\s]*(?:spanning|f[-_\s]*2f|comb)|pulley[-_\s]*(?:coupler|comb)|thermal[-_\s]*recoil|optical[-_\s]*frequency[-_\s]*division|\bofd\b[-_\s]*(?:phase[-_\s]*noise|comb)|倍频程.*(?:光梳|滑轮|耦合)|热反冲|光学分频"),
+        ("material_comb_benchmark", r"(?:multi[-_\s]*material|platform)[-_\s]*comb[-_\s]*benchmark|tfln[-_\s]*vs[-_\s]*litao3|photorefractive[-_\s]*(?:comb|lle)|algaas[-_\s]*3pa|pin[-_\s]*(?:sweep[-_\s]*out|carrier)[-_\s]*comb|多材料.*光梳.*对比|光折变.*(?:铌酸锂|钽酸锂)|三光子.*光梳"),
         ("multiphysics_ramzi_eom", r"multiphysics[-_\s]*ramzi|tcad[-_\s]*ramzi|pn[-_\s]*ramzi|fca[-_\s]*ramzi|多物理场.*ramzi|硅pn.*ramzi"),
         ("photonic_molecule_eo", r"photonic[-_\s]*molecule[-_\s]*(?:eo|shift|ssb|freq)|\bcs[-_\s]*ssb\b|rabi[-_\s]*(?:shift|mod)|光子分子.*(?:移频|电光|单边带)"),
         ("crow_slow_light_eom", r"crow[-_\s]*slow[-_\s]*light[-_\s]*eom|slow[-_\s]*light[-_\s]*(?:crow|mrr)[-_\s]*(?:eom|mod)|慢光.*(?:crow|多环).*调制"),
@@ -2889,6 +2899,37 @@ def _process_chat_turn_core(
             elif f_kind == "dichroic_ramzi_nonlinear_cavity" and ("sic" in low_m or "fwm" in low_m or "碳化硅" in low_m):
                 nkw["dichroic_process"] = "sic_fwm_bs_1550_750"
             f_res = simulate_coupled_cavity_nonlinear(CoupledCavityNonlinearConfig(**nkw))
+        elif f_kind in ("chi2_quadratic_comb", "eo_kerr_hybrid_comb", "phcr_bidirectional_comb", "turnkey_sil_soliton", "raman_brillouin_comb", "mode_locked_laser_comb"):
+            low_m = user_message.lower()
+            ckw: dict = {"mode": f_kind}
+            if f_kind == "chi2_quadratic_comb" and ("cascad" in low_m or "normal" in low_m or "级联" in low_m):
+                ckw["submode"] = "cascaded_chi2_normal_disp"
+            elif f_kind == "eo_kerr_hybrid_comb" and ("pulse" in low_m or "sync" in low_m or "脉冲" in low_m):
+                ckw["submode"] = "pulse_pumped_sync_comb"
+                ckw["core_material"] = "Si3N4"
+            elif f_kind == "raman_brillouin_comb":
+                if "sbs" in low_m or "brillouin" in low_m or "布里渊" in low_m:
+                    ckw["submode"] = "cascaded_sbs_comb"
+                    ckw["core_material"] = "Si3N4"
+                    ckw["q_int"] = 1e7
+                    ckw["q_ext"] = 1e7
+                else:
+                    ckw["submode"] = "raman_kerr_competition"
+                    ckw["core_material"] = "4H-SiC"
+                    ckw["ring_radius_um"] = 35.0
+            elif f_kind == "mode_locked_laser_comb" and ("fm" in low_m or "chirp" in low_m or "qd" in low_m or "调频" in low_m):
+                ckw["submode"] = "fm_chirped_comb"
+                ckw["mll_gain_platform"] = "QD_on_Si"
+            f_res = {"analysis": f_kind, **simulate_multi_mechanism_comb(MultiMechanismCombConfig(**ckw))}
+        elif f_kind in ("octave_f2f_pulley_comb", "material_comb_benchmark"):
+            low_m = user_message.lower()
+            cekw: dict = {"mode": f_kind}
+            if f_kind == "material_comb_benchmark":
+                if "algaas" in low_m or "3pa" in low_m or "三光子" in low_m:
+                    cekw["submode"] = "algaas_3pa_thermal"
+                elif "pin" in low_m or "sweep" in low_m or "载流子" in low_m:
+                    cekw["submode"] = "si_pin_sweepout"
+            f_res = {"analysis": f_kind, **simulate_comb_engineering_suite(CombEngineeringConfig(**cekw))}
         else:
             f_res = {"analysis": "nanoantenna_tcmt", **simulate_nanoantenna_tcmt(NanoantennaTCMTConfig())}
 

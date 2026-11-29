@@ -19,6 +19,7 @@ from . import __version__
 from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
+    agent_comb_engineering_suite,
     agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
@@ -38,6 +39,7 @@ from .agent_tools import (
     agent_lab_inversion,
     agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
+    agent_multi_mechanism_comb,
     agent_multi_mrr,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
@@ -571,6 +573,20 @@ def main() -> None:
     p_cnl.add_argument("--gds", action="store_true", dest="export_gds")
     p_cnl.add_argument("--json", type=str, default=None, dest="raw_json")
 
+    p_mcb = ag_sub.add_parser("multi-comb", help="Live Multi-Mechanism Comb Suite (Chi2 Pockels f+2f, EO+Kerr/Pulse-Pumped, PhCR Platicon, Turnkey SIL, Raman/SBS, Haus AM/FM MLL)")
+    p_mcb.add_argument("--mode", type=str, default="chi2_quadratic_comb")
+    p_mcb.add_argument("--submode", type=str, default="pockels_soliton_dual_band")
+    p_mcb.add_argument("--mat", type=str, default="LN_Xcut", dest="core_material")
+    p_mcb.add_argument("--gds", action="store_true", dest="export_gds")
+    p_mcb.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_cen = ag_sub.add_parser("comb-engineering", help="Live Octave f-2f Pulley Coupler / Thermal Recoil / OFD Phase Noise & 9-Platform Multi-Material Comb Benchmark")
+    p_cen.add_argument("--mode", type=str, default="octave_f2f_pulley_comb")
+    p_cen.add_argument("--submode", type=str, default="tfln_vs_litao3_pr")
+    p_cen.add_argument("--mat", type=str, default="Si3N4", dest="core_material")
+    p_cen.add_argument("--gds", action="store_true", dest="export_gds")
+    p_cen.add_argument("--json", type=str, default=None, dest="raw_json")
+
     args = parser.parse_args()
 
     if args.cmd in (None, "app"):
@@ -711,6 +727,10 @@ def main() -> None:
             _print_compact(agent_ramzi_multi_mrr_eom(d))
         elif args.agent_cmd == "coupled-nonlinear":
             _print_compact(agent_coupled_cavity_nonlinear(d))
+        elif args.agent_cmd == "multi-comb":
+            _print_compact(agent_multi_mechanism_comb(d))
+        elif args.agent_cmd == "comb-engineering":
+            _print_compact(agent_comb_engineering_suite(d))
 
 
 if __name__ == "__main__":

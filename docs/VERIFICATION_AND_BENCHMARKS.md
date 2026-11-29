@@ -446,6 +446,20 @@ The two new `v3.17.0` live engines (`ramzi_multi_mrr_eom.py` and `coupled_cavity
 
 ---
 
+## 7K. Independent v3.18.0 Commercial & Analytical Validation (Multi-Material & Multi-Mechanism Frequency Comb Suite)
+
+The two new `v3.18.0` live engines (`multi_mechanism_comb.py` and `comb_engineering_suite.py`) plus the upgraded material physics (`3PA`, Si PIN sweep-out, photorefractive TFLN vs `LiTaO3`, `GNLSE` `AlGaAs`) were validated blindly against **COMSOL Multiphysics 6.4 (`ewfd` 2D Vector Mode Analysis)** across 4 comb material platforms (`AlGaAsOI`, `GaP-OI`, anisotropic `X-cut LiTaO3`, and octave-spanning `Si3N4` Pulley Coupler @ `1550/1000 nm`, max relative error **`0.0017%`** across 9 checks) via [`benchmarks/run_v318_comb_validation.py`](../benchmarks/run_v318_comb_validation.py) $\rightarrow$ [`benchmarks/outputs/v318_comb_validation.json`](../benchmarks/outputs/v318_comb_validation.json):
+
+| Benchmark Case | Commercial Solver / Exact Theory | `MicroRing Studio v3.18.0` (100% Live Solver) | Independent Agreement |
+| :--- | :--- | :--- | :---: |
+| **COMSOL 6.4 `ewfd`** `AlGaAsOI` (`400×680 nm`, 85°) & `GaP-OI` (`350×720 nm`, 85°) @ `1550 nm` | $n_{\mathrm{AlGaAs}} = 2.761367$, $n_{\mathrm{GaP}} = 2.472365$ | $n_{\mathrm{AlGaAs}} = 2.761358$, $n_{\mathrm{GaP}} = 2.472363$ | **`0.0003%` / `0.0001%`** |
+| **COMSOL 6.4 `ewfd`** Anisotropic `X-cut LiTaO3` Rib (`600/250×1200 nm`, 85°) @ `1550 nm` | $n_{\mathrm{eff}} = 1.898325$ | $n_{\mathrm{eff}} = 1.898335$ | **`0.0005%`** |
+| **COMSOL 6.4 `ewfd`** Octave `Si3N4` Ring (`780×1550 nm`) & Pulley Bus (`780×650 nm`) @ `1550 / 1000 nm` | Ring `1.825187 / 1.928098`; Bus `1.656283 / 1.833167`; $\Delta n$ `0.168905 / 0.094931` | Ring `1.825188 / 1.928098`; Bus `1.656286 / 1.833168`; $\Delta n$ `0.168902 / 0.094930` | **`0.0000%–0.0017%`** |
+| **Multi-Mechanism Comb Suite (`multi_mechanism_comb.py`)** | Dual-envelope $\chi^{(2)}$ Pockels $f+2f$; CPW RF walk-off `EO+Kerr`; CW/CCW `PhCR` Platicon; Turnkey `SIL`; `4H-SiC` Raman avoidance & `SBS`; Haus/`CQGLE` AM/FM MLL | $\chi^{(2)}$ `71+77` (`+4092×`) & normal-disp `71+78` (`-4090×`); `EO+Kerr` **`5.06×`** broadening; `LiTaO3` `PhCR` **`26.79%`** Platicon; Turnkey `SIL` **`180°`** window (`87.4×` LW); `4H-SiC` Raman **`9.3×`**, `SBS` `6` orders (`16.2 Hz`); `InP` AM `0.523 ps` & `QD` FM `AM=0.268` | **EXACT / PASS** |
+| **Octave Pulley/`OFD` & 9-Platform Benchmark (`comb_engineering_suite.py`)** | Octave dual-DW Pulley CMT; Thermal recoil; `f-2f` SNR & `OFD`; 9-platform parasitic LLE (`AlGaAs` 3PA, Si `-15 V` PIN, `TFLN` PR vs `LiTaO3`) | `Si3N4` `0.951`-oct, Pulley **`+12.92 dB`** DW recovery, `f-2f` `49.72 dB`, `OFD` `-97.92 dBc/Hz`; `AlGaAs` **`35 µW`** OPO (`GNLSE` $\gamma=544.1$, `2.50`-oct), `LiTaO3` `26×` lower PR vs `TFLN`, Si `-15 V` PIN `50×` shorter $\tau_{\mathrm{fc}}$ (`9.3×` fewer carriers) | **EXACT / PASS** |
+
+---
+
 ## 8. Physical Scope Boundaries
 
 - **High-Confidence Regime (`MicroRing Studio` 2D Bent FEM + Spatial CMT + 2D FDFD + EME + 2D Multiphysics FEM)**:

@@ -32,9 +32,9 @@ import numpy as np
 
 from .eigenmode_solver import WaveguideCrossSectionSpec
 from .gds_bridge import MICRORING_LAYERS
-from .materials import C0_M_PER_S, EPS0_F_PER_M, T_REF_K, get_material_fn
+from .materials import C0_M_PER_S, EPS0_F_PER_M, MATERIAL_CATALOG, T_REF_K, get_material_fn
 from .mrr_topologies import _compute_group_index_fast, _solve_single_mode
-from .nonlinear_lle import NONLINEAR_MATERIAL_PROPS, compute_vector_kerr_gamma
+from .nonlinear_lle import get_nonlinear_material_props, compute_vector_kerr_gamma
 
 
 @dataclass
@@ -98,9 +98,10 @@ def simulate_gnlse_supercontinuum(cfg: GNLSEConfig) -> dict[str, Any]:
     beta4_s4_m = beta4_ps4_m * 1e-48
 
     # Live full-vector Afshar-Monro Kerr gamma [W^-1 m^-1] from exact 2D FEM modal field!
-    nl_props = NONLINEAR_MATERIAL_PROPS.get(cfg.core_material, NONLINEAR_MATERIAL_PROPS["Si3N4"])
-    n2_core = float(nl_props.get("n2_m2_per_w", 2.4e-19))
-    n_c = float(core_fn(wl0_m, T_REF_K).nx)
+    nl_props = get_nonlinear_material_props(cfg.core_material)
+    mat_t = core_fn(wl0_m, T_REF_K)
+    n2_core = float(mat_t.n2_m2_per_w) if float(mat_t.n2_m2_per_w) > 0.0 else 2.4e-19
+    n_c = float(mat_t.nx)
     n_b = float(clad_fn(wl0_m, T_REF_K).nx)
     n_t = float(top_fn(wl0_m, T_REF_K).nx)
     kerr_info = compute_vector_kerr_gamma(
@@ -124,10 +125,12 @@ def simulate_gnlse_supercontinuum(cfg: GNLSEConfig) -> dict[str, Any]:
     disp_beta = 0.5 * beta2_s2_m * (dom_rad_s ** 2) + (1.0 / 6.0) * beta3_s3_m * (dom_rad_s ** 3) + (1.0 / 24.0) * beta4_s4_m * (dom_rad_s ** 4)
     lin_op = 1j * disp_beta - 0.5 * alpha_m
 
-    # Causal damped-oscillator Raman response h_R(t) (Blow-Wood / Lin-Agrawal)
-    f_r = float(nl_props.get("raman_fr", 0.18)) if cfg.include_raman else 0.0
-    tau1 = float(nl_props.get("raman_tau1_fs", 12.2)) * 1e-15
-    tau2 = float(nl_props.get("raman_tau2_fs", 32.0)) * 1e-15
+    # Causal damped-oscillator Raman response h_R(t) derived directly from material (f_raman, Omega_R, Gamma_R)
+    f_r = float(nl_props.get("f_raman", 0.05)) if cfg.include_raman else 0.0
+    om_r = 2.0 * math.pi * max(float(nl_props.get("raman_freq_thz", 13.5)), 0.5) * 1e12
+    gam_r = math.pi * max(float(nl_props.get("raman_fwhm_thz", 10.0)), 0.05) * 1e12
+    tau1 = 1.0 / om_r
+    tau2 = 1.0 / gam_r
     t_pos = np.arange(nt) * dt_s
     hr_t = ((tau1 ** 2 + tau2 ** 2) / (tau1 * (tau2 ** 2))) * np.exp(-t_pos / tau2) * np.sin(t_pos / tau1)
     hr_sum = float(np.sum(hr_t) * dt_s)

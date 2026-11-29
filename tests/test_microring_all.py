@@ -396,7 +396,7 @@ def test_agent_tools_and_mcp_minimal_tokens() -> None:
     init_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "microring-studio"
     list_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 49
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 51
 
     # 2. Compact MCP design + critical coupling + GDS export (< 550 chars => < ~140 tokens!)
     call_resp = handle_mcp_request({
@@ -2869,7 +2869,7 @@ def test_v316_ramzi_suite_and_multi_mrr_47mcp() -> None:
 
         async def _check_v316_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"72 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
+            assert st0 == 200 and b"80 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
             for ak in (
                 "ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link",
                 "coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning",
@@ -2998,7 +2998,7 @@ def test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp() -> None:
 
         async def _check_v317_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"72 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
+            assert st0 == 200 and b"80 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
             for ak in (
                 "high_order_ramzi_and_iq", "crow_slow_light_nonlinear",
                 "multi_ring_phase_matching", "coupled_kerr_optical_diode",
@@ -3017,6 +3017,117 @@ def test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp() -> None:
         ("microring_coupled_cavity_nonlinear", {"analysis": "multi_ring_phase_matching"}),
     ]:
         mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 917, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
+
+
+def test_v318_multi_mechanism_comb_and_engineering_51mcp() -> None:
+    """Verify v3.18.0 Multi-Mechanism Comb (6 engines), Octave Pulley/OFD & 9-Platform Benchmark + 51-MCP + 80 UI Modes."""
+    from microring.multi_mechanism_comb import MultiMechanismCombConfig, simulate_multi_mechanism_comb
+    from microring.comb_engineering_suite import CombEngineeringConfig, simulate_comb_engineering_suite
+    from microring.waveguide_nonlinear_gnlse import GNLSEConfig, simulate_gnlse_supercontinuum
+    from microring.mcp_server import handle_mcp_request
+    from microring.copilot import create_initial_session, process_chat_turn
+
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        # 1. Chi(2)-Chi(3) Dual-Envelope Quadratic / Pockels Microcomb (f + 2f)
+        c2_p = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="chi2_quadratic_comb", submode="pockels_soliton_dual_band", core_material="LN_Xcut",
+            export_gds_path=str(tp / "chi2_pockels.gds"),
+        ))
+        c2_n = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="chi2_quadratic_comb", submode="cascaded_chi2_normal_disp", core_material="LN_Xcut",
+        ))
+        assert c2_p["metrics"]["cascaded_n2_eff_over_n2"] > 100.0 and c2_p["metrics"]["self_referenced_f2f_ready"] is True
+        assert c2_p["metrics"]["fundamental_comb_lines_45dB"] >= 40 and c2_p["metrics"]["second_harmonic_comb_lines_45dB"] >= 40
+        assert c2_n["metrics"]["cascaded_n2_eff_over_n2"] < -100.0 and c2_n["metrics"]["self_referenced_f2f_ready"] is True
+        assert Path(c2_p["metrics"]["gds_path"]).is_file()
+
+        # 2. EO + Kerr Hybrid & Synchronous Pulse-Pumped Comb
+        eo_k = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="eo_kerr_hybrid_comb", submode="eo_pinned_kerr_soliton", core_material="LN_Xcut",
+            export_gds_path=str(tp / "eo_kerr.gds"),
+        ))
+        pu_k = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="eo_kerr_hybrid_comb", submode="pulse_pumped_sync_comb", core_material="Si3N4",
+        ))
+        assert eo_k["metrics"]["spectral_broadening_ratio"] > 2.5 and eo_k["metrics"]["n_RF_cpw"] > 1.2
+        assert pu_k["metrics"]["hybrid_comb_lines_35dB"] >= 50 and pu_k["metrics"]["hybrid_conversion_eff_pct"] > 5.0
+        assert Path(eo_k["metrics"]["gds_path"]).is_file()
+
+        # 3. PhCR Bidirectional CW/CCW Platicon & Turnkey SIL Soliton
+        phcr = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="phcr_bidirectional_comb", core_material="LT_Xcut", phcr_corrugation_nm=6.0,
+            export_gds_path=str(tp / "phcr_lt.gds"),
+        ))
+        assert phcr["metrics"]["deterministic_self_starting"] is True and phcr["metrics"]["platicon_conversion_eff_pct"] > 15.0
+        assert Path(phcr["metrics"]["gds_path"]).is_file()
+
+        sil = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="turnkey_sil_soliton", core_material="Si3N4", export_gds_path=str(tp / "sil_comb.gds"),
+        ))
+        assert sil["metrics"]["turnkey_achieved"] is True and sil["metrics"]["turnkey_phase_window_deg"] >= 60.0
+        assert sil["metrics"]["linewidth_narrowing_factor"] > 20.0 and Path(sil["metrics"]["gds_path"]).is_file()
+
+        # 4. Crystalline Raman-vs-Kerr FSR Avoidance / Stokes Soliton & Cascaded SBS Comb
+        ram = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="raman_brillouin_comb", submode="raman_kerr_competition", core_material="4H-SiC", ring_radius_um=35.0,
+        ))
+        sbs = simulate_multi_mechanism_comb(MultiMechanismCombConfig(
+            mode="raman_brillouin_comb", submode="cascaded_sbs_comb", core_material="Si3N4", q_int=1e7, q_ext=1e7, pump_power_mw=60.0,
+        ))
+        assert ram["metrics"]["kerr_dominates_at_optimal_R"] is True and ram["metrics"]["raman_suppression_dynamic_range_x"] > 5.0
+        assert sbs["metrics"]["cascaded_stokes_orders"] >= 4 and sbs["metrics"]["stokes_1_linewidth_Hz"] < 100.0
+
+        # 5. Gain-Cavity Haus / CQGLE Mode-Locked Laser Comb (AM Pulse & FM Flat-Top)
+        am = simulate_multi_mechanism_comb(MultiMechanismCombConfig(mode="mode_locked_laser_comb", submode="passive_am_mll", mll_gain_platform="InP_MQW"))
+        fm = simulate_multi_mechanism_comb(MultiMechanismCombConfig(mode="mode_locked_laser_comb", submode="fm_chirped_comb", mll_gain_platform="QD_on_Si"))
+        assert am["metrics"]["comb_regime"] == "AM_mode_locked_pulse" and am["metrics"]["pulse_fwhm_ps"] < 2.0
+        assert fm["metrics"]["comb_regime"] == "FM_chirped_flat_top" and fm["metrics"]["AM_modulation_index"] < 0.50
+
+        # 6. Octave f-2f + Broadband Pulley Coupler + OFD + 9-Platform Benchmark + Parasitic Audits + AlGaAs GNLSE Fix
+        oct_r = simulate_comb_engineering_suite(CombEngineeringConfig(
+            mode="octave_f2f_pulley_comb", core_material="Si3N4", export_gds_path=str(tp / "pulley_oct.gds"),
+        ))
+        assert oct_r["metrics"]["octave_span"] > 0.80 and oct_r["metrics"]["pulley_short_DW_recovery_dB"] > 8.0
+        assert oct_r["metrics"]["f2f_pll_lock_ready"] is True and oct_r["metrics"]["OFD_phase_noise_10kHz_dBc_Hz"] < -80.0
+        assert Path(oct_r["metrics"]["gds_path"]).is_file()
+
+        b_pr = simulate_comb_engineering_suite(CombEngineeringConfig(mode="material_comb_benchmark", submode="tfln_vs_litao3_pr"))
+        b_3pa = simulate_comb_engineering_suite(CombEngineeringConfig(mode="material_comb_benchmark", submode="algaas_3pa_thermal"))
+        b_pin = simulate_comb_engineering_suite(CombEngineeringConfig(mode="material_comb_benchmark", submode="si_pin_sweepout"))
+        assert b_pr["metrics"]["platforms_benchmarked"] == 9 and b_pr["metrics"]["lowest_Pth_platform"] == "AlGaAs"
+        assert b_pr["metrics"]["case_A_pr_shift_GHz"] > 10.0 * max(b_pr["metrics"]["case_B_pr_shift_GHz"], 1e-6)
+        assert b_3pa["metrics"]["case_B_free_carrier_cm3"] > 1e10
+        assert b_pin["metrics"]["case_B_tau_fc_ns"] < 0.05 and b_pin["metrics"]["case_B_free_carrier_cm3"] < 0.3 * b_pin["metrics"]["case_A_free_carrier_cm3"]
+
+        g_al = simulate_gnlse_supercontinuum(GNLSEConfig(core_material="AlGaAs", film_height_um=0.40, waveguide_width_um=0.70, waveguide_length_mm=3.0, peak_power_w=12.0))
+        assert g_al["metrics"]["gamma_Kerr_W_per_m"] > 300.0 and g_al["metrics"]["SC_20dB_octaves"] > 1.0
+
+        # 7. Copilot EN/ZH Routing + ASGI HTTP (80 Live Modes) + 51-MCP Compact Audit
+        c_en = process_chat_turn(create_initial_session(lang="en"), "Simulate Chi2 Pockels dual-band quadratic comb", gds_export_dir=tp)
+        assert c_en["ui_view"] == "frontier" and c_en["frontier_result"]["analysis"] == "chi2_quadratic_comb"
+        c_zh = process_chat_turn(create_initial_session(lang="zh"), "倍频程滑轮耦合光梳和光学分频相噪", gds_export_dir=tp, lang="zh")
+        assert c_zh["ui_view"] == "frontier" and c_zh["frontier_result"]["analysis"] == "octave_f2f_pulley_comb"
+
+        async def _check_v318_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"80 Live Modes" in b0 and b"chi2_quadratic_comb" in b0 and b"octave_f2f_pulley_comb" in b0
+            for ak in ("chi2_quadratic_comb", "phcr_bidirectional_comb", "mode_locked_laser_comb", "octave_f2f_pulley_comb"):
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
+                assert st == 200
+                d = json.loads(body)
+                assert "metrics" in d and "gds_download_url" in d, f"Missing metrics/gds for {ak}"
+
+        asyncio.run(_check_v318_http())
+
+    for tool_name, args in [
+        ("microring_multi_mechanism_comb", {"mode": "mode_locked_laser_comb", "submode": "passive_am_mll"}),
+        ("microring_comb_engineering_suite", {"mode": "octave_f2f_pulley_comb", "core_material": "Si3N4"}),
+    ]:
+        mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 918, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
         assert mcp_r is not None and not mcp_r["result"]["isError"]
         txt = mcp_r["result"]["content"][0]["text"]
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
@@ -3059,12 +3170,13 @@ def main() -> None:
         ("v3.15 Lab Inversion, Universal 2D FDFD, MPW Floorplan/Optical LVS, Cryo SNSPD/III-V/Quantum & 45-MCP + UI Exports", test_v315_lab_inversion_fdfd_mpw_lvs_cryo_snspd_iiiv_and_45mcp),
         ("v3.16 RAMZI Suite (Linearized SFDR3/Box IIR/PAM4) & Multi-MRR (5 Topos/CRIT-EIT/3R Vernier/WDM/Disorder) & 47-MCP", test_v316_ramzi_suite_and_multi_mrr_47mcp),
         ("v3.17 RAMZI/Multi-MRR EOM (TCAD/PM-SSB/CROW/SFDR5/IQ-QAM) & Coupled-Cavity Nonlinear (2F-LLE/CROW-NL/Dichroic/AMX/Diode) & 49-MCP", test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp),
+        ("v3.18 Multi-Mechanism Comb (Chi2/EO-Kerr/PhCR/SIL/Raman-SBS/MLL), Octave Pulley/OFD & 9-Platform Benchmark & 51-MCP", test_v318_multi_mechanism_comb_and_engineering_51mcp),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]
         tests = [(lbl, fn) for lbl, fn in tests if any(tk in lbl.lower() or tk in fn.__name__.lower() for tk in toks)]
     print("=" * 72)
-    print("Running MicroRing Studio v3.17.0 Full Verification Suite")
+    print("Running MicroRing Studio v3.18.0 Full Verification Suite")
     print("=" * 72)
     for label, fn in tests:
         print(f"[RUN ] {label} ...", flush=True)

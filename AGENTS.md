@@ -60,6 +60,8 @@ When helping users design, sweep, fit, or lay out Photonic IC microring resonato
 | **Arbitrary Multi-MRR (`CROW`/`SCISSOR`/`2D Grid`/`Nested`/`Taiji`), `CRIT/EIT`, `3/4R` Vernier/WDM Bank & Disorder Alignment** | `uv run microring agent multi-mrr --analysis coupled_mrr_network --topo grid_2d --gds` |
 | **Multiphysics Si-PN/TFLN `RAMZI` EOM, Photonic Molecule `CS-SSB`, `CROW` Slow-Light EOM, `SFDR5` & Coherent `I/Q` `QAM` RAMZI** | `uv run microring agent ramzi-eom --analysis multiphysics_ramzi_eom --platform si_pn_depletion --gds` |
 | **Coupled 2-Field `SSFM` `LLE` Microcomb, `CROW` Slow-Light `SHG`/`FWM`, Dichroic `MZI` Cavity, `AMX` Phase Matching & Kerr Diode** | `uv run microring agent coupled-nonlinear --analysis coupled_dual_ring_lle --regime high_eff_pump_recycled --gds` |
+| **Multi-Mechanism Frequency Combs ($\chi^{(2)}$ Pockels $f+2f$, `EO+Kerr`/Pulse, `PhCR` Platicon, Turnkey `SIL`, Raman/`SBS`, `Haus` AM/FM MLL)** | `uv run microring agent multi-comb --mode chi2_quadratic_comb --submode pockels_soliton_dual_band --mat LN_Xcut --gds` |
+| **Octave `f-2f` + Broadband Pulley Coupler / `OFD` Phase Noise & 9-Platform Multi-Material Comb Benchmark (`3PA`/`PIN`/`PR`)** | `uv run microring agent comb-engineering --mode octave_f2f_pulley_comb --mat Si3N4 --gds` |
 
 ## Valid Keys Quick Reference
 - **7 Topologies (`--top`)**: `point_circular_ap`, `point_circular_ad`, `racetrack_ap`, `racetrack_ad`, `pulley_ap`, `pulley_ad`, `vernier_crow_ad`
