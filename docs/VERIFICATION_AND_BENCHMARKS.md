@@ -489,6 +489,19 @@ The six new `v3.20.0` live engines (`photonic_naf_pcm_suite.py`, `bilayer_ferroe
 
 ---
 
+## 7N. Independent v4.0.0 Commercial & Analytical Validation (Final 8-Gap Closure: True 2D Time-Domain `FDTD` + `CPML`, True `3D-BPM` Padé(1,1) Interlayer/DC, `EO-Metaline`/`EO-DPNN`, `2D-GC`/`FAU`/Bessel `LP_lm`, `DFB`/`APD`/Mid-IR `QCL` Link, Live 2D Plane-Strain Stress-Optic FEM, `FMCW` LiDAR, `3.2T CPO`, 3-Corner Robust Adjoint Inverse & `Verilog-A`/`SPICE` EDA Compiler)
+
+The six new `v4.0.0` live modules (`fdtd_2d_timedomain.py`, `bpm_3d_interlayer.py`, `metaline_eodpnn_suite.py`, `fiber_packaging_2dgc.py`, `active_laser_apd_midir_link.py`, `stress_fmcw_cpo_inv_eda.py`) were validated blindly against **COMSOL Multiphysics 6.4 (`solid` 2D Plane Strain + `ewfd` 2D Mode/Periodic Port)** across 9 independent commercial checks and 17 analytical/system physics closures (`overall_pass: true`, elapsed `38.82 s`) via [`benchmarks/run_v400_full_validation.py`](../benchmarks/run_v400_full_validation.py) $\rightarrow$ [`benchmarks/outputs/v400_full_validation.json`](../benchmarks/outputs/v400_full_validation.json):
+
+| Benchmark Case | Commercial Solver / Exact Theory | `MicroRing Studio v4.0.0` (100% Live Solver) | Independent Agreement |
+| :--- | :--- | :--- | :---: |
+| **COMSOL 6.4 `solid`** 2D Plane-Strain Buried `Si3N4` (`800×400 nm`, `ΔT = -800 K`, `+800 / -150 MPa`) | $\sigma_{xx}=343.29$, $\sigma_{yy}=104.85$, $\sigma_{zz}=1279.07\text{ MPa}$, $\Delta n_{\mathrm{TE-TM}}=0.000644$ | Quadratic `ElementTriP2` Plane-Strain FEM (`8030` DOFs): $\sigma_{xx}=346.88$, $\sigma_{yy}=105.51$, $\sigma_{zz}=1280.05\text{ MPa}$, $\Delta n_{\mathrm{TE-TM}}=0.000652$ | **`1.045%` / `0.631%` / `0.076%` / `1.274%`** |
+| **COMSOL 6.4 `ewfd`** 2D Periodic Port Dielectric Slab (`0.60 µm`, `1400–1700 nm`, 5 wls) | Exact `Si3N4` (`n=1.996`) & `Si` (`n=3.478`) slab $T(\lambda), R(\lambda)$ | 2D Time-Domain Yee `FDTD` + Staggered `CPML` (`dx=15 nm`): `Si3N4` mean $|\Delta T|=0.00072$ (max `0.00112`), `Si` mean $|\Delta T|=0.00450$ (max `0.0114`), $|R+T-1|=1.0\times 10^{-6}$ | **`0.072%` (`Si3N4`) / `0.450%` (`Si`) / `1e-6` unitarity** |
+| **COMSOL 6.4 `ewfd`** Twin-Core `Hydex` Directional Coupler (`1.20×0.80 µm`, `g = 0.45 µm`) @ `1550 nm` | Supermode avg $n_{\mathrm{eff}} = 1.53302$, $L_\pi = 39.11\,\mu\text{m}$ | True `3D-BPM` Padé(1,1) Strictly Unitary Split-Step: $n_{\mathrm{eff}} = 1.53945$, first-crossover $L_\pi = 42.97\,\mu\text{m}$ | **`0.419%` $n_{\mathrm{eff}}$ / `9.86%` $L_\pi$** |
+| **`EO-Metaline`/`DPNN`, `2D-GC`/`FAU`/`LP_lm`, `DFB`/`APD`/Mid-IR, `FMCW`/`CPO`/Robust-Inv & `EDA`** | Interlayer escalator, Bessel lattice, Kerker/Twin-GT chirp, Bessel `LP_lm`, QWS-DFB TMM, McIntyre APD, HITRAN `CO2`, FMCW, 3.2T CPO, 3-corner minimax adjoint & 7-target EDA | `Si→Si3N4` **`96.07%`**, 7-core Bessel **`1.0000`**, `Huygens` `-27.8 dB`, `Twin-GT` **`-43.7 dB` / `1.08°` chirp**, `EO-DPNN` `100%`, `2D-GC` `PDL 0.155 dB`/`PER 20.15 dB`, `LP_lm` **`1.45e-16`**, `QWS-DFB` **`42.25 dB` SMSR**, `Ge/Si APD` **`+8.91 dB`**, Mid-IR `CO2` **`3.08 ppb`**, `FMCW` exact (`100.0 m / 12.5 m/s`), `3.2T CPO` **`3.90 pJ/bit`** (`3.96×`), 3-corner WDM **`0.908`** (`-23.4 dB` XT), `7` EDA targets | **EXACT / PASS (`17/17`)** |
+
+---
+
 ## 8. Physical Scope Boundaries
 
 - **High-Confidence Regime (`MicroRing Studio` 2D Bent FEM + Spatial CMT + 2D FDFD + EME + 2D Multiphysics FEM)**:

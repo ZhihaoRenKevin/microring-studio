@@ -128,6 +128,42 @@ from .general_eme_pml_yield import (
     simulate_foundry_signoff_mc_yield,
     simulate_general_eme_propagator,
 )
+from .fdtd_2d_timedomain import FDTD2DConfig, simulate_2d_fdtd_timedomain
+from .bpm_3d_interlayer import BPM3DConfig, simulate_3d_bpm_interlayer
+from .metaline_eodpnn_suite import (
+    ComplexSlabEODPNNConfig,
+    OnChipEOMetalineConfig,
+    simulate_complex_slab_eodpnn,
+    simulate_onchip_eo_metaline,
+)
+from .fiber_packaging_2dgc import (
+    FAUPackagingLensConfig,
+    FewModeFiberConfig,
+    TwoDGratingCouplerConfig,
+    simulate_2d_polarization_grating,
+    simulate_fau_packaging_and_lenses,
+    simulate_few_mode_fiber_lp_modes,
+)
+from .active_laser_apd_midir_link import (
+    AvalanchePDConfig,
+    DFBDBRLaserConfig,
+    MidIRSensingLinkConfig,
+    simulate_avalanche_photodiode,
+    simulate_dfb_dbr_fp_laser,
+    simulate_midir_qcl_sensing_link,
+)
+from .stress_fmcw_cpo_inv_eda import (
+    CPOSystemCoDesignConfig,
+    EDACompactModelConfig,
+    FMCWLiDARConfig,
+    RobustAdjointInverseConfig,
+    ThermoMechStressOpticConfig,
+    generate_eda_compact_models_and_scripts,
+    simulate_cpo_system_codesign,
+    simulate_fmcw_coherent_lidar,
+    simulate_robust_adjoint_inverse_design,
+    simulate_thermomech_stress_optic_fem,
+)
 from .fab_tolerance import (
     export_fab_bias_array_gds,
     run_fabrication_error_analysis,
@@ -2544,6 +2580,140 @@ def agent_general_eme_pml_yield(params: dict) -> dict:
         kw["export_gds_path"] = str(AGENT_OUT_DIR / f"eme_{kw.get('preset', 'spot_size_converter')}.gds")
     res = simulate_general_eme_propagator(GeneralEMEConfig(**kw))
     return {"mode": "general_eme_propagator", **res["metrics"], "gds": res["gds_path"], "ms": res["elapsed_ms"]}
+
+
+def agent_fdtd_2d_timedomain(params: dict) -> dict:
+    """2D Time-Domain Yee FDTD + CPML + Broadband DFT Flux + Ring-Down Q + Kerr SPM (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(FDTD2DConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("mode") and "structure" not in kw:
+        kw["structure"] = str(params["mode"])
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"fdtd2d_{kw.get('structure', 'bragg_cavity_ringdown')}.gds")
+    res = simulate_2d_fdtd_timedomain(FDTD2DConfig(**kw))
+    return {**res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+
+
+def agent_bpm_3d_interlayer(params: dict) -> dict:
+    """3D Wide-Angle Pade(1,1) Split-Step BPM for Interlayer Escalators, 3D DC, Spot Tapers & Lattices (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(BPM3DConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("device") and "mode" not in kw:
+        kw["mode"] = str(params["device"])
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"bpm3d_{kw.get('mode', 'interlayer_escalator')}.gds")
+    res = simulate_3d_bpm_interlayer(BPM3DConfig(**kw))
+    return {**res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+
+
+def agent_eo_metaline_dpnn(params: dict) -> dict:
+    """On-Chip EO-Metaline (PhC-GT / Huygens / Balanced Twin-GT) OR Complex-Weight Slab EO-DPNN (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "eo_metaline").lower().strip()
+    if mode in ("complex_slab_eodpnn", "eo_dpnn", "dpnn", "diffractive_eodpnn"):
+        valid = {f.name for f in fields(ComplexSlabEODPNNConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / "complex_slab_eodpnn.gds")
+        res = simulate_complex_slab_eodpnn(ComplexSlabEODPNNConfig(**kw))
+        return {"mode": "complex_slab_eodpnn", **res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(OnChipEOMetalineConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if mode in ("phc_gt_single", "huygens_dual_cavity", "balanced_mmi_twin_gt") and "architecture" not in kw:
+        kw["architecture"] = mode
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"eo_metaline_{kw.get('architecture', 'balanced_mmi_twin_gt')}.gds")
+    res = simulate_onchip_eo_metaline(OnChipEOMetalineConfig(**kw))
+    return {"mode": "onchip_eo_metaline", **res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+
+
+def agent_fiber_packaging_2dgc(params: dict) -> dict:
+    """2D Polarization Grating Coupler (2D-GC), 6-DOF FAU/Micro-Lens ABCD Packaging, OR Exact Bessel LP_lm Few-Mode Fiber (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "twod_grating_coupler").lower().strip()
+    if mode in ("fau_packaging_lenses", "fau", "packaging", "ball_lens", "grin_lens"):
+        valid = {f.name for f in fields(FAUPackagingLensConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_fau_packaging_and_lenses(FAUPackagingLensConfig(**kw))
+        return {"mode": "fau_packaging_lenses", **res["metrics"], "ms": res["elapsed_ms"]}
+    if mode in ("few_mode_fiber_lp", "fmf", "lp_modes", "fiber_modes"):
+        valid = {f.name for f in fields(FewModeFiberConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_few_mode_fiber_lp_modes(FewModeFiberConfig(**kw))
+        return {"mode": "few_mode_fiber_lp", **res["metrics"], "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(TwoDGratingCouplerConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / "grating_2d_pol_splitter.gds")
+    res = simulate_2d_polarization_grating(TwoDGratingCouplerConfig(**kw))
+    return {"mode": "twod_grating_coupler", **res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+
+
+def agent_laser_apd_midir_link(params: dict) -> dict:
+    """Exact TMM DFB/DBR/FP Laser (SMSR), McIntyre Ge/Si & InGaAs APD Receiver, OR Mid-IR QCL/ICL Gas Sensing Link (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "dfb_dbr_laser").lower().strip()
+    if mode in ("avalanche_pd", "apd", "ge_si_apd", "ingaas_apd"):
+        valid = {f.name for f in fields(AvalanchePDConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_avalanche_photodiode(AvalanchePDConfig(**kw))
+        return {"mode": "avalanche_pd", **res["metrics"], "ms": res["elapsed_ms"]}
+    if mode in ("midir_qcl_sensing_link", "midir_link", "qcl_sensing", "gas_lod"):
+        valid = {f.name for f in fields(MidIRSensingLinkConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_midir_qcl_sensing_link(MidIRSensingLinkConfig(**kw))
+        return {"mode": "midir_qcl_sensing_link", **res["metrics"], "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(DFBDBRLaserConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if mode in ("qws_dfb", "uniform_dfb", "dbr", "fp") and "cavity_type" not in kw:
+        kw["cavity_type"] = mode
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"laser_{kw.get('cavity_type', 'qws_dfb')}.gds")
+    res = simulate_dfb_dbr_fp_laser(DFBDBRLaserConfig(**kw))
+    return {"mode": "dfb_dbr_laser", **res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+
+
+def agent_stress_optic_fem(params: dict) -> dict:
+    """Live 2D Vector Plane-Strain Thermo-Mechanical Stress-Optic FEM (ElementTriP2) (<150 tokens)."""
+    valid = {f.name for f in fields(ThermoMechStressOpticConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    res = simulate_thermomech_stress_optic_fem(ThermoMechStressOpticConfig(**kw))
+    return {"mode": "thermomech_stress_optic_fem", **res["metrics"], "ms": res["elapsed_ms"]}
+
+
+def agent_fmcw_cpo_robust_inv(params: dict) -> dict:
+    """Coherent FMCW LiDAR, 1.6T-6.4T CPO Co-Design, OR 3-Corner Fabrication-Robust Adjoint 2D-FDFD Inverse Design (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "fmcw_lidar").lower().strip()
+    if mode in ("cpo_codesign", "cpo", "lpo", "shoreline"):
+        valid = {f.name for f in fields(CPOSystemCoDesignConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_cpo_system_codesign(CPOSystemCoDesignConfig(**kw))
+        return {"mode": "cpo_codesign", **res["metrics"], "ms": res["elapsed_ms"]}
+    if mode in ("robust_adjoint_inverse", "robust_inverse", "three_corner_inverse", "wdm_demux_1310_1550"):
+        valid = {f.name for f in fields(RobustAdjointInverseConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / f"robust_inv_{kw.get('device', 'wdm_demux_1310_1550')}.gds")
+        res = simulate_robust_adjoint_inverse_design(RobustAdjointInverseConfig(**kw))
+        return {"mode": "robust_adjoint_inverse", **res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(FMCWLiDARConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    res = simulate_fmcw_coherent_lidar(FMCWLiDARConfig(**kw))
+    return {"mode": "fmcw_lidar", **res["metrics"], "ms": res["elapsed_ms"]}
+
+
+def agent_eda_compact_compiler(params: dict) -> dict:
+    """Turnkey Verilog-A / SPICE / gdsfactory / Lumerical / COMSOL / Meep / Tidy3D EDA Compact Model Compiler (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(EDACompactModelConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("export_files") and not kw.get("export_dir"):
+        kw["export_dir"] = str(AGENT_OUT_DIR / f"eda_bundle_{kw.get('device_name', 'mrr_modulator_cband')}")
+    res = generate_eda_compact_models_and_scripts(EDACompactModelConfig(**kw))
+    return {"mode": "eda_compact_compiler", **res["metrics"], "files": len(res.get("exported_files", [])), "ms": res["elapsed_ms"]}
 
 
 

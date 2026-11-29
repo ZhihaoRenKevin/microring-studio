@@ -202,6 +202,12 @@ from .metasurface_2d_midir_thz import MidIRThermalPolaritonTHzConfig, RCWA2DMeta
 from .photonic_ising_bayesian_thermal import PhotonicIsingBayesianConfig, ThermalGreenKernelConfig, simulate_multilayer_thermal_green_kernel, simulate_photonic_ising_bayesian
 from .quantum_nonlinear_advanced_suite import ChirpedPPLNEFISHDriftConfig, IntegratedQuantumCircuitConfig, QuantumFWMBSOvercouplingConfig, simulate_chirped_ppln_efish_drift, simulate_integrated_quantum_circuits, simulate_quantum_fwm_bs_overcoupling
 from .general_eme_pml_yield import CylindricalPMLBendConfig, FoundrySignoffYieldConfig, GeneralEMEConfig, simulate_cylindrical_pml_bend_leakage, simulate_foundry_signoff_mc_yield, simulate_general_eme_propagator
+from .fdtd_2d_timedomain import FDTD2DConfig, simulate_2d_fdtd_timedomain
+from .bpm_3d_interlayer import BPM3DConfig, simulate_3d_bpm_interlayer
+from .metaline_eodpnn_suite import ComplexSlabEODPNNConfig, OnChipEOMetalineConfig, simulate_complex_slab_eodpnn, simulate_onchip_eo_metaline
+from .fiber_packaging_2dgc import FAUPackagingLensConfig, FewModeFiberConfig, TwoDGratingCouplerConfig, simulate_2d_polarization_grating, simulate_fau_packaging_and_lenses, simulate_few_mode_fiber_lp_modes
+from .active_laser_apd_midir_link import AvalanchePDConfig, DFBDBRLaserConfig, MidIRSensingLinkConfig, simulate_avalanche_photodiode, simulate_dfb_dbr_fp_laser, simulate_midir_qcl_sensing_link
+from .stress_fmcw_cpo_inv_eda import CPOSystemCoDesignConfig, EDACompactModelConfig, FMCWLiDARConfig, RobustAdjointInverseConfig, ThermoMechStressOpticConfig, generate_eda_compact_models_and_scripts, simulate_cpo_system_codesign, simulate_fmcw_coherent_lidar, simulate_robust_adjoint_inverse_design, simulate_thermomech_stress_optic_fem
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1170,6 +1176,21 @@ def parse_photonics_intent(message: str) -> dict:
     # 10. Direct Action Triggers
     # Frontier Physics Modules (LLE/FWM/SHG/Bistability/CROW/SCISSOR/Euler/Sensor/TD-CMT/MZI-MRR/Molecule/Quantum/Laser/SWG/PhCR/SAW/SBS/Nanoantenna TCMT)
     frontier_map = [
+        ("fdtd_2d_timedomain", r"2d[-_\s]*(?:time[-_\s]*domain[-_\s]*)?fdtd|yee[-_\s]*fdtd|cpml[-_\s]*fdtd|ring[-_\s]*down[-_\s]*q|kerr[-_\s]*spm[-_\s]*fdtd|时域有限差分|二维时域.*fdtd|衰荡q值"),
+        ("bpm_3d_interlayer", r"3d[-_\s]*bpm|interlayer[-_\s]*(?:escalator|coupler|transition)|si[-_\s]*(?:to|->)[-_\s]*si3?n4[-_\s]*escalator|waveguide[-_\s]*lattice[-_\s]*3d|三维光束传播|层间耦合器|多层波导过渡"),
+        ("onchip_eo_metaline", r"eo[-_\s]*metaline|phc[-_\s]*gt|gires[-_\s]*tournois|huygens[-_\s]*(?:dual[-_\s]*cavity|metaline)|balanced[-_\s]*mmi[-_\s]*twin[-_\s]*gt|电光超线|惠更斯双腔|零啁啾复数调制"),
+        ("complex_slab_eodpnn", r"complex[-_\s]*(?:weight[-_\s]*)?(?:slab[-_\s]*)?eo[-_\s]*dpnn|wirtinger[-_\s]*backprop|复数权重.*衍射|复数平板衍射"),
+        ("twod_grating_coupler", r"2d[-_\s]*(?:grating[-_\s]*coupler|gc\b|polarization[-_\s]*grating)|rhombic[-_\s]*2d[-_\s]*gc|二维光栅耦合器|二维偏振分束光栅"),
+        ("fau_packaging_lenses", r"\bfau\b[-_\s]*(?:packag|align|6[-_\s]*dof)|6[-_\s]*dof[-_\s]*fiber|ball[-_\s]*lens|grin[-_\s]*lens|光纤阵列封装|六自由度.*对准|微透镜耦合"),
+        ("few_mode_fiber_lp", r"few[-_\s]*mode[-_\s]*fiber|\bfmf\b|lp[-_\s]*(?:modes?|01|11|21)|\bdmgd\b|少模光纤|光纤本征模|模间群时延"),
+        ("dfb_dbr_laser", r"\bdfb\b[-_\s]*laser|\bqws[-_\s]*dfb\b|\bdbr\b[-_\s]*laser|\bfp\b[-_\s]*laser|quarter[-_\s]*wave[-_\s]*shift|\bsmsr\b|分布反馈激光|四分之一波移|布拉格反射激光|边模抑制比"),
+        ("avalanche_pd", r"avalanche[-_\s]*(?:pd|photodiode)|\bapd\b|mcintyre|sacm[-_\s]*apd|雪崩光电探测器|雪崩倍增|超额噪声因子"),
+        ("midir_qcl_sensing_link", r"mid[-_\s]*ir[-_\s]*(?:qcl|icl|gas|sensing)[-_\s]*link|\bqcl\b[-_\s]*(?:gas|sensing)|hitran[-_\s]*(?:gas|co2|ch4)|中红外.*(?:气体传感链路|qcl|检测限)"),
+        ("thermomech_stress_optic_fem", r"stress[-_\s]*optic|thermo[-_\s]*mechan\w*[-_\s]*(?:stress|fem)|plane[-_\s]*strain[-_\s]*fem|wafer[-_\s]*stress|stress[-_\s]*birefringence|热力学.*应力|弹光效应|应力双折射|平面应变有限元"),
+        ("fmcw_lidar", r"\bfmcw\b|coherent[-_\s]*lidar|range[-_\s]*doppler|k[-_\s]*clock|调频连续波|相干激光雷达|距离多普勒"),
+        ("cpo_codesign", r"\bcpo\b[-_\s]*(?:co[-_\s]*design|1\.6t|3\.2t|6\.4t|energy|shoreline)|co[-_\s]*packaged[-_\s]*optics|\blpo\b[-_\s]*optical|shoreline[-_\s]*density|共封装光学|海岸线带宽密度"),
+        ("robust_adjoint_inverse", r"robust[-_\s]*adjoint|3[-_\s]*corner[-_\s]*(?:inverse|adjoint)|fabrication[-_\s]*robust[-_\s]*inverse|minimax[-_\s]*adjoint|鲁棒逆向设计|三工艺角.*伴随|防刻蚀偏差逆向"),
+        ("eda_compact_compiler", r"verilog[-_\s]*a|\bspice\b[-_\s]*(?:compact|netlist|model)|eda[-_\s]*compil\w*|export[-_\s]*(?:meep|tidy3d|comsol[-_\s]*java)|生成.*(?:verilog|spice|紧凑模型)|多软件脚本编译"),
         ("photonic_naf_suite", r"8[-_\s]*topolog|receiverless[-_\s]*(?:pd|naf|neuron)|4[-_\s]*boundary[-_\s]*energy|modrelu|b1[-_\s]*b4[-_\s]*energy|\bnaf\b[-_\s]*(?:suite|topolog|t[1-8]|energy)|八拓扑.*激活|四边界能耗|片上非线性激活"),
         ("pcm_multilevel_suite", r"multi[-_\s]*pulse[-_\s]*pcm|50[-_\s]*pulse[-_\s]*set|pcm[-_\s]*(?:drift|amortiz|enob|il_?pi|multi[-_\s]*level)|multi[-_\s]*level[-_\s]*pcm|write[-_\s]*amortiz|多脉冲.*相变|相变材料多态|相变漂移|写入能耗摊销"),
         ("bilayer_eo_to_mrr", r"bilayer[-_\s]*(?:eo|to|mrr|scaln|aln|tfln|waveguide)|(?:scaln|aln|tfln)/si[-_\s]*bilayer|ferroelectric[-_\s]*(?:coercive|poling|breakdown)|clamped[-_\s]*vs[-_\s]*unclamped|双层波导|双层微环|同环.*(?:电光热光|eo\+to)|铁电.*击穿"),
@@ -3040,6 +3061,50 @@ def _process_chat_turn_core(
             f_res = {"analysis": "cylindrical_pml_bend_leakage", **simulate_cylindrical_pml_bend_leakage(CylindricalPMLBendConfig())}
         elif f_kind == "foundry_signoff_mc_yield":
             f_res = {"analysis": "foundry_signoff_mc_yield", **simulate_foundry_signoff_mc_yield(FoundrySignoffYieldConfig())}
+        elif f_kind == "fdtd_2d_timedomain":
+            low_m = user_message.lower()
+            st = "mmi_1x2_broadband" if "mmi" in low_m else ("kerr_nonlinear_pulse" if "kerr" in low_m else ("slab_fresnel_bench" if "fresnel" in low_m or "slab" in low_m else "bragg_cavity_ringdown"))
+            f_res = {"analysis": "fdtd_2d_timedomain", **simulate_2d_fdtd_timedomain(FDTD2DConfig(structure=st))}
+        elif f_kind == "bpm_3d_interlayer":
+            low_m = user_message.lower()
+            dv = "directional_coupler_3d" if "coupler" in low_m else ("waveguide_lattice_3d" if "lattice" in low_m else "interlayer_escalator")
+            f_res = {"analysis": "bpm_3d_interlayer", **simulate_3d_bpm_interlayer(BPM3DConfig(mode=dv))}
+        elif f_kind == "onchip_eo_metaline":
+            low_m = user_message.lower()
+            ar = "huygens_dual_cavity" if ("huygens" in low_m or "惠更斯" in low_m) else ("phc_gt_single" if "phc" in low_m else "balanced_mmi_twin_gt")
+            f_res = {"analysis": "onchip_eo_metaline", **simulate_onchip_eo_metaline(OnChipEOMetalineConfig(architecture=ar))}
+        elif f_kind == "complex_slab_eodpnn":
+            f_res = {"analysis": "complex_slab_eodpnn", **simulate_complex_slab_eodpnn(ComplexSlabEODPNNConfig())}
+        elif f_kind == "twod_grating_coupler":
+            f_res = {"analysis": "twod_grating_coupler", **simulate_2d_polarization_grating(TwoDGratingCouplerConfig())}
+        elif f_kind == "fau_packaging_lenses":
+            low_m = user_message.lower()
+            lt = "grin_lens" if "grin" in low_m else "ball_lens"
+            f_res = {"analysis": "fau_packaging_lenses", **simulate_fau_packaging_and_lenses(FAUPackagingLensConfig(lens_type=lt))}
+        elif f_kind == "few_mode_fiber_lp":
+            f_res = {"analysis": "few_mode_fiber_lp", **simulate_few_mode_fiber_lp_modes(FewModeFiberConfig())}
+        elif f_kind == "dfb_dbr_laser":
+            low_m = user_message.lower()
+            ct = "dbr" if "dbr" in low_m else ("fp" if "fabry" in low_m or "fp " in low_m else ("uniform_dfb" if "uniform" in low_m else "qws_dfb"))
+            f_res = {"analysis": "dfb_dbr_laser", **simulate_dfb_dbr_fp_laser(DFBDBRLaserConfig(cavity_type=ct))}
+        elif f_kind == "avalanche_pd":
+            low_m = user_message.lower()
+            pl = "InGaAs_InP" if "ingaas" in low_m else "Ge_Si_SACM"
+            f_res = {"analysis": "avalanche_pd", **simulate_avalanche_photodiode(AvalanchePDConfig(platform=pl))}
+        elif f_kind == "midir_qcl_sensing_link":
+            low_m = user_message.lower()
+            an = "CH4_3p31um" if ("ch4" in low_m or "甲烷" in low_m) else ("NH3_10p35um" if ("nh3" in low_m or "氨" in low_m) else "CO2_4p26um")
+            f_res = {"analysis": "midir_qcl_sensing_link", **simulate_midir_qcl_sensing_link(MidIRSensingLinkConfig(analyte=an))}
+        elif f_kind == "thermomech_stress_optic_fem":
+            f_res = {"analysis": "thermomech_stress_optic_fem", **simulate_thermomech_stress_optic_fem(ThermoMechStressOpticConfig())}
+        elif f_kind == "fmcw_lidar":
+            f_res = {"analysis": "fmcw_lidar", **simulate_fmcw_coherent_lidar(FMCWLiDARConfig())}
+        elif f_kind == "cpo_codesign":
+            f_res = {"analysis": "cpo_codesign", **simulate_cpo_system_codesign(CPOSystemCoDesignConfig())}
+        elif f_kind == "robust_adjoint_inverse":
+            f_res = {"analysis": "robust_adjoint_inverse", **simulate_robust_adjoint_inverse_design(RobustAdjointInverseConfig(n_iters=14))}
+        elif f_kind == "eda_compact_compiler":
+            f_res = {"analysis": "eda_compact_compiler", **generate_eda_compact_models_and_scripts(EDACompactModelConfig())}
         else:
             f_res = {"analysis": "nanoantenna_tcmt", **simulate_nanoantenna_tcmt(NanoantennaTCMTConfig())}
 

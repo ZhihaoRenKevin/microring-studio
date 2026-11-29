@@ -1913,7 +1913,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
       <div class="stage-view" id="view-frontier">
         <div class="card">
           <div class="card-head">
-            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite (106 Live First-Principles Engines · Zero Canned Presets)</span>
+            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite (121 Live First-Principles Engines · Zero Canned Presets)</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn sm primary" id="btn-run-frontier" onclick="runFrontierPhysicsUI()" data-i18n="fr_btn_run">▶ Run Frontier Solver</button>
               <button class="btn sm" id="btn-fr-gds" onclick="exportFrontierGDS()" title="Generate and download foundry .GDS mask for current mode">⬇ .GDS</button>
@@ -1924,7 +1924,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
 
           <div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:10px;align-items:end;">
             <div class="form-row" style="margin:0;">
-              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (106 Live Modes · 8 Categories)</label>
+              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (121 Live Modes · 8 Categories)</label>
               <select id="fr-mode" onchange="onFrontierModeChange()">
                 <optgroup label="1. Nonlinear, Multi-Mechanism Microcombs, OPO &amp; Kerr SSB">
                   <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA/3PA/PR)</option>
@@ -1967,6 +1967,9 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="heterogeneous_iiiv">🧬 Heterogeneous III-V-on-Si/SiN Hybrid Active-Passive Mode Taper (2D-FEM Γ_MQW)</option>
                   <option value="coherent_dp_qam_link">📡 400G/800G Coherent DP-QPSK/16-QAM/64-QAM Link (4×4 MMI 90° Hybrid + BPD + BPS DSP)</option>
                   <option value="dml_laser_dynamics">⚡ Direct-Modulated DFB/DBR Laser (DML) Dynamics (RK4 Rate Eq · f_R · K-Factor · RIN · Chirp)</option>
+                  <option value="dfb_dbr_laser">🔦 Exact TMM DFB/DBR/FP Semiconductor Laser (QWS-DFB SMSR · Threshold · Linewidth + GDS)</option>
+                  <option value="avalanche_pd">⚡ Avalanche Photodiode Receiver (Ge/Si SACM &amp; InGaAs/InP McIntyre F(M) · M_opt vs PIN+TIA)</option>
+                  <option value="cpo_codesign">🔌 1.6T–6.4T Co-Packaged Optics (CPO / LPO Energy pJ/bit · Shoreline Tbps/mm · Link Audit)</option>
                 </optgroup>
                 <optgroup label="3. Microwave Photonics, Gyroscopes &amp; Acousto-Optics">
                   <option value="mrr_mwp">📻 MRR Microwave Photonics (TTD/OBFN · RF Notch · OEO · Optical Diff/Integrator)</option>
@@ -1998,11 +2001,19 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="mrr_weight_bank">🧮 Photonic Neural Net: N×M MRR Weight Bank + Crosstalk</option>
                   <option value="mzi_mesh">🕸️ Coherent Unitary MZI Mesh (Exact Clements / Reck)</option>
                   <option value="slab_diffractive">🔷 On-Chip 2D Slab Rowland FPR &amp; Trainable Diffractive PDDNN (Live ASM Backprop)</option>
+                  <option value="onchip_eo_metaline">⚡ On-Chip EO-Metaline (PhC-GT · Kerker/Huygens Dual-Cavity · Zero-Chirp Twin-GT + GDS)</option>
+                  <option value="complex_slab_eodpnn">🔷 Complex-Weight Slab EO-DPNN (Wirtinger Amp+Phase vs Phase-Only ASM Backprop + GDS)</option>
                   <option value="oeo_neuron">🧠 On-Chip O-E-O Photodetector → MRM Nonlinear Neuron</option>
                   <option value="pcm_mrr">💾 Non-Volatile PCM MRR Switch (Sb₂Se₃ / GSST / GST / VO₂)</option>
                   <option value="pcm_pulse">🔥 PCM 2D Transient Thermal SET/RESET Pulse FEM</option>
                 </optgroup>
                 <optgroup label="6. Full-Wave 2D FDFD, Inverse Design, Routing &amp; Chip MPW Sign-Off">
+                  <option value="fdtd_2d_timedomain">🌊 True 2D Time-Domain Yee FDTD + CPML (Broadband DFT · Ring-Down Q · Kerr SPM + GDS)</option>
+                  <option value="bpm_3d_interlayer">🧊 True 3D Wide-Angle Padé(1,1) Unitary BPM (Si→Si₃N₄ Interlayer Escalator · 3D DC · Lattice + GDS)</option>
+                  <option value="thermomech_stress_optic_fem">🏗️ Live 2D Plane-Strain Thermo-Mechanical Stress-Optic FEM (ElementTriP2 Wafer Stress &amp; Birefringence)</option>
+                  <option value="robust_adjoint_inverse">🧬 3-Corner Fabrication-Robust Minimax Adjoint 2D-FDFD Inverse Design (MFS + ±ΔCD + GDS)</option>
+                  <option value="fmcw_lidar">📡 Coherent Triangle-Chirp FMCW Photonic LiDAR (Range-Doppler · Coherence SNR · MZI k-Clock)</option>
+                  <option value="eda_compact_compiler">💻 Turnkey EDA Compiler (Verilog-A · SPICE · gdsfactory · Lumerical · COMSOL · Meep · Tidy3D)</option>
                   <option value="general_eme_propagator">📐 General Multi-Segment Eigenmode Expansion (General EME · Unitary Redheffer Cascade)</option>
                   <option value="cylindrical_pml_bend_leakage">🌀 Complex Cylindrical SC-PML Bend Radiation (R&lt;3 µm) &amp; Thin-BOX Substrate Leakage FEM</option>
                   <option value="foundry_signoff_mc_yield">🏭 Foundry Sign-Off: 5-Corner (TT/SS/FF/SF/FS) + Monte-Carlo Link BER/TDECQ Yield</option>
@@ -2039,8 +2050,12 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="swg_io_couplers">🔌 Metamaterial SWG Edge Spot-Size Converter &amp; Single-Etch 220 nm SWG Grating Coupler</option>
                   <option value="slot_hybrid_plasmonic_wg">⚡ 2D Vector FEM Vertical SOH Slot, Horizontal Slot &amp; Au Hybrid Plasmonic Waveguide (HPW)</option>
                   <option value="phcr">💎 Photonic Crystal Ring (PhCR) Selective Mode Splitting</option>
+                  <option value="twod_grating_coupler">🔌 2D Polarization-Splitting Grating Coupler (2D-GC Rhombic Tilt · PDL · PER + GDS)</option>
+                  <option value="fau_packaging_lenses">🔬 6-DOF Fiber Array Unit (FAU) &amp; Ball/GRIN Micro-Lens ABCD Packaging + Fresnel FP Ripple</option>
+                  <option value="few_mode_fiber_lp">🧵 Exact Bessel Step-Index Few-Mode Fiber (LP_lm Eigenmodes · DMGD · Off-Axis Launch)</option>
                 </optgroup>
                 <optgroup label="8. Lab Data Inversion, Biosensing, Dual-Comb &amp; 2D vdW Materials">
+                  <option value="midir_qcl_sensing_link">🧪 Mid-IR QCL/ICL HITRAN Gas Sensing Link (WG / MRR / SEIRA · NEA · 3σ ppb LOD)</option>
                   <option value="midir_thermal_polariton_thz">🔥 Mid-IR Kirchhoff Thermal Emitter/Cooling · s-SNOM 2D Polariton Fitter · 6G THz RIM</option>
                   <option value="lab_inversion">📊 Lab Data Inversion Suite (VNA .s2p De-Embed · Shark-Fin R_th · Step BIC · OSA Overlay)</option>
                   <option value="nanoparticle_dcs">🦠 Single-Nanoparticle Mode-Splitting Sizing &amp; Dual-MRR Comb Spectroscopy (DCS)</option>
@@ -7381,6 +7396,81 @@ function onFrontierModeChange(skipRun) {
     setOpts([['wdm_pam4', '56 GBaud WDM PAM4 Link (IEEE TDECQ + KP4-FEC Yield)'], ['coherent_dp16qam', 'Coherent DP-16QAM Link (Pre-FEC BER Yield)'], ['wdm_nrz', '56G WDM NRZ Link (KP4-FEC Yield)']]);
     lblP1.textContent = 'D2D σ_W [nm]'; p1.value = '8.0';
     lblP2.textContent = 'MC Dies N'; p2.value = '300';
+  } else if (mode === 'fdtd_2d_timedomain') {
+    lblSub.textContent = '2D Time-Domain FDTD Device';
+    setOpts([['bragg_cavity_ringdown', 'Bragg Defect Cavity (Broadband DFT + Ring-Down Q)'], ['mmi_1x2_broadband', '1×2 MMI Broadband Splitter'], ['waveguide_bend_90', 'Compact S-Bend Waveguide'], ['kerr_nonlinear_pulse', 'Kerr χ⁽³⁾ Nonlinear Pulse SPM'], ['slab_fresnel_bench', 'Periodic-y Fresnel/Airy Slab Benchmark']]);
+    lblP1.textContent = 'Grid dx [µm]'; p1.value = '0.04';
+    lblP2.textContent = 'Time Steps'; p2.value = '1600';
+  } else if (mode === 'bpm_3d_interlayer') {
+    lblSub.textContent = '3D-BPM Photonic Device';
+    setOpts([['interlayer_escalator', 'Si → Si₃N₄ Multi-Layer Interlayer Escalator'], ['directional_coupler_3d', '3D Waveguide Directional Coupler'], ['taper_3d_spot_size', '3D Adiabatic Spot-Size Taper'], ['waveguide_lattice_3d', '7-Core 3D Coupled Waveguide Lattice']]);
+    lblP1.textContent = 'Length L [µm]'; p1.value = '120';
+    lblP2.textContent = 'Upper Gap [µm]'; p2.value = '0.08';
+  } else if (mode === 'onchip_eo_metaline') {
+    lblSub.textContent = 'EO-Metaline Architecture';
+    setOpts([['balanced_mmi_twin_gt', 'Zero-Chirp Balanced 2×2-MMI + Twin-GT Complex Modulator'], ['huygens_dual_cavity', 'Continuous-Slab Kerker/Huygens Dual-Cavity Metaline'], ['phc_gt_single', 'Single-Port Slow-Light PhC Gires-Tournois (PhC-GT)']]);
+    lblP1.textContent = 'Cavity Q_ext'; p1.value = '9500';
+    lblP2.textContent = 'V_max [V]'; p2.value = '10';
+  } else if (mode === 'complex_slab_eodpnn') {
+    lblSub.textContent = 'Slab Core Material';
+    setOpts([['LN_Xcut', 'X-Cut TFLN 450 nm Complex Slab EO-DPNN'], ['Si', 'SOI 220 nm Slab DPNN'], ['Si3N4', 'Si₃N₄ 400 nm Slab DPNN']]);
+    lblP1.textContent = 'Layers L'; p1.value = '3';
+    lblP2.textContent = 'Meta-Atoms/Layer'; p2.value = '16';
+  } else if (mode === 'twod_grating_coupler') {
+    lblSub.textContent = 'Core Platform';
+    setOpts([['Si', 'SOI 220 nm Rhombic 2D Polarization Splitter GC'], ['Si3N4', 'Si₃N₄ 400 nm 2D-GC']]);
+    lblP1.textContent = 'Fiber Tilt θ [deg]'; p1.value = '10.0';
+    lblP2.textContent = 'Input Pol φ [deg]'; p2.value = '45.0';
+  } else if (mode === 'fau_packaging_lenses') {
+    lblSub.textContent = 'Micro-Optics Coupling';
+    setOpts([['ball_lens', 'LaSFN9 Ball Lens + 6-DOF FAU Packaging'], ['grin_lens', 'Quarter-Pitch GRIN Lens + 6-DOF FAU Packaging']]);
+    lblP1.textContent = 'Lateral Offset Δx [µm]'; p1.value = '0.6';
+    lblP2.textContent = 'Axial Gap Δz [µm]'; p2.value = '15.0';
+  } else if (mode === 'few_mode_fiber_lp') {
+    lblSub.textContent = 'Fiber Core Preset';
+    setOpts([['9.5', '4-Mode Few-Mode Fiber (a = 9.5 µm)'], ['4.1', 'SMF-28 Single-Mode Fiber (a = 4.1 µm)'], ['14.0', '10-Mode Few-Mode Fiber (a = 14 µm)']]);
+    lblP1.textContent = 'Launch Offset [µm]'; p1.value = '2.0';
+    lblP2.textContent = 'Wavelength [nm]'; p2.value = '1550';
+  } else if (mode === 'dfb_dbr_laser') {
+    lblSub.textContent = 'Laser Cavity Topology';
+    setOpts([['qws_dfb', 'λ/4-Shifted DFB Laser (High SMSR)'], ['uniform_dfb', 'Uniform-Grating DFB Laser'], ['dbr', '3-Section Passive-Mirror DBR Laser'], ['fp', 'Cleaved-Facet Fabry-Perot Laser']]);
+    lblP1.textContent = 'Grating κ [cm⁻¹]'; p1.value = '60';
+    lblP2.textContent = 'Cavity L [µm]'; p2.value = '350';
+  } else if (mode === 'avalanche_pd') {
+    lblSub.textContent = 'APD Platform';
+    setOpts([['Ge_Si_SACM', 'Ge/Si SACM-APD (k_A=0.04, GBP=340 GHz)'], ['InGaAs_InP', 'InGaAs/InP APD (k_A=0.45, GBP=150 GHz)'], ['InGaAs_InAlAs', 'InGaAs/InAlAs APD (k_A=0.18, GBP=220 GHz)']]);
+    lblP1.textContent = 'Bit Rate [Gbps]'; p1.value = '50';
+    lblP2.textContent = 'Dark I_dm [nA]'; p2.value = '150';
+  } else if (mode === 'midir_qcl_sensing_link') {
+    lblSub.textContent = 'Target Gas & Band';
+    setOpts([['CO2_4p26um', 'CO₂ (4.26 µm Fundamental)'], ['CH4_3p31um', 'CH₄ (3.31 µm C-H Stretch)'], ['CH4_7p66um', 'CH₄ (7.66 µm Bending)'], ['NO_5p26um', 'NO (5.26 µm)'], ['NH3_10p35um', 'NH₃ (10.35 µm LWIR)']]);
+    lblP1.textContent = 'WG Loss [dB/cm]'; p1.value = '2.0';
+    lblP2.textContent = 'QCL Power [mW]'; p2.value = '15';
+  } else if (mode === 'thermomech_stress_optic_fem') {
+    lblSub.textContent = 'Waveguide Core Material';
+    setOpts([['Si3N4', 'LPCVD Si₃N₄ (800×400 nm · +800 MPa Tensile)'], ['Si', 'SOI Silicon Core (Thermal + PECVD SiO₂)'], ['ScAlN_20', 'Sc₀.₂Al₀.₈N Film Stress-Optic'], ['LN_Xcut', 'X-Cut TFLN Thermal Stress-Optic']]);
+    lblP1.textContent = 'Cool-Down ΔT [K]'; p1.value = '-800';
+    lblP2.textContent = 'Core σ₀ [MPa]'; p2.value = '800';
+  } else if (mode === 'fmcw_lidar') {
+    lblSub.textContent = 'Target Reflectivity';
+    setOpts([['0.10', '10% Lambertian Dark Vehicle (Standard)'], ['0.05', '5% Black Asphalt / Tire'], ['0.50', '50% Retro-Reflective Sign']]);
+    lblP1.textContent = 'Chirp BW [GHz]'; p1.value = '4.0';
+    lblP2.textContent = 'Target Range [m]'; p2.value = '100';
+  } else if (mode === 'cpo_codesign') {
+    lblSub.textContent = 'Optical Engine Architecture';
+    setOpts([['CPO_MRR_WDM', 'CPO Dense WDM Microring Bank'], ['CPO_EAM_WDM', 'CPO GeSi EAM-WDM Engine'], ['CPO_MZM_Coherent', 'CPO Coherent DP-16QAM MZM'], ['Pluggable_DSP', 'OSFP/QSFP-DD Pluggable Retimed DSP']]);
+    lblP1.textContent = 'Aggregate [Tbps]'; p1.value = '3.2';
+    lblP2.textContent = 'WDM λ Count'; p2.value = '8';
+  } else if (mode === 'robust_adjoint_inverse') {
+    lblSub.textContent = '3-Corner Inverse Device';
+    setOpts([['wdm_demux_1310_1550', '1310/1550 nm Robust WDM Demux (±15 nm CD)'], ['compact_bend_90', 'Ultra-Compact Offset Router (±15 nm CD)'], ['mode_converter_te0_te1', 'TE₀→TE₁ Mode Converter (±15 nm CD)']]);
+    lblP1.textContent = '±ΔCD Corner [nm]'; p1.value = '15';
+    lblP2.textContent = 'Adjoint Iters'; p2.value = '18';
+  } else if (mode === 'eda_compact_compiler') {
+    lblSub.textContent = 'Compact Model Device';
+    setOpts([['MRR_EOM', 'Microring Modulator (Verilog-A + SPICE + 5 Solvers)'], ['MZM_TFLN', 'TFLN Mach-Zehnder Modulator Bundle'], ['Ge_PD', 'Ge-on-Si Waveguide PD Bundle']]);
+    lblP1.textContent = 'Loaded Q_L'; p1.value = '8500';
+    lblP2.textContent = 'V_π [V]'; p2.value = '3.2';
   } else {
     lblSub.textContent = 'Nanoantenna Mode';
     setOpts([['seira_molecular', 'SEIRA Molecular (Au MIM + PMMA 1730 cm⁻¹)'], ['mim_absorber', '1-Port MIM Perfect Absorber'], ['fano_eit_qbic', '2-Mode Fano / EIT / q-BIC Metasurface'], ['metasurface_ep', 'Exceptional Point Coupled Metasurface']]);
@@ -7745,6 +7835,36 @@ async function runFrontierPhysicsUI(extraOpts) {
     if (sub1 !== 'Si') { body.w_core_um = 0.90; body.h_core_um = 0.40; }
   } else if (mode === 'foundry_signoff_mc_yield') {
     body.link_type = sub1; body.sigma_w_d2d_nm = Math.max(1, v1); body.num_mc_dies = Math.max(60, Math.round(v2));
+  } else if (mode === 'fdtd_2d_timedomain') {
+    body.structure = sub1; body.dx_um = Math.max(0.02, v1); body.n_steps = Math.max(600, Math.round(v2));
+  } else if (mode === 'bpm_3d_interlayer') {
+    body.mode = sub1; body.length_um = Math.max(20, v1); body.spacer_sio2_um = Math.max(0.03, v2);
+  } else if (mode === 'onchip_eo_metaline') {
+    body.architecture = sub1; body.q_external = Math.max(500, v1); body.v_max_v = Math.max(1, v2);
+  } else if (mode === 'complex_slab_eodpnn') {
+    body.core_material = sub1; body.num_layers = Math.max(2, Math.min(5, Math.round(v1))); body.num_meta_atoms = Math.max(8, Math.round(v2));
+  } else if (mode === 'twod_grating_coupler') {
+    body.core_material = sub1; body.fiber_tilt_deg = Math.max(0, v1); body.input_pol_angle_deg = v2;
+  } else if (mode === 'fau_packaging_lenses') {
+    body.lens_type = sub1; body.dx_offset_um = Math.max(0, v1); body.dz_offset_um = Math.max(0, v2);
+  } else if (mode === 'few_mode_fiber_lp') {
+    body.core_radius_um = parseFloat(sub1) || 9.5; body.launch_offset_um = Math.max(0, v1); body.wavelength_nm = Math.max(600, v2);
+  } else if (mode === 'dfb_dbr_laser') {
+    body.cavity_type = sub1; body.kappa_per_cm = Math.max(5, v1); body.cavity_length_um = Math.max(80, v2);
+  } else if (mode === 'avalanche_pd') {
+    body.platform = sub1; body.bit_rate_gbps = Math.max(10, v1); body.dark_current_mult_na = Math.max(1, v2);
+  } else if (mode === 'midir_qcl_sensing_link') {
+    body.analyte = sub1; body.wg_loss_db_per_cm = Math.max(0.1, v1); body.source_power_mw = Math.max(0.5, v2);
+  } else if (mode === 'thermomech_stress_optic_fem') {
+    body.core_material = sub1; body.delta_t_k = v1; body.intrinsic_core_stress_mpa = v2;
+  } else if (mode === 'fmcw_lidar') {
+    body.target_reflectivity = parseFloat(sub1) || 0.10; body.chirp_bandwidth_ghz = Math.max(0.2, v1); body.target_range_m = Math.max(5, v2);
+  } else if (mode === 'cpo_codesign') {
+    body.architecture = sub1; body.aggregate_tbps = Math.max(0.4, v1); body.num_wavelengths = Math.max(1, Math.round(v2));
+  } else if (mode === 'robust_adjoint_inverse') {
+    body.device = sub1; body.cd_bias_nm = Math.max(2, v1); body.n_iters = Math.max(10, Math.min(28, Math.round(v2)));
+  } else if (mode === 'eda_compact_compiler') {
+    body.device_type = sub1; body.q_loaded = Math.max(500, v1); body.v_pi_v = Math.max(0.5, v2);
   }
   if (mode === 'eom_rf_eye') {
     const v3 = parseFloat(document.getElementById('fr-p3')?.value || '350');

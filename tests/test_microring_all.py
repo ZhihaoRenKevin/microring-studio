@@ -399,7 +399,7 @@ def test_agent_tools_and_mcp_minimal_tokens() -> None:
     init_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "microring-studio"
     list_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 62
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 70
 
     # 2. Compact MCP design + critical coupling + GDS export (< 550 chars => < ~140 tokens!)
     call_resp = handle_mcp_request({
@@ -2872,7 +2872,7 @@ def test_v316_ramzi_suite_and_multi_mrr_47mcp() -> None:
 
         async def _check_v316_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"106 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
+            assert st0 == 200 and b"121 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
             for ak in (
                 "ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link",
                 "coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning",
@@ -3001,7 +3001,7 @@ def test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp() -> None:
 
         async def _check_v317_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"106 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
+            assert st0 == 200 and b"121 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
             for ak in (
                 "high_order_ramzi_and_iq", "crow_slow_light_nonlinear",
                 "multi_ring_phase_matching", "coupled_kerr_optical_diode",
@@ -3117,7 +3117,7 @@ def test_v318_multi_mechanism_comb_and_engineering_51mcp() -> None:
 
         async def _check_v318_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"106 Live Modes" in b0 and b"chi2_quadratic_comb" in b0 and b"octave_f2f_pulley_comb" in b0
+            assert st0 == 200 and b"121 Live Modes" in b0 and b"chi2_quadratic_comb" in b0 and b"octave_f2f_pulley_comb" in b0
             for ak in ("chi2_quadratic_comb", "phcr_bidirectional_comb", "mode_locked_laser_comb", "octave_f2f_pulley_comb"):
                 st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
                 assert st == 200
@@ -3204,7 +3204,7 @@ def test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp() -> None:
 
         async def _check_v319_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"106 Live Modes" in b0 and b"swg_trapezoidal_bend_mrr" in b0 and b"slot_hybrid_plasmonic_wg" in b0 and b"coherent_dp_qam_link" in b0
+            assert st0 == 200 and b"121 Live Modes" in b0 and b"swg_trapezoidal_bend_mrr" in b0 and b"slot_hybrid_plasmonic_wg" in b0 and b"coherent_dp_qam_link" in b0
             for ak in ("swg_trapezoidal_bend_mrr", "phc_2d_pwe_bands_cavity", "slot_hybrid_plasmonic_wg", "coherent_dp_qam_link"):
                 st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
                 assert st == 200
@@ -3335,7 +3335,7 @@ def test_v320_naf_pcm_bilayer_2drcwa_ising_quantum_eme_pml_yield_62mcp() -> None
 
         async def _check_v320_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"106 Live Modes" in b0 and b"photonic_naf_suite" in b0 and b"rcwa_2d_metasurface" in b0 and b"cylindrical_pml_bend_leakage" in b0
+            assert st0 == 200 and b"121 Live Modes" in b0 and b"photonic_naf_suite" in b0 and b"rcwa_2d_metasurface" in b0 and b"cylindrical_pml_bend_leakage" in b0
             for ak in ("photonic_naf_suite", "bilayer_eo_to_mrr", "general_eme_propagator", "foundry_signoff_mc_yield"):
                 st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
                 assert st == 200
@@ -3353,6 +3353,113 @@ def test_v320_naf_pcm_bilayer_2drcwa_ising_quantum_eme_pml_yield_62mcp() -> None
         ("microring_general_eme_pml_yield", {"mode": "general_eme", "n_segments": 6}),
     ]:
         mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 920, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
+
+
+def test_v400_fdtd_3dbpm_metaline_2dgc_dfb_stress_fmcw_cpo_inv_eda_70mcp() -> None:
+    """Test #39: Full v4.0.0 8-gap EDA/physics closure suite + 70-MCP + 121-UI + 30 EN/ZH Copilot intents."""
+    from microring.fdtd_2d_timedomain import FDTD2DConfig, simulate_2d_fdtd_timedomain
+    from microring.bpm_3d_interlayer import BPM3DConfig, simulate_3d_bpm_interlayer
+    from microring.metaline_eodpnn_suite import (
+        ComplexSlabEODPNNConfig, OnChipEOMetalineConfig,
+        simulate_complex_slab_eodpnn, simulate_onchip_eo_metaline,
+    )
+    from microring.fiber_packaging_2dgc import (
+        FAUPackagingLensConfig, FewModeFiberConfig, TwoDGratingCouplerConfig,
+        simulate_2d_polarization_grating, simulate_fau_packaging_and_lenses, simulate_few_mode_fiber_lp_modes,
+    )
+    from microring.active_laser_apd_midir_link import (
+        AvalanchePDConfig, DFBDBRLaserConfig, MidIRSensingLinkConfig,
+        simulate_avalanche_photodiode, simulate_dfb_dbr_fp_laser, simulate_midir_qcl_sensing_link,
+    )
+    from microring.stress_fmcw_cpo_inv_eda import (
+        CPOSystemCoDesignConfig, EDACompactModelConfig, FMCWLiDARConfig,
+        RobustAdjointInverseConfig, ThermoMechStressOpticConfig,
+        generate_eda_compact_models_and_scripts, simulate_cpo_system_codesign,
+        simulate_fmcw_coherent_lidar, simulate_robust_adjoint_inverse_design,
+        simulate_thermomech_stress_optic_fem,
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        # 1. 2D Time-Domain Yee FDTD + Staggered CPML (Slab Unitarity & MMI + GDS)
+        f_sl = simulate_2d_fdtd_timedomain(FDTD2DConfig(structure="slab_fresnel_bench"))
+        assert f_sl["metrics"]["mean_abs_err_T_vs_Airy"] < 0.015 and f_sl["metrics"]["max_unitarity_err"] < 1e-3
+        f_mmi = simulate_2d_fdtd_timedomain(FDTD2DConfig(structure="mmi_1x2_broadband", n_steps=1100, export_gds_path=str(tp / "mmi.gds")))
+        assert f_mmi["metrics"]["T_at_center"] > 0.90 and Path(f_mmi["gds_path"]).is_file()
+
+        # 2. 3D Wide-Angle Pade(1,1) Unitary BPM (Si->Si3N4 Escalator + 7-Core Bessel Lattice)
+        b_esc = simulate_3d_bpm_interlayer(BPM3DConfig(mode="interlayer_escalator", export_gds_path=str(tp / "esc.gds")))
+        assert b_esc["metrics"]["upper_mode_transfer_efficiency_pct"] > 92.0 and Path(b_esc["gds_path"]).is_file()
+        b_lat = simulate_3d_bpm_interlayer(BPM3DConfig(mode="waveguide_lattice_3d"))
+        assert b_lat["metrics"]["bessel_discrete_diffraction_corr"] > 0.995
+
+        # 3. On-Chip EO-Metaline (Huygens & Zero-Chirp Twin-GT) & Complex-Weight Slab EO-DPNN
+        ml_h = simulate_onchip_eo_metaline(OnChipEOMetalineConfig(architecture="huygens_dual_cavity"))
+        ml_t = simulate_onchip_eo_metaline(OnChipEOMetalineConfig(architecture="balanced_mmi_twin_gt", export_gds_path=str(tp / "ml.gds")))
+        assert ml_h["metrics"]["S11_back_reflection_dB"] < -20.0
+        assert ml_t["metrics"]["S11_back_reflection_dB"] < -35.0 and ml_t["metrics"]["parasitic_phase_chirp_deg"] < 2.0 and Path(ml_t["gds_path"]).is_file()
+        dpnn = simulate_complex_slab_eodpnn(ComplexSlabEODPNNConfig(train_steps=70))
+        assert dpnn["metrics"]["complex_DPNN_test_acc_pct"] >= 85.0
+
+        # 4. 2D-GC, 6-DOF FAU/Ball-Lens Packaging & Bessel LP_lm Few-Mode Fiber
+        gc2 = simulate_2d_polarization_grating(TwoDGratingCouplerConfig(export_gds_path=str(tp / "gc2d.gds")))
+        assert gc2["metrics"]["PDL_at_center_dB"] < 0.5 and gc2["metrics"]["PER_dB"] > 18.0 and Path(gc2["gds_path"]).is_file()
+        fau = simulate_fau_packaging_and_lenses(FAUPackagingLensConfig())
+        assert fau["metrics"]["lens_coupling_gain_dB"] > 4.0 and fau["metrics"]["fresnel_FP_ripple_dB"] < 0.05
+        fmf = simulate_few_mode_fiber_lp_modes(FewModeFiberConfig())
+        assert fmf["metrics"]["max_bessel_residual"] < 1e-13 and (fmf["metrics"]["LP01_launch_pct"] + fmf["metrics"]["HOM_excited_pct"]) <= 100.05
+
+        # 5. Exact TMM QWS-DFB/FP Laser, McIntyre Ge/Si APD & Mid-IR QCL CO2 Sensing Link
+        l_qws = simulate_dfb_dbr_fp_laser(DFBDBRLaserConfig(cavity_type="qws_dfb", export_gds_path=str(tp / "dfb.gds")))
+        assert l_qws["metrics"]["SMSR_dB"] > 38.0 and l_qws["metrics"]["tmm_root_residual"] < 1e-9 and Path(l_qws["gds_path"]).is_file()
+        apd = simulate_avalanche_photodiode(AvalanchePDConfig(platform="Ge_Si_SACM"))
+        assert apd["metrics"]["APD_sensitivity_gain_dB"] > 6.0 and apd["metrics"]["optimal_gain_M_opt"] > 5.0
+        mir = simulate_midir_qcl_sensing_link(MidIRSensingLinkConfig(analyte="CO2_4p26um"))
+        assert mir["metrics"]["LOD_3sigma_ppb"] < 10.0 and mir["metrics"]["link_SNR_dB"] > 50.0
+
+        # 6. Live 2D Plane-Strain Stress-Optic FEM, FMCW LiDAR, CPO Co-Design, 3-Corner Robust Inverse & EDA Compiler
+        sfem = simulate_thermomech_stress_optic_fem(ThermoMechStressOpticConfig())
+        assert 250.0 < sfem["metrics"]["core_sigma_xx_MPa"] < 450.0 and sfem["metrics"]["stress_birefringence_TE_minus_TM"] > 4e-4
+        fmcw = simulate_fmcw_coherent_lidar(FMCWLiDARConfig())
+        assert abs(fmcw["metrics"]["recovered_range_m"] - 100.0) < 1e-3 and abs(fmcw["metrics"]["recovered_velocity_mps"] - 12.5) < 1e-3
+        cpo = simulate_cpo_system_codesign(CPOSystemCoDesignConfig())
+        assert cpo["metrics"]["total_pJ_per_bit"] < 5.0 and cpo["metrics"]["energy_saving_vs_pluggable_x"] > 3.0
+        rinv = simulate_robust_adjoint_inverse_design(RobustAdjointInverseConfig(n_iters=16, export_gds_path=str(tp / "rinv.gds")))
+        assert rinv["metrics"]["final_worst_corner_FOM"] > 0.70 and Path(rinv["gds_path"]).is_file()
+        eda = generate_eda_compact_models_and_scripts(EDACompactModelConfig(export_dir=str(tp / "eda")))
+        assert eda["metrics"]["num_eda_targets_generated"] == 7 and len(eda["exported_files"]) == 8
+
+        # 7. Copilot EN/ZH Routing + ASGI HTTP (121 Live Modes) + 70-MCP Token-Minimal Audit
+        c_en = process_chat_turn(create_initial_session(lang="en"), "Run 2D plane-strain thermo-mechanical stress-optic FEM", gds_export_dir=tp)
+        assert c_en["ui_view"] == "frontier" and c_en["frontier_result"]["analysis"] == "thermomech_stress_optic_fem"
+        c_zh = process_chat_turn(create_initial_session(lang="zh"), "评估 3.2T 共封装光学海岸线带宽密度", gds_export_dir=tp, lang="zh")
+        assert c_zh["ui_view"] == "frontier" and c_zh["frontier_result"]["analysis"] == "cpo_codesign"
+
+        async def _check_v400_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"121 Live Modes" in b0 and b"fdtd_2d_timedomain" in b0 and b"thermomech_stress_optic_fem" in b0 and b"eda_compact_compiler" in b0
+            for ak in ("bpm_3d_interlayer", "onchip_eo_metaline", "dfb_dbr_laser", "thermomech_stress_optic_fem", "cpo_codesign", "eda_compact_compiler"):
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
+                assert st == 200
+                d = json.loads(body)
+                assert "metrics" in d, f"Missing metrics for {ak}"
+
+        asyncio.run(_check_v400_http())
+
+    for tool_name, args in [
+        ("microring_fdtd_2d_timedomain", {"structure": "mmi_1x2_broadband", "n_steps": 800}),
+        ("microring_bpm_3d_interlayer", {"mode": "interlayer_escalator"}),
+        ("microring_eo_metaline_dpnn", {"mode": "balanced_mmi_twin_gt"}),
+        ("microring_fiber_packaging_2dgc", {"mode": "few_mode_fiber_lp"}),
+        ("microring_laser_apd_midir_link", {"mode": "qws_dfb"}),
+        ("microring_stress_optic_fem", {"core_material": "Si3N4"}),
+        ("microring_fmcw_cpo_robust_inv", {"mode": "cpo_codesign"}),
+        ("microring_eda_compact_compiler", {"device_name": "mrr_v4"}),
+    ]:
+        mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 940, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
         assert mcp_r is not None and not mcp_r["result"]["isError"]
         txt = mcp_r["result"]["content"][0]["text"]
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
@@ -3398,12 +3505,13 @@ def main() -> None:
         ("v3.18 Multi-Mechanism Comb (Chi2/EO-Kerr/PhCR/SIL/Raman-SBS/MLL), Octave Pulley/OFD & 9-Platform Benchmark & 51-MCP", test_v318_multi_mechanism_comb_and_engineering_51mcp),
         ("v3.19 SWG/Trapezoidal-MRR, 1D/2D PhC, Slot/Au-HPW, RCWA/Metalens, Sagnac/Codegen, Coherent, TD-PIC & DML & 56-MCP", test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp),
         ("v3.20 NAF/PCM, Bilayer/Piezo-AOM, 2D-RCWA/Mid-IR/THz, CIM/PBNN/PAT/Thermal, Quantum/PPLN, EME/PML/Yield & 62-MCP", test_v320_naf_pcm_bilayer_2drcwa_ising_quantum_eme_pml_yield_62mcp),
+        ("v4.0.0 2D-FDTD, 3D-BPM, EO-Metaline/DPNN, 2D-GC/FAU/LP_lm, DFB/APD/Mid-IR, Stress-FEM, FMCW/CPO/Robust-Inv, EDA & 70-MCP", test_v400_fdtd_3dbpm_metaline_2dgc_dfb_stress_fmcw_cpo_inv_eda_70mcp),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]
         tests = [(lbl, fn) for lbl, fn in tests if any(tk in lbl.lower() or tk in fn.__name__.lower() for tk in toks)]
     print("=" * 72)
-    print("Running MicroRing Studio v3.20.0 Full Verification Suite")
+    print("Running MicroRing Studio v4.0.0 Full Verification Suite")
     print("=" * 72)
     for label, fn in tests:
         print(f"[RUN ] {label} ...", flush=True)

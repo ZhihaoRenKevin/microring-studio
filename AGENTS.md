@@ -73,6 +73,14 @@ When helping users design, sweep, fit, or lay out Photonic IC microring resonato
 | **Photonic Coherent Ising (`CIM`), Bayesian `PBNN`, Hardware-Aware `PAT` & 3D Hankel Thermal Green Kernel** | `uv run microring agent ising-pbnn-thermal --mode cim` |
 | **Selective Pump-Overcoupled Quantum `FWM-BS`, Boson Sampling/`CNOT`/`QFP`/`BHD` & Chirped `PPLN`/`EFISH`/DC Drift** | `uv run microring agent quantum-nl-adv --mode fwm_bs_overcoupling --mat 4H-SiC` |
 | **General Bidirectional `EME`, Complex Cylindrical `SC-PML` Bend/Thin-BOX Leakage & Foundry 5-Corner MC Yield** | `uv run microring agent eme-pml-yield --mode general_eme --preset spot_size_converter --gds` |
+| **True 2D Time-Domain Yee `FDTD` + Staggered `CPML` (Broadband DFT, Ring-Down `Q`, `1×2` MMI, Kerr `SPM`)** | `uv run microring agent fdtd-2d --structure bragg_cavity_ringdown --gds` |
+| **True `3D-BPM` Padé(1,1) Unitary (`Si→Si3N4` Interlayer Escalator, `3D` DC, Spot Taper & 7-Core Lattice)** | `uv run microring agent bpm-3d --mode interlayer_escalator --gds` |
+| **On-Chip `EO-Metaline` (`PhC-GT` / Kerker `Huygens` / Zero-Chirp Twin-GT) & Complex-Weight Slab `EO-DPNN`** | `uv run microring agent eo-metaline --mode onchip_eo_metaline --arch balanced_mmi_twin_gt --gds` |
+| **`2D-GC` Polarization Splitter, 6-DOF `FAU` & Ball/GRIN Micro-Lens `ABCD` Packaging, & Bessel `LP_lm` Fiber** | `uv run microring agent fiber-2dgc --mode twod_grating_coupler --gds` |
+| **Exact TMM `QWS-DFB`/`DBR`/`FP` Laser (`SMSR`), McIntyre `Ge/Si` & `InGaAs` `APD`, & Mid-IR `QCL` Gas Link** | `uv run microring agent laser-apd-midir --mode dfb_dbr_laser --cavity qws_dfb --gds` |
+| **Live 2D Vector Plane-Strain Thermo-Mechanical Stress-Optic FEM (`ElementTriP2` Wafer Stress & Birefringence)** | `uv run microring agent stress-optic-fem --mat Si3N4 --dt -800 --s0 800` |
+| **Coherent `FMCW` Photonic LiDAR, `1.6T–6.4T` `CPO`/`LPO` Co-Design & 3-Corner Fabrication-Robust Adjoint Inverse** | `uv run microring agent fmcw-cpo-inv --mode cpo_codesign` |
+| **Turnkey EDA Compact Model Compiler (`Verilog-A`, `SPICE`, `gdsfactory`, `Lumerical`, `COMSOL`, `Meep`, `Tidy3D`)** | `uv run microring agent eda-compile --name mrr_modulator_cband --export` |
 
 ## Valid Keys Quick Reference
 - **7 Topologies (`--top`)**: `point_circular_ap`, `point_circular_ad`, `racetrack_ap`, `racetrack_ad`, `pulley_ap`, `pulley_ad`, `vernier_crow_ad`

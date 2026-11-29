@@ -79,6 +79,14 @@ from .agent_tools import (
     agent_ising_bayesian_thermal,
     agent_quantum_nonlinear_advanced,
     agent_general_eme_pml_yield,
+    agent_fdtd_2d_timedomain,
+    agent_bpm_3d_interlayer,
+    agent_eo_metaline_dpnn,
+    agent_fiber_packaging_2dgc,
+    agent_laser_apd_midir_link,
+    agent_stress_optic_fem,
+    agent_fmcw_cpo_robust_inv,
+    agent_eda_compact_compiler,
 )
 from .copilot import create_initial_session, process_chat_turn
 from .desktop_app import launch_studio
@@ -669,6 +677,51 @@ def main() -> None:
     p_exp.add_argument("--wl", type=float, default=1550.0, dest="wavelength_nm")
     p_exp.add_argument("--json", type=str, default=None, dest="raw_json")
 
+    p_f2d = ag_sub.add_parser("fdtd-2d", help="True 2D Time-Domain Yee FDTD + CPML + Broadband DFT Flux + Ring-Down Q + Kerr SPM")
+    p_f2d.add_argument("--structure", type=str, default="bragg_cavity_ringdown")
+    p_f2d.add_argument("--mat", type=str, default="Si", dest="core_material")
+    p_f2d.add_argument("--pol", type=str, default="TEz", dest="polarization")
+    p_f2d.add_argument("--gds", action="store_true", dest="export_gds")
+    p_f2d.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_b3d = ag_sub.add_parser("bpm-3d", help="3D Wide-Angle Pade(1,1) Unitary BPM (Interlayer Escalator, 3D DC, Spot Taper, Lattice)")
+    p_b3d.add_argument("--mode", type=str, default="interlayer_escalator")
+    p_b3d.add_argument("--gds", action="store_true", dest="export_gds")
+    p_b3d.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_eoml = ag_sub.add_parser("eo-metaline", help="On-Chip EO-Metaline (PhC-GT / Huygens / Twin-GT) & Complex-Weight Slab EO-DPNN")
+    p_eoml.add_argument("--mode", type=str, default="onchip_eo_metaline")
+    p_eoml.add_argument("--arch", type=str, default="balanced_mmi_twin_gt", dest="architecture")
+    p_eoml.add_argument("--gds", action="store_true", dest="export_gds")
+    p_eoml.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_f2g = ag_sub.add_parser("fiber-2dgc", help="2D Polarization Grating Coupler (2D-GC), 6-DOF FAU/Lens ABCD Packaging & Bessel LP_lm Fiber")
+    p_f2g.add_argument("--mode", type=str, default="twod_grating_coupler")
+    p_f2g.add_argument("--gds", action="store_true", dest="export_gds")
+    p_f2g.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_lam = ag_sub.add_parser("laser-apd-midir", help="Exact TMM DFB/DBR/FP Laser (SMSR), McIntyre APD Receiver & Mid-IR QCL/ICL Gas Link")
+    p_lam.add_argument("--mode", type=str, default="dfb_dbr_laser")
+    p_lam.add_argument("--cavity", type=str, default="qws_dfb", dest="cavity_type")
+    p_lam.add_argument("--gds", action="store_true", dest="export_gds")
+    p_lam.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_str = ag_sub.add_parser("stress-optic-fem", help="Live 2D Vector Plane-Strain Thermo-Mechanical Stress-Optic FEM (ElementTriP2)")
+    p_str.add_argument("--mat", type=str, default="Si3N4", dest="core_material")
+    p_str.add_argument("--dt", type=float, default=-800.0, dest="delta_t_k")
+    p_str.add_argument("--s0", type=float, default=800.0, dest="intrinsic_core_stress_mpa")
+    p_str.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_fci = ag_sub.add_parser("fmcw-cpo-inv", help="Coherent FMCW LiDAR, 1.6T-6.4T CPO Co-Design & 3-Corner Robust Adjoint Inverse Design")
+    p_fci.add_argument("--mode", type=str, default="fmcw_lidar")
+    p_fci.add_argument("--gds", action="store_true", dest="export_gds")
+    p_fci.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_eda = ag_sub.add_parser("eda-compile", help="Turnkey Verilog-A / SPICE / gdsfactory / Lumerical / COMSOL / Meep / Tidy3D EDA Compiler")
+    p_eda.add_argument("--name", type=str, default="mrr_modulator_cband", dest="device_name")
+    p_eda.add_argument("--export", action="store_true", dest="export_files")
+    p_eda.add_argument("--json", type=str, default=None, dest="raw_json")
+
     args = parser.parse_args()
 
     if args.cmd in (None, "app"):
@@ -835,6 +888,22 @@ def main() -> None:
             _print_compact(agent_quantum_nonlinear_advanced(d))
         elif args.agent_cmd == "eme-pml-yield":
             _print_compact(agent_general_eme_pml_yield(d))
+        elif args.agent_cmd == "fdtd-2d":
+            _print_compact(agent_fdtd_2d_timedomain(d))
+        elif args.agent_cmd == "bpm-3d":
+            _print_compact(agent_bpm_3d_interlayer(d))
+        elif args.agent_cmd == "eo-metaline":
+            _print_compact(agent_eo_metaline_dpnn(d))
+        elif args.agent_cmd == "fiber-2dgc":
+            _print_compact(agent_fiber_packaging_2dgc(d))
+        elif args.agent_cmd == "laser-apd-midir":
+            _print_compact(agent_laser_apd_midir_link(d))
+        elif args.agent_cmd == "stress-optic-fem":
+            _print_compact(agent_stress_optic_fem(d))
+        elif args.agent_cmd == "fmcw-cpo-inv":
+            _print_compact(agent_fmcw_cpo_robust_inv(d))
+        elif args.agent_cmd == "eda-compile":
+            _print_compact(agent_eda_compact_compiler(d))
 
 
 if __name__ == "__main__":

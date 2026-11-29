@@ -1,7 +1,7 @@
 """MicroRing Studio (`microring`) - License-Free Photonic IC, MZI, Coupler, Eigenmode, CMT & GDSII Suite."""
 from __future__ import annotations
 
-__version__ = "3.20.0"
+__version__ = "4.0.0"
 
 from .active_tuning import (
     HEATER_METAL_CATALOG,
@@ -75,6 +75,57 @@ from .agent_tools import (
     agent_ising_bayesian_thermal,
     agent_quantum_nonlinear_advanced,
     agent_general_eme_pml_yield,
+    agent_fdtd_2d_timedomain,
+    agent_bpm_3d_interlayer,
+    agent_eo_metaline_dpnn,
+    agent_fiber_packaging_2dgc,
+    agent_laser_apd_midir_link,
+    agent_stress_optic_fem,
+    agent_fmcw_cpo_robust_inv,
+    agent_eda_compact_compiler,
+)
+from .fdtd_2d_timedomain import (
+    FDTD2DConfig,
+    simulate_2d_fdtd_timedomain,
+    solve_fdtd_slab_fresnel_single,
+)
+from .bpm_3d_interlayer import (
+    BPM3DConfig,
+    simulate_3d_bpm_interlayer,
+)
+from .metaline_eodpnn_suite import (
+    ComplexSlabEODPNNConfig,
+    OnChipEOMetalineConfig,
+    simulate_complex_slab_eodpnn,
+    simulate_onchip_eo_metaline,
+)
+from .fiber_packaging_2dgc import (
+    FAUPackagingLensConfig,
+    FewModeFiberConfig,
+    TwoDGratingCouplerConfig,
+    simulate_2d_polarization_grating,
+    simulate_fau_packaging_and_lenses,
+    simulate_few_mode_fiber_lp_modes,
+)
+from .active_laser_apd_midir_link import (
+    AvalanchePDConfig,
+    DFBDBRLaserConfig,
+    MidIRSensingLinkConfig,
+    simulate_avalanche_photodiode,
+    simulate_dfb_dbr_fp_laser,
+    simulate_midir_qcl_sensing_link,
+)
+from .stress_fmcw_cpo_inv_eda import (
+    CPOSystemCoDesignConfig,
+    EDACompactModelConfig,
+    FMCWLiDARConfig,
+    RobustAdjointInverseConfig,
+    ThermoMechStressOpticConfig,
+    generate_eda_compact_models_and_scripts,
+    simulate_cpo_system_codesign,
+    simulate_fmcw_coherent_lidar,
+    simulate_robust_adjoint_inverse_design,
+    simulate_thermomech_stress_optic_fem,
 )
 from .photonic_naf_pcm_suite import (
     NAF_TOPOLOGY_CATALOG,
@@ -970,4 +1021,43 @@ __all__ = [
     "agent_ising_bayesian_thermal",
     "agent_quantum_nonlinear_advanced",
     "agent_general_eme_pml_yield",
+    "FDTD2DConfig",
+    "simulate_2d_fdtd_timedomain",
+    "solve_fdtd_slab_fresnel_single",
+    "BPM3DConfig",
+    "simulate_3d_bpm_interlayer",
+    "OnChipEOMetalineConfig",
+    "ComplexSlabEODPNNConfig",
+    "simulate_onchip_eo_metaline",
+    "simulate_complex_slab_eodpnn",
+    "TwoDGratingCouplerConfig",
+    "FAUPackagingLensConfig",
+    "FewModeFiberConfig",
+    "simulate_2d_polarization_grating",
+    "simulate_fau_packaging_and_lenses",
+    "simulate_few_mode_fiber_lp_modes",
+    "DFBDBRLaserConfig",
+    "AvalanchePDConfig",
+    "MidIRSensingLinkConfig",
+    "simulate_dfb_dbr_fp_laser",
+    "simulate_avalanche_photodiode",
+    "simulate_midir_qcl_sensing_link",
+    "ThermoMechStressOpticConfig",
+    "FMCWLiDARConfig",
+    "CPOSystemCoDesignConfig",
+    "RobustAdjointInverseConfig",
+    "EDACompactModelConfig",
+    "simulate_thermomech_stress_optic_fem",
+    "simulate_fmcw_coherent_lidar",
+    "simulate_cpo_system_codesign",
+    "simulate_robust_adjoint_inverse_design",
+    "generate_eda_compact_models_and_scripts",
+    "agent_fdtd_2d_timedomain",
+    "agent_bpm_3d_interlayer",
+    "agent_eo_metaline_dpnn",
+    "agent_fiber_packaging_2dgc",
+    "agent_laser_apd_midir_link",
+    "agent_stress_optic_fem",
+    "agent_fmcw_cpo_robust_inv",
+    "agent_eda_compact_compiler",
 ]

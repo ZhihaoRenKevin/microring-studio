@@ -78,6 +78,14 @@ from .agent_tools import (
     agent_ising_bayesian_thermal,
     agent_quantum_nonlinear_advanced,
     agent_general_eme_pml_yield,
+    agent_fdtd_2d_timedomain,
+    agent_bpm_3d_interlayer,
+    agent_eo_metaline_dpnn,
+    agent_fiber_packaging_2dgc,
+    agent_laser_apd_midir_link,
+    agent_stress_optic_fem,
+    agent_fmcw_cpo_robust_inv,
+    agent_eda_compact_compiler,
 )
 
 MCP_TOOLS = [
@@ -1117,6 +1125,122 @@ MCP_TOOLS = [
             },
         },
     },
+    {
+        "name": "microring_fdtd_2d_timedomain",
+        "description": "True 2D Time-Domain Yee Leapfrog Maxwell FDTD with staggered Roden-Gedney CPML, broadband DFT Poynting flux (R+T=1.000), Bragg cavity ring-down Q, 1x2 MMI, S-bend, Kerr chi(3) pulse SPM & Fresnel slab benchmark + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "structure": {"type": "string", "description": "bragg_cavity_ringdown | mmi_1x2_broadband | waveguide_bend_90 | kerr_nonlinear_pulse | slab_fresnel_bench"},
+                "core_material": {"type": "string"},
+                "polarization": {"type": "string", "description": "TEz | TMz"},
+                "dx_um": {"type": "number"},
+                "n_steps": {"type": "integer"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_bpm_3d_interlayer",
+        "description": "True 3D Wide-Angle Pade(1,1) Strictly Unitary Split-Step BPM with imaginary-distance 3D eigenmode launcher: Si-to-Si3N4 multi-layer interlayer escalator, 3D directional coupler, 3D spot-size taper & 7-core waveguide lattice + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "interlayer_escalator | directional_coupler_3d | taper_3d_spot_size | waveguide_lattice_3d"},
+                "lower_material": {"type": "string"},
+                "upper_material": {"type": "string"},
+                "length_um": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_eo_metaline_dpnn",
+        "description": "On-Chip Electro-Optic Metaline (PhC-GT cavity, Kerker/Huygens dual-cavity continuous slab, zero-chirp balanced 2x2-MMI + Twin-GT complex modulator) AND Multi-Layer Complex-Weight Slab EO-DPNN (Wirtinger complex backprop vs phase-only) + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "onchip_eo_metaline | complex_slab_eodpnn"},
+                "architecture": {"type": "string", "description": "phc_gt_single | huygens_dual_cavity | balanced_mmi_twin_gt"},
+                "core_material": {"type": "string"},
+                "cladding_window": {"type": "string", "description": "air_window | sio2_filled"},
+                "num_layers": {"type": "integer"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_fiber_packaging_2dgc",
+        "description": "2D Polarization-Splitting Grating Coupler (2D-GC rhombic tilt, PDL, PER + GDS), 6-DOF Fiber Array Unit (FAU) + Ball/GRIN Micro-Lens ABCD Packaging & Fresnel FP ripple, AND Exact Bessel LP_lm Few-Mode Fiber Eigenmodes + DMGD.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "twod_grating_coupler | fau_packaging_lenses | few_mode_fiber_lp"},
+                "lens_type": {"type": "string", "description": "ball_lens | grin_lens"},
+                "core_radius_um": {"type": "number"},
+                "launch_offset_um": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_laser_apd_midir_link",
+        "description": "Exact 2x2 Coupled-Wave TMM Semiconductor Laser (QWS-DFB / Uniform-DFB / DBR / FP exact complex threshold roots, SMSR, linewidth + GDS), McIntyre Excess-Noise Ge/Si & InGaAs APD Receiver vs PIN+TIA, AND Mid-IR QCL/ICL HITRAN Gas Sensing Link (NEA & 3-sigma ppb LOD).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "dfb_dbr_laser | avalanche_pd | midir_qcl_sensing_link"},
+                "cavity_type": {"type": "string", "description": "qws_dfb | uniform_dfb | dbr | fp"},
+                "platform": {"type": "string", "description": "Ge_Si_SACM | InGaAs_InP | InGaAs_InAlAs | Si_Visible"},
+                "analyte": {"type": "string", "description": "CO2_4p26um | CH4_3p31um | CH4_7p66um | NO_5p26um | NH3_10p35um | N2O_4p53um"},
+                "sensor_type": {"type": "string", "description": "suspended_wg | midir_mrr_cavity | seira_nanoantenna"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_stress_optic_fem",
+        "description": "Live 2D Vector Quadratic Lagrange (ElementTriP2) Plane-Strain Thermo-Mechanical Elasticity FEM solving wafer cool-down CTE + biaxial intrinsic stress, core (sigma_xx, sigma_yy, sigma_zz) and photoelastic stress-induced birefringence (TE-TM).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "core_material": {"type": "string", "description": "Si3N4 | Si | ScAlN_20 | AlN | LN_Xcut"},
+                "wg_width_um": {"type": "number"},
+                "wg_height_um": {"type": "number"},
+                "delta_t_k": {"type": "number"},
+                "intrinsic_core_stress_mpa": {"type": "number"},
+            },
+        },
+    },
+    {
+        "name": "microring_fmcw_cpo_robust_inv",
+        "description": "Coherent Triangle-Chirp FMCW Photonic LiDAR (range-Doppler, coherence-limited SNR & k-clock), 1.6T-6.4T Co-Packaged Optics (CPO/LPO pJ/bit & Tbps/mm shoreline), AND 3-Corner Fabrication-Robust Minimax Adjoint 2D-FDFD Inverse Design (MFS filter + beta-continuation + GDS).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "fmcw_lidar | cpo_codesign | robust_adjoint_inverse"},
+                "architecture": {"type": "string", "description": "CPO_MRR_WDM | CPO_EAM_WDM | CPO_MZM_Coherent | Pluggable_DSP"},
+                "device": {"type": "string", "description": "wdm_demux_1310_1550 | compact_bend_90 | mode_converter_te0_te1"},
+                "aggregate_tbps": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_eda_compact_compiler",
+        "description": "Turnkey Electro-Photonic EDA Compiler: compiles live physical metrics into syntactically valid Verilog-A (.va), SPICE (.sp), gdsfactory (.py), Ansys Lumerical (.lsf), COMSOL Java (.java), MIT Meep (.py), and Flexcompute Tidy3D (.py) scripts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "device_name": {"type": "string"},
+                "device_type": {"type": "string", "description": "MRR_EOM | MZM_TFLN | Ge_PD"},
+                "radius_um": {"type": "number"},
+                "q_loaded": {"type": "number"},
+                "v_pi_v": {"type": "number"},
+                "export_files": {"type": "boolean"},
+            },
+        },
+    },
 ]
 
 _DISPATCH = {
@@ -1182,6 +1306,14 @@ _DISPATCH = {
     "microring_ising_bayesian_thermal": agent_ising_bayesian_thermal,
     "microring_quantum_nonlinear_advanced": agent_quantum_nonlinear_advanced,
     "microring_general_eme_pml_yield": agent_general_eme_pml_yield,
+    "microring_fdtd_2d_timedomain": agent_fdtd_2d_timedomain,
+    "microring_bpm_3d_interlayer": agent_bpm_3d_interlayer,
+    "microring_eo_metaline_dpnn": agent_eo_metaline_dpnn,
+    "microring_fiber_packaging_2dgc": agent_fiber_packaging_2dgc,
+    "microring_laser_apd_midir_link": agent_laser_apd_midir_link,
+    "microring_stress_optic_fem": agent_stress_optic_fem,
+    "microring_fmcw_cpo_robust_inv": agent_fmcw_cpo_robust_inv,
+    "microring_eda_compact_compiler": agent_eda_compact_compiler,
 }
 
 

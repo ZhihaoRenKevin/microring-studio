@@ -1,0 +1,259 @@
+{
+  "version": "4.0.0",
+  "timestamp_utc": "2026-11-29T18:57:10Z",
+  "host": "Windows 11 (AMD64)",
+  "elapsed_s": 38.82,
+  "comsol_blind_validation": {
+    "comsol_version": "COMSOL Multiphysics 6.4 (solid 2D Plane Strain + ewfd 2D Mode/Periodic Port)",
+    "stress_optic_fem_vs_comsol": {
+      "microring_P2_FEM": {
+        "core_material": "Si3N4",
+        "fem_order": "P2_quadratic_plane_strain",
+        "n_dofs": 12354,
+        "n_elements": 3010,
+        "core_sigma_xx_MPa": 346.88,
+        "core_sigma_yy_MPa": 105.51,
+        "core_sigma_zz_MPa": 1280.05,
+        "core_max_von_mises_MPa": 1371.84,
+        "delta_n_TE_x": -0.002875,
+        "delta_n_TM_y": -0.003526,
+        "stress_birefringence_TE_minus_TM": 0.000652
+      },
+      "comsol_solid_2d": {
+        "core_sigma_xx_MPa": 343.29,
+        "core_sigma_yy_MPa": 104.85,
+        "core_sigma_zz_MPa": 1279.07,
+        "stress_birefringence_TE_minus_TM": 0.000644
+      }
+    },
+    "fdtd_2d_vs_comsol": {
+      "wavelengths_um": [
+        1.4,
+        1.475,
+        1.55,
+        1.625,
+        1.7
+      ],
+      "Si_T_fdtd": [
+        0.99603,
+        0.61227,
+        0.36948,
+        0.29054,
+        0.28354
+      ],
+      "Si_T_comsol": [
+        0.99089,
+        0.60087,
+        0.36729,
+        0.29159,
+        0.28625
+      ],
+      "Si_mean_abs_err": 0.0045,
+      "Si3N4_T_fdtd": [
+        0.7423,
+        0.6759,
+        0.64525,
+        0.6419,
+        0.65908
+      ],
+      "Si3N4_T_comsol": [
+        0.7423,
+        0.67646,
+        0.64613,
+        0.64294,
+        0.6602
+      ],
+      "Si3N4_mean_abs_err": 0.00072,
+      "unitarity_err_max": 1e-06
+    },
+    "bpm_3d_vs_comsol": {
+      "microring_3d_bpm": {
+        "mode": "directional_coupler_3d",
+        "n_eff_3d_input": 1.53945,
+        "peak_cross_transfer_pct": 96.99,
+        "L_pi_3d_bpm_um": 42.97,
+        "final_bar_pct": 95.29,
+        "final_cross_pct": 4.24,
+        "power_conservation_end": 0.9953
+      },
+      "comsol_ewfd_supermodes": {
+        "neff_even": 1.54293,
+        "neff_odd": 1.523117,
+        "neff_avg": 1.533023,
+        "L_pi_um": 39.11
+      }
+    },
+    "checks": [
+      {
+        "name": "StressFEM_Si3N4_sigma_xx_vs_COMSOL_solid",
+        "mr": 346.88,
+        "comsol": 343.29,
+        "rel_err_pct": 1.045,
+        "tol_pct": 1.5,
+        "pass": true
+      },
+      {
+        "name": "StressFEM_Si3N4_sigma_yy_vs_COMSOL_solid",
+        "mr": 105.51,
+        "comsol": 104.85,
+        "rel_err_pct": 0.631,
+        "tol_pct": 2.0,
+        "pass": true
+      },
+      {
+        "name": "StressFEM_Si3N4_sigma_zz_vs_COMSOL_solid",
+        "mr": 1280.05,
+        "comsol": 1279.07,
+        "rel_err_pct": 0.076,
+        "tol_pct": 1.0,
+        "pass": true
+      },
+      {
+        "name": "StressFEM_Si3N4_birefringence_vs_COMSOL_solid",
+        "mr": 0.000652,
+        "comsol": 0.000644,
+        "rel_err_pct": 1.274,
+        "tol_pct": 2.0,
+        "pass": true
+      },
+      {
+        "name": "FDTD2D_Si_slab_mean_T_vs_COMSOL_ewfd",
+        "mr_mean_err": 0.0045,
+        "max_err": 0.0114,
+        "tol": 0.012,
+        "pass": true
+      },
+      {
+        "name": "FDTD2D_Si3N4_slab_mean_T_vs_COMSOL_ewfd",
+        "mr_mean_err": 0.00072,
+        "max_err": 0.00112,
+        "tol": 0.006,
+        "pass": true
+      },
+      {
+        "name": "FDTD2D_lossless_unitarity_Si_and_Si3N4",
+        "si_err": 1e-06,
+        "sin_err": 1e-06,
+        "tol": 0.001,
+        "pass": true
+      },
+      {
+        "name": "BPM3D_Hydex_DC_neff_vs_COMSOL_ewfd",
+        "mr": 1.53945,
+        "comsol": 1.53302,
+        "rel_err_pct": 0.419,
+        "tol_pct": 1.5,
+        "pass": true
+      },
+      {
+        "name": "BPM3D_Hydex_DC_Lpi_vs_COMSOL_ewfd_supermodes",
+        "mr": 42.97,
+        "comsol": 39.11,
+        "rel_err_pct": 9.86,
+        "tol_pct": 12.0,
+        "pass": true
+      }
+    ],
+    "all_pass": true
+  },
+  "physics_closures": {
+    "closures": [
+      {
+        "name": "FDTD2D_MMI_1x2_high_T_low_R",
+        "T": 0.9461,
+        "R": 0.0047,
+        "pass": true
+      },
+      {
+        "name": "FDTD2D_Kerr_SPM_broadening",
+        "SPM_x": 1.163,
+        "pass": true
+      },
+      {
+        "name": "BPM3D_Si_to_Si3N4_escalator_transfer_gt_92pct",
+        "eta_pct": 96.07,
+        "pass": true
+      },
+      {
+        "name": "BPM3D_7core_lattice_exact_Bessel_corr",
+        "corr": 1.0,
+        "pass": true
+      },
+      {
+        "name": "EOMetaline_Huygens_Kerker_S11_suppression",
+        "S11_dB": -27.77,
+        "pass": true
+      },
+      {
+        "name": "EOMetaline_Balanced_TwinGT_zero_chirp_and_S11",
+        "S11_dB": -43.74,
+        "chirp_deg": 1.08,
+        "pass": true
+      },
+      {
+        "name": "ComplexSlab_EODPNN_convergence",
+        "acc_pct": 100.0,
+        "pass": true
+      },
+      {
+        "name": "TwoDGC_low_PDL_high_PER",
+        "PDL_dB": 0.155,
+        "PER_dB": 20.15,
+        "pass": true
+      },
+      {
+        "name": "FAU_BallLens_gain_and_low_FP_ripple",
+        "gain_dB": 5.47,
+        "pass": true
+      },
+      {
+        "name": "FMF_Bessel_LP_roots_machine_precision_and_unitarity",
+        "res": 1.45e-16,
+        "tot_pct": 99.71,
+        "pass": true
+      },
+      {
+        "name": "Laser_QWS_DFB_SMSR_and_FP_exact_mirror_loss",
+        "SMSR_dB": 42.25,
+        "FP_aL": 1.1419,
+        "pass": true
+      },
+      {
+        "name": "APD_GeSi_McIntyre_sensitivity_gain",
+        "gain_dB": 8.91,
+        "M_opt": 11.0,
+        "pass": true
+      },
+      {
+        "name": "MidIR_QCL_CO2_sub10ppb_LOD",
+        "LOD_ppb": 3.08,
+        "pass": true
+      },
+      {
+        "name": "FMCW_LiDAR_exact_range_Doppler_recovery",
+        "R_rec": 100.0,
+        "v_rec": 12.5,
+        "pass": true
+      },
+      {
+        "name": "CPO_3p2T_sub5pJ_and_pluggable_savings",
+        "pJ_b": 3.9,
+        "save_x": 3.96,
+        "pass": true
+      },
+      {
+        "name": "RobustAdjoint_3Corner_WDM_FOM_and_XT",
+        "worst_FOM": 0.8859,
+        "XT_dB": -24.48,
+        "pass": true
+      },
+      {
+        "name": "EDA_Compiler_7_targets_compiled",
+        "targets": 7,
+        "pass": true
+      }
+    ],
+    "all_pass": true
+  },
+  "overall_pass": true
+}

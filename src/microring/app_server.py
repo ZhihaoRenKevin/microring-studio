@@ -312,6 +312,42 @@ from .general_eme_pml_yield import (
     simulate_foundry_signoff_mc_yield,
     simulate_general_eme_propagator,
 )
+from .fdtd_2d_timedomain import FDTD2DConfig, simulate_2d_fdtd_timedomain
+from .bpm_3d_interlayer import BPM3DConfig, simulate_3d_bpm_interlayer
+from .metaline_eodpnn_suite import (
+    ComplexSlabEODPNNConfig,
+    OnChipEOMetalineConfig,
+    simulate_complex_slab_eodpnn,
+    simulate_onchip_eo_metaline,
+)
+from .fiber_packaging_2dgc import (
+    FAUPackagingLensConfig,
+    FewModeFiberConfig,
+    TwoDGratingCouplerConfig,
+    simulate_2d_polarization_grating,
+    simulate_fau_packaging_and_lenses,
+    simulate_few_mode_fiber_lp_modes,
+)
+from .active_laser_apd_midir_link import (
+    AvalanchePDConfig,
+    DFBDBRLaserConfig,
+    MidIRSensingLinkConfig,
+    simulate_avalanche_photodiode,
+    simulate_dfb_dbr_fp_laser,
+    simulate_midir_qcl_sensing_link,
+)
+from .stress_fmcw_cpo_inv_eda import (
+    CPOSystemCoDesignConfig,
+    EDACompactModelConfig,
+    FMCWLiDARConfig,
+    RobustAdjointInverseConfig,
+    ThermoMechStressOpticConfig,
+    generate_eda_compact_models_and_scripts,
+    simulate_cpo_system_codesign,
+    simulate_fmcw_coherent_lidar,
+    simulate_robust_adjoint_inverse_design,
+    simulate_thermomech_stress_optic_fem,
+)
 
 DEFAULT_OUT_ROOT = get_default_output_root()
 GDS_EXPORT_DIR = DEFAULT_OUT_ROOT / "gds_exports"
@@ -2179,6 +2215,78 @@ def _advanced_frontier_sync(payload: dict) -> dict:
     if analysis in ("foundry_signoff_mc_yield", "foundry_mc_yield", "link_signoff_yield"):
         kw = _filter_dataclass_kwargs(FoundrySignoffYieldConfig, payload)
         return _attach_downloads({"analysis": "foundry_signoff_mc_yield", **simulate_foundry_signoff_mc_yield(FoundrySignoffYieldConfig(**kw))})
+    if analysis in ("fdtd_2d_timedomain", "fdtd_2d", "yee_fdtd"):
+        kw = _filter_dataclass_kwargs(FDTD2DConfig, payload)
+        if not kw.get("export_gds_path") and kw.get("structure", "bragg_cavity_ringdown") in ("bragg_cavity_ringdown", "mmi_1x2_broadband", "waveguide_bend_90"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_FDTD2D_{kw.get('structure', 'bragg_cavity_ringdown')}.gds")
+        return _attach_downloads({"analysis": "fdtd_2d_timedomain", **simulate_2d_fdtd_timedomain(FDTD2DConfig(**kw))})
+    if analysis in ("bpm_3d_interlayer", "bpm_3d", "interlayer_escalator"):
+        kw = _filter_dataclass_kwargs(BPM3DConfig, payload)
+        if payload.get("device") and "mode" not in kw:
+            kw["mode"] = str(payload["device"])
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_BPM3D_{kw.get('mode', 'interlayer_escalator')}.gds")
+        return _attach_downloads({"analysis": "bpm_3d_interlayer", **simulate_3d_bpm_interlayer(BPM3DConfig(**kw))})
+    if analysis in ("onchip_eo_metaline", "eo_metaline", "phc_gt_single", "huygens_dual_cavity", "balanced_mmi_twin_gt"):
+        kw = _filter_dataclass_kwargs(OnChipEOMetalineConfig, payload)
+        if analysis in ("phc_gt_single", "huygens_dual_cavity", "balanced_mmi_twin_gt") and "architecture" not in kw:
+            kw["architecture"] = analysis
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_EOMetaline_{kw.get('architecture', 'balanced_mmi_twin_gt')}.gds")
+        return _attach_downloads({"analysis": "onchip_eo_metaline", **simulate_onchip_eo_metaline(OnChipEOMetalineConfig(**kw))})
+    if analysis in ("complex_slab_eodpnn", "eo_dpnn", "complex_dpnn"):
+        kw = _filter_dataclass_kwargs(ComplexSlabEODPNNConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / "MicroRing_ComplexSlabEODPNN.gds")
+        return _attach_downloads({"analysis": "complex_slab_eodpnn", **simulate_complex_slab_eodpnn(ComplexSlabEODPNNConfig(**kw))})
+    if analysis in ("twod_grating_coupler", "2d_gc", "grating_2d"):
+        kw = _filter_dataclass_kwargs(TwoDGratingCouplerConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / "MicroRing_2D_GratingCoupler.gds")
+        return _attach_downloads({"analysis": "twod_grating_coupler", **simulate_2d_polarization_grating(TwoDGratingCouplerConfig(**kw))})
+    if analysis in ("fau_packaging_lenses", "fau_packaging", "ball_lens", "grin_lens"):
+        kw = _filter_dataclass_kwargs(FAUPackagingLensConfig, payload)
+        return _attach_downloads({"analysis": "fau_packaging_lenses", **simulate_fau_packaging_and_lenses(FAUPackagingLensConfig(**kw))})
+    if analysis in ("few_mode_fiber_lp", "fmf_lp", "lp_modes"):
+        kw = _filter_dataclass_kwargs(FewModeFiberConfig, payload)
+        return _attach_downloads({"analysis": "few_mode_fiber_lp", **simulate_few_mode_fiber_lp_modes(FewModeFiberConfig(**kw))})
+    if analysis in ("dfb_dbr_laser", "qws_dfb", "uniform_dfb", "dbr_laser", "fp_laser"):
+        kw = _filter_dataclass_kwargs(DFBDBRLaserConfig, payload)
+        if analysis in ("qws_dfb", "uniform_dfb") and "cavity_type" not in kw:
+            kw["cavity_type"] = analysis
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_Laser_{kw.get('cavity_type', 'qws_dfb')}.gds")
+        return _attach_downloads({"analysis": "dfb_dbr_laser", **simulate_dfb_dbr_fp_laser(DFBDBRLaserConfig(**kw))})
+    if analysis in ("avalanche_pd", "apd", "ge_si_apd"):
+        kw = _filter_dataclass_kwargs(AvalanchePDConfig, payload)
+        return _attach_downloads({"analysis": "avalanche_pd", **simulate_avalanche_photodiode(AvalanchePDConfig(**kw))})
+    if analysis in ("midir_qcl_sensing_link", "midir_gas_link", "qcl_sensing"):
+        kw = _filter_dataclass_kwargs(MidIRSensingLinkConfig, payload)
+        return _attach_downloads({"analysis": "midir_qcl_sensing_link", **simulate_midir_qcl_sensing_link(MidIRSensingLinkConfig(**kw))})
+    if analysis in ("thermomech_stress_optic_fem", "stress_optic_fem", "wafer_stress"):
+        kw = _filter_dataclass_kwargs(ThermoMechStressOpticConfig, payload)
+        return _attach_downloads({"analysis": "thermomech_stress_optic_fem", **simulate_thermomech_stress_optic_fem(ThermoMechStressOpticConfig(**kw))})
+    if analysis in ("fmcw_lidar", "fmcw_coherent_lidar"):
+        kw = _filter_dataclass_kwargs(FMCWLiDARConfig, payload)
+        return _attach_downloads({"analysis": "fmcw_lidar", **simulate_fmcw_coherent_lidar(FMCWLiDARConfig(**kw))})
+    if analysis in ("cpo_codesign", "cpo_lpo"):
+        kw = _filter_dataclass_kwargs(CPOSystemCoDesignConfig, payload)
+        return _attach_downloads({"analysis": "cpo_codesign", **simulate_cpo_system_codesign(CPOSystemCoDesignConfig(**kw))})
+    if analysis in ("robust_adjoint_inverse", "three_corner_inverse"):
+        kw = _filter_dataclass_kwargs(RobustAdjointInverseConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_RobustInv_{kw.get('device', 'wdm_demux_1310_1550')}.gds")
+        return _attach_downloads({"analysis": "robust_adjoint_inverse", **simulate_robust_adjoint_inverse_design(RobustAdjointInverseConfig(**kw))})
+    if analysis in ("eda_compact_compiler", "verilog_a_compiler", "spice_compiler"):
+        kw = _filter_dataclass_kwargs(EDACompactModelConfig, payload)
+        return _attach_downloads({"analysis": "eda_compact_compiler", **generate_eda_compact_models_and_scripts(EDACompactModelConfig(**kw))})
     return _attach_downloads(_nonlinear_lle_sync(payload))
 
 

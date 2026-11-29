@@ -6,7 +6,7 @@ authors:
   - family-names: "Ren"
     given-names: "Zhihao"
     orcid: "https://orcid.org/0000-0002-2520-0784"
-version: 3.20.0
+version: 4.0.0
 date-released: "2026-11-30"
 license: MIT
 repository-code: "https://github.com/ZhihaoRenKevin/microring-studio"
