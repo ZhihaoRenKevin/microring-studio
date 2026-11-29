@@ -6,7 +6,7 @@
 
 [![Run Online in Browser](https://img.shields.io/badge/Run_Online-GitHub_Codespaces-2ea44f?logo=github)](https://codespaces.new/ZhihaoRenKevin/microring-studio?quickstart=1)
 [![Desktop Installers: .dmg & .exe](https://img.shields.io/badge/Desktop_App-macOS_.dmg_%7C_Win_.exe-0284c7)](https://github.com/ZhihaoRenKevin/microring-studio/releases/latest)
-[![Release: v3.15.0](https://img.shields.io/badge/release-v3.15.0-10b981.svg)](https://github.com/ZhihaoRenKevin/microring-studio/releases/tag/v3.15.0)
+[![Release: v3.16.0](https://img.shields.io/badge/release-v3.16.0-10b981.svg)](https://github.com/ZhihaoRenKevin/microring-studio/releases/tag/v3.16.0)
 [![Wavebands: 400nm–14µm](https://img.shields.io/badge/wavebands-400nm%20Vis%20to%2014%CE%BCm%20Mid--IR-ec4899.svg)](./VERIFICATION_AND_BENCHMARKS.md)
 [![AI Modes: Offline | Claude | Codex | Ollama](https://img.shields.io/badge/AI_Modes-Offline_%7C_Claude_%7C_Codex_%7C_Ollama-8b5cf6.svg)](./tutorials/ai_agents_codex_claude.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
@@ -19,7 +19,7 @@
 
 ## 100% 独立第一性原理物理引擎：绝非“预制菜”，任意参数实时重算
 
-> **MicroRing Studio（`v3.15.0`：`45` 个 MCP 工具、`56` 个分 8 大类前沿交互模式 + 一键导出 `.GDS`/`.CSV`/`.SVG`·`.s2p`、`29` 种体材料 + `27` 种二维范德华材料）中的每一个模块都是独立运行的底层数值物理求解器，不是预制演示、查表插值或拟合包装。**
+> **MicroRing Studio（`v3.16.0`：`47` 个 MCP 工具、`63` 个分 8 大类前沿交互模式 + 一键导出 `.GDS`/`.CSV`/`.SVG`·`.s2p`、`29` 种体材料 + `27` 种二维范德华材料）中的每一个模块都是独立运行的底层数值物理求解器，不是预制演示、查表插值或拟合包装。**
 >
 > 只要修改**任意**物理参数（波导宽/高/侧壁倾角、耦合间距、微环半径、阵列节距、天线阵元数、材料体系、二维材料面内晶轴转角 $\theta$、工作波长 `400 nm – 18 µm`、温度 `10 mK – 400 K`、偏置电压、金丝键合跨距与拱高、倒装微凸点高度、波特率 `NRZ`/`PAM4`、`FFE` 抽头数、泵浦功率、脉冲脉宽或悬臂梁尺寸），软件都会**在本机 CPU/GPU 上从零重算偏微分/常微分控制方程与 ABCD 级联网络**：
 > - **2D 保形全矢量麦克斯韦有限元（`Nedelec1/2 + P2`）**：实时求解直波导、弯曲环、双芯超模、应变锗探测器、低温 `NbN`/`WSi`/`MoSi` 超导单光子探测器 `SNSPD`、异质 `III-V-on-Si/SiN` 混成锥形、相变 `PCM` 及 `Ce:YIG` 旋磁波导截面；
@@ -30,7 +30,7 @@
 
 ---
 
-## 四方独立求解器验证总览（全 13 套件 · `14/14` 物理审计 `PASS` + `v3.10–v3.15` 全栈）
+## 四方独立求解器验证总览（全 13 套件 · `14/14` 物理审计 `PASS` + `v3.10–v3.16` 全栈）
 
 **MicroRing Studio (`v3.9.0`)** 全部 13 项物理套件均为纯开源第一性原理独立求解器（`scikit-fem` + `NumPy/SciPy`，无任何商业求解器痕迹或预制查表）。全部基准均从同一份中立物理规格 JSON 出发，独立头对头对标 **Ansys Lumerical 2026 R1**（`MODE`、`3D/2D FDTD` RTX 5090 GPU、`EME`、`CHARGE` 完整 3×3 结+正向 PIN、`HEAT` 稳态+瞬态、`INTERCONNECT`）、**COMSOL Multiphysics 6.4**（`ewfd`、`emw`、`es`、`ht` 2D/3D 严格 BDF 瞬态、`GeneralFormPDE`）与 **Ansys HFSS 2026 R1**（`10–340 GHz` 三维全波驱动模式与 `220 µm` 周期 Bragg 阻带），同时完成 **369 篇独立 DOI 实验论文实算核验（`367/369 PASS`，`99.5%`；其余 2 篇非均匀 Floquet/PSO 逆向优化器件按物理适用边界如实保留，不做人为拟合）**。
 
@@ -57,6 +57,7 @@
 | **V13** | 3D GSG 焊盘+渐变线（`10–110 GHz`）、3D 拱形 `350 µm` 金丝键合（`5–65 GHz`）、3D 倒装 `40 µm` 微凸点（`10–110 GHz`）与 IEEE 802.3bs `TDECQ` | **Ansys HFSS 2026 R1（`3D Modal`）** & IEEE 802.3bs | GSG 焊盘渐变线 `|S21|` 平均误差 **`0.112 dB`（`1.28%`）**、相位误差 `2.92°`；3D 金丝键合环路电感 $L_{\mathrm{eff}}$ **`0.3335 vs 0.3210 nH`（`3.90%`）**、`S21` 误差 **`0.173 dB`**；3D 倒装微凸点 `|S21|` 误差 **`0.026 dB`**（`50 GHz S11 -31.51 vs -31.49 dB`）；零 ISI `TDECQ = 0.0000 dB` 精确闭合 |
 | **V14** | 超低损/厚膜 `Si3N4` 激光/陀螺/克尔波导、盲导角向光栅 `OAM` 涡旋微环 `.GDS` 与 10 大前沿微环应用 | **COMSOL 6.4 (`ewfd`)** & **Lumerical `3D FDTD`**（GPU） | `100×2800 nm` 超低损波导 $n_{\mathrm{eff}}$ **`0.037%`**、$n_g$ **`0.031%`**、$A_{\mathrm{eff}}$ `0.54%`；`800×1600 nm` 厚膜 $n_{\mathrm{eff}}$ **`0.181%`**、$n_g$ **`0.163%`**；3D FDTD 盲导 `OAM` 微环 `.GDS` 实测纯度 **`98.06%`** 涡旋辐射（绕数 `3.000`、中心暗核 `-27.9 dB`）；精确萨格纳克公式（`0.000%`）、纳米颗粒自校准测径（`0.000%`）、储备池留出 XOR `100%` 与 `1D SSH` `0.000 GHz` 无序免疫 |
 | **V15** | 低温 `NbN` 纳米线 `SNSPD`、异质 `III-V-on-Si` 混成锥、盲导通用 2D-FDFD `1×2 MMI` `.GDS`、实验反演与 MPW 光学 LVS | **COMSOL 6.4 (`ewfd`)** & **Lumerical `3D FDTD`**（GPU） | `NbN` SNSPD $n_{\mathrm{eff}}$ **`0.20%`**、吸收 **`0.9432 vs 1.0206 dB/µm`（`7.58%`）**；`III-V-on-Si` 窄/宽端 $n_{\mathrm{eff}}$ **`0.025%`/`0.003%`**；盲导 `1×2 MMI` 2D-FDFD 对比 3D FDTD **`0.101 vs 0.174 dB`（差 `0.074 dB`）**；VNA `.s2p` `L_wb`/`Z0` 反演误差 **`0.09%`/`0.12%`**、鲨鱼鳍 `R_th` **`1.30%`**、瞬态 BIC `tau_1` **`0.11%`**；MPW CMP 密度 `28.73%` 与光学 LVS 故障拦截 `PASS` |
+| **V16** | SOI 双芯超模衰减 $\gamma_g$、`X切 TFLN` 脊波导 RAMZI、盲导 3 环 CROW `.GDS`（`R=5 µm`）、高线性 `RAMZI` 与多微环全栈 | **COMSOL 6.4 (`ewfd`)** & **Lumerical `3D FDTD`**（GPU） | SOI 双芯 $\Delta n$ **`0.72%`**、衰减率 $\gamma_g$ **`8.4101 vs 8.4118 µm⁻¹`（`0.02%`）**；`X切 TFLN` 脊 $n_{\mathrm{eff}}$ **`0.001%`**；盲导 3 环 CROW 3-dB 通带 **`114.33 vs 121.7 GHz`（`6.06%`）**；双环推挽 RAMZI 无损根 $\kappa_{\mathrm{opt}} = 0.750000$（`0.000%`）、**`+18.26 dB` `SFDR3` 增益**；椭圆 `N=3/5` IIR 全通分解误差 **`1.67e-15 / 9.55e-15`**；`PAM4` `RLM` `0.9861 vs 0.8587`；`CRIT/EIT` `31.3 dB`（`S=145.8×`）、`3R` 游标 `30×`（`222 nm`）、`8` 通道 WDM `0.138 dB` 插损、`4R` 失配热对准良率 `30% -> 100%` |
 
 <details>
 <summary><b>展开查看 18 子图四方商业软件对比总图（套件 1–13：MicroRing vs. Lumerical / COMSOL / HFSS 3D）</b></summary>
@@ -73,6 +74,9 @@
 
 ## 核心亮点
 
+- **有源调环高线性度 `RAMZI` 全栈与任意多微环耦合网络引擎（`v3.16.0`，`47` 个 MCP 工具，`63` 个前沿模式）**：
+  - **有源高线性 `RAMZI`、多环盒型 IIR 滤波与大信号 `PAM4` 对比（`ramzi_suite.py`）**：实时 2D 弯曲 FEM + 双芯间距/跑道耦合综合，支持单环与双环推挽有源调环 RAMZI 自动线性化（无损精确复现 $\kappa_{\mathrm{opt}} = 0.7500$，含损双音 FFT 相比标准 MZM 提升 **`+18.26 dB` `SFDR3`**，`IMD3` 斜率 `5.01`，并输出精确 Floquet 边带腔带宽 `S21_EO(f)`）、奇数阶（`N = 3/5/7`）椭圆/切比雪夫/巴特沃斯多环盒型 IIR RAMZI 精确全通分解（无损误差 **`1.67e-15 / 9.55e-15`**，`N=5` 矩形系数 `0.9212`，含 `GDD` 与多环 `.GDS`），以及大信号 `112G PAM4` RAMZI vs MZM 眼图对比（`RLM 0.9861 vs 0.8587`，`TDECQ 0.623 vs 1.234 dB`）。
+  - **多微环耦合网络、`CRIT/EIT` 慢光、`3/4R` 扩展游标/WDM 阵列与失配热对准（`multi_mrr_synthesis.py`）**：覆盖 5 类多微环拓扑（`crow_chain`、`scissor_array`、`grid_2d`、`nested_concentric`、`taiji_feedback`；盲导 3 环 CROW `.GDS` 进 Lumerical 3D FDTD GPU 3-dB 通带误差 **`6.06%`**）、明暗腔 `CRIT/EIT` 慢光（`31.3 dB` 透明对比、`157.9 ps`、`S = 145.8×`）与 `ATS` 劈裂、`3/4` 环互质扩展游标（`30×` / `222 nm` FSR、`23.6 dB` SMSR）与 `4/8/16` 通道 2 阶平顶 WDM 阵列（`0.138 dB` 插损、`-28.7 dB` 邻道串扰），以及含物理热串扰矩阵 $\mathbf{H}_{\mathrm{th}}^{-1}$ 的多微环晶圆失配蒙特卡洛与非负多加热器自动对准（`1-dB` 良率 `30% -> 100%`，最差纹波 `26.49 -> 0.358 dB`）+ `.GDS`。
 - **实验数据反演、通用任意 `.GDS` 2D FDFD、芯片级 MPW 布局/光学 LVS、低温 `SNSPD`/异质 `III-V`/量子噪声与交互教程（`v3.15.0`，`45` 个 MCP 工具，`56` 个前沿模式）**：
   - **实验测量反演引擎（`lab_data_inversion.py`）**：直接读取实测 VNA Touchstone `.s2p`/`.csv` 去嵌射频封装寄生参数（`Z0`、`n_RF`、`alpha_0`、`alpha_d`、`L_wb`、`C_pad`，误差 `0.09%–0.12%`），从高功率鲨鱼鳍双稳态谱提取热阻 `R_th` 与本征 `Q`（误差 `1.30%`），执行示波器阶跃单/双指数 BIC 判别拟合（`tau_1` 误差 `0.11%`、`t_10_90`、`f_3dB`），并量化 OSA 光谱/相噪实验与仿真残差。
   - **通用任意版图 2D 全波 TE/TM 麦克斯韦 FDFD（`generic_2d_fdfd.py`）**：`2.5D EIM + SC-PML` 稀疏直接求解器（端口波导贯通吸收层），支持内建原语（`mmi_1x2`、`bend_90`、`y_splitter`、`ring_coupler`）及任意上传 `.GDS` 版图（`1×2 MMI` `0.101 dB`，盲导 `.GDS` 进 Lumerical 3D FDTD 为 `0.174 dB`，差值 `0.074 dB`），前端原生 Viridis 二维场强热图实时绘制。

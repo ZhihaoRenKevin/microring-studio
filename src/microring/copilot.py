@@ -186,6 +186,8 @@ from .cryo_snspd_iiiv_quantum import (
     simulate_heterogeneous_iiiv_taper,
     simulate_quantum_loss_chain_and_comb_jitter,
 )
+from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
+from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1180,6 +1182,13 @@ def parse_photonics_intent(message: str) -> dict:
         ("cryo_snspd", r"\bsnspd\b|superconducting[-_\s]*nanowire|cryogenic[-_\s]*(?:4k|10mk|photonic|tuning)|4\s*k.*(?:heater|dn/dt|tuning)|超导纳米线|低温光子|深低温"),
         ("heterogeneous_iiiv", r"heterogeneous[-_\s]*iii[-_\s]*v|iii[-_\s]*v[-_\s]*on[-_\s]*si|hybrid[-_\s]*mqw[-_\s]*taper|异质键合|三五族.*硅|混合量子阱"),
         ("quantum_loss_jitter", r"quantum[-_\s]*loss[-_\s]*chain|hom[-_\s]*visibility|squeez.*loss[-_\s]*chain|microcomb[-_\s]*timing[-_\s]*jitter|gordon[-_\s]*haus|量子损耗链|压缩.*损耗|光梳时间抖动"),
+        ("ramzi_box_filter", r"ramzi[-_\s]*(?:box|filter|elliptic|chebyshev|interleaver|iir)|(?:box|flat[-_\s]*top|elliptic)[-_\s]*ramzi|多环.*ramzi|盒型.*ramzi|平顶.*ramzi"),
+        ("ramzi_large_signal_link", r"ramzi[-_\s]*(?:pam4|eye|rlm|tdecq|link)|(?:pam4|eye)[-_\s]*ramzi|ramzi.*眼图"),
+        ("ramzi_linearized_modulator", r"lineariz\w*[-_\s]*ramzi|ramzi[-_\s]*(?:linear|sfdr|imd3|push[-_\s]*pull|modulator)|(?:sfdr|imd3).*ramzi|高线性.*ramzi|线性化.*ramzi|调环.*ramzi"),
+        ("multi_mrr_eit_ats_fano", r"\bcrit\b|\beit\b[-_\s]*(?:mrr|ring|slow[-_\s]*light)|autler[-_\s]*townes|bright[-_\s]*dark[-_\s]*(?:ring|mrr)|类电磁诱导透明|微环.*慢光|微环.*eit"),
+        ("multi_mrr_vernier_wdm", r"(?:3|4|multi)[-_\s]*ring[-_\s]*vernier|wdm[-_\s]*(?:mrr|ring)[-_\s]*(?:bank|mux|demux)|三环游标|四环游标|多环游标|波分复用微环阵列"),
+        ("multi_mrr_disorder_tuning", r"(?:mrr|crow|ring)[-_\s]*(?:disorder|thermal[-_\s]*align|auto[-_\s]*align)|wafer[-_\s]*disorder.*(?:crow|ring|mrr)|多微环.*失配|多微环.*热对准|工艺失配.*对准"),
+        ("coupled_mrr_network", r"multi[-_\s]*mrr|2d[-_\s]*(?:ring|mrr)[-_\s]*(?:grid|lattice|array)|nested[-_\s]*(?:ring|mrr)|taiji[-_\s]*(?:ring|mrr)|ring[-_\s]*in[-_\s]*ring|多微环网络|二维微环网格|嵌套微环|太极微环"),
         ("mrr_ep", r"exceptional[-_\s]*surface|chiral[-_\s]*ep|anti[-_\s]*pt|\bep2\b|\bep3\b|\bep4\b|ep[-_\s]*encircl|petermann|mrr[-_\s]*ep|ring[-_\s]*ep|奇异面|高阶奇异点|手性奇异点|反pt|环绕奇异点|微环.*ep|微环.*奇异点"),
         ("awg", r"\bawg\b|arrayed[-_\s]*waveguide[-_\s]*grating|阵列波导光栅"),
         ("wbg", r"\bwbg\b|waveguide[-_\s]*bragg|pi[-_\s]*phase[-_\s]*shift|apodized[-_\s]*bragg|波导布拉格光栅"),
@@ -2823,6 +2832,31 @@ def _process_chat_turn_core(
             low_m = user_message.lower()
             qm = "microcomb_timing_jitter" if ("jitter" in low_m or "gordon" in low_m or "抖动" in low_m) else "quantum_loss_chain"
             f_res = {"analysis": "quantum_loss_jitter", **simulate_quantum_loss_chain_and_comb_jitter(QuantumLossJitterConfig(mode=qm))}
+        elif f_kind in ("ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link"):
+            low_m = user_message.lower()
+            rkw: dict = {"analysis": f_kind}
+            if f_kind == "ramzi_linearized_modulator" and ("single" in low_m or "单环" in low_m):
+                rkw["ramzi_arch"] = "single_ring"
+            if f_kind == "ramzi_box_filter":
+                rkw.update({"core_material": "Si", "film_height_um": 0.22, "slab_height_um": 0.0, "ring_width_um": 0.45, "ring_radius_um": 12.0})
+                if "5" in low_m:
+                    rkw["filter_order_n"] = 5
+            f_res = simulate_ramzi_suite(RAMZIConfig(**rkw))
+        elif f_kind in ("coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning"):
+            low_m = user_message.lower()
+            mkw: dict = {"analysis": f_kind}
+            if f_kind == "coupled_mrr_network":
+                if "grid" in low_m or "2d" in low_m or "网格" in low_m:
+                    mkw["network_topology"] = "grid_2d"
+                elif "nested" in low_m or "嵌套" in low_m:
+                    mkw["network_topology"] = "nested_concentric"
+                elif "taiji" in low_m or "太极" in low_m:
+                    mkw["network_topology"] = "taiji_feedback"
+                elif "scissor" in low_m:
+                    mkw["network_topology"] = "scissor_array"
+            elif f_kind == "multi_mrr_vernier_wdm" and ("wdm" in low_m or "mux" in low_m or "波分" in low_m):
+                mkw["vernier_mode"] = "wdm_mux_bank"
+            f_res = simulate_multi_mrr_suite(MultiMRRConfig(**mkw))
         else:
             f_res = {"analysis": "nanoantenna_tcmt", **simulate_nanoantenna_tcmt(NanoantennaTCMTConfig())}
 

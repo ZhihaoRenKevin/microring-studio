@@ -1,7 +1,7 @@
 """MicroRing Studio (`microring`) - License-Free Photonic IC, MZI, Coupler, Eigenmode, CMT & GDSII Suite."""
 from __future__ import annotations
 
-__version__ = "3.15.0"
+__version__ = "3.16.0"
 
 from .active_tuning import (
     HEATER_METAL_CATALOG,
@@ -33,6 +33,7 @@ from .agent_tools import (
     agent_lab_inversion,
     agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
+    agent_multi_mrr,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
     agent_inverse_adjoint,
@@ -47,6 +48,7 @@ from .agent_tools import (
     agent_pic_netlist,
     agent_polarization_mdm,
     agent_prism_optimize,
+    agent_ramzi_suite,
     agent_reservoir_switch_sensing,
     agent_routing_crossings,
     agent_saw_sbs,
@@ -273,6 +275,23 @@ from .eom_rf_link_eye import (
     simulate_eom_eye_ber_link,
     simulate_eom_rf_packaging,
     solve_multilayer_cpw_section,
+)
+from .ramzi_suite import (
+    RAMZI_ANALYSIS_CATALOG,
+    RAMZIConfig,
+    simulate_ramzi_box_filter,
+    simulate_ramzi_large_signal_link,
+    simulate_ramzi_linearized_modulator,
+    simulate_ramzi_suite,
+)
+from .multi_mrr_synthesis import (
+    MULTI_MRR_ANALYSIS_CATALOG,
+    MultiMRRConfig,
+    simulate_coupled_mrr_network,
+    simulate_multi_mrr_disorder_tuning,
+    simulate_multi_mrr_eit_ats_fano,
+    simulate_multi_mrr_suite,
+    simulate_multi_mrr_vernier_wdm,
 )
 from .foundry_pdk import (
     FOUNDRY_PDK_CATALOG,
@@ -700,4 +719,19 @@ __all__ = [
     "soref_bennett_si_dn_dk",
     "tmm_broadband_mrr_spectrum",
     "write_klayout_layer_props",
+    "RAMZI_ANALYSIS_CATALOG",
+    "RAMZIConfig",
+    "simulate_ramzi_linearized_modulator",
+    "simulate_ramzi_box_filter",
+    "simulate_ramzi_large_signal_link",
+    "simulate_ramzi_suite",
+    "MULTI_MRR_ANALYSIS_CATALOG",
+    "MultiMRRConfig",
+    "simulate_coupled_mrr_network",
+    "simulate_multi_mrr_eit_ats_fano",
+    "simulate_multi_mrr_vernier_wdm",
+    "simulate_multi_mrr_disorder_tuning",
+    "simulate_multi_mrr_suite",
+    "agent_ramzi_suite",
+    "agent_multi_mrr",
 ]

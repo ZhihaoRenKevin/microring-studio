@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "microring-studio"
-version = "3.15.0"
-description = "License-free Photonic IC, Microring Resonator, MZI, Active EOM Multiphysics & RF Packaging Eye/BER/TDECQ, Nonlinear LLE Microcombs, All 10 Frontier MRR Applications, Lab Data Inversion (VNA .s2p/Shark-Fin/Transient), Universal Arbitrary-GDS 2D Maxwell FDFD, MPW Chip Floorplan & Optical LVS, Cryogenic SNSPD & Heterogeneous III-V Tapers, SWG/PhCR, Piezo SAW/SBS, Nanoantenna TCMT, 27-Material 2D vdW, Ge-on-Si PD & O-E-O Neuron, PSR/PBS/MDM, Non-Volatile PCM, PNN Weight Bank & Clements/Reck Mesh, WBG/AWG, Native S-Matrix Netlist, Adjoint Inverse Design, Foundry PDK DRC/3D-LVS, PRISM Optimizer, and WDM Optical Link CAD (400 nm to 18 um) with zero commercial solver licenses."
+version = "3.16.0"
+description = "License-free Photonic IC, Microring Resonator, MZI, Active Linearized RAMZI (SFDR3/IMD3/Box-IIR/PAM4), Arbitrary Multi-MRR Networks (CROW/SCISSOR/2D-Grid/Nested/Taiji/CRIT-EIT/3-4R-Vernier/WDM/Disorder), Active EOM Multiphysics & RF Packaging Eye/BER/TDECQ, Nonlinear LLE Microcombs, All 10 Frontier MRR Applications, Lab Data Inversion, Universal Arbitrary-GDS 2D Maxwell FDFD, MPW Chip Floorplan & Optical LVS, Cryogenic SNSPD & Heterogeneous III-V Tapers, SWG/PhCR, Piezo SAW/SBS, Nanoantenna TCMT, 27-Material 2D vdW, Ge-on-Si PD & O-E-O Neuron, PSR/PBS/MDM, Non-Volatile PCM, PNN Weight Bank & Clements/Reck Mesh, WBG/AWG, Native S-Matrix Netlist, Adjoint Inverse Design, Foundry PDK DRC/3D-LVS, PRISM Optimizer, and WDM Optical Link CAD (400 nm to 18 um) with zero commercial solver licenses."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [

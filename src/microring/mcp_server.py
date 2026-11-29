@@ -36,6 +36,7 @@ from .agent_tools import (
     agent_lab_inversion,
     agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
+    agent_multi_mrr,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
     agent_inverse_adjoint,
@@ -50,6 +51,7 @@ from .agent_tools import (
     agent_pic_netlist,
     agent_polarization_mdm,
     agent_prism_optimize,
+    agent_ramzi_suite,
     agent_reservoir_switch_sensing,
     agent_routing_crossings,
     agent_saw_sbs,
@@ -832,6 +834,41 @@ MCP_TOOLS = [
             },
         },
     },
+    {
+        "name": "microring_ramzi_suite",
+        "description": "Live RAMZI physics suite: active ring-modulated linearized RAMZI (single/dual-ring push-pull SFDR3/IMD3/Floquet S21_EO), multi-ring box-like IIR RAMZI filter (Elliptic/Chebyshev/Butterworth all-pass decomposition), and large-signal RAMZI vs MZM PAM4 eye/RLM/TDECQ link + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "analysis": {"type": "string", "description": "ramzi_linearized_modulator | ramzi_box_filter | ramzi_large_signal_link"},
+                "ramzi_arch": {"type": "string", "description": "dual_ring_push_pull | single_ring"},
+                "filter_prototype": {"type": "string", "description": "elliptic | chebyshev1 | chebyshev2 | butterworth | interleaver_1ring"},
+                "filter_order_n": {"type": "integer"},
+                "bw_fraction_of_fsr": {"type": "number"},
+                "modulation_format": {"type": "string", "description": "PAM4 | NRZ"},
+                "baud_rate_gbaud": {"type": "number"},
+                "modulation_depth": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_multi_mrr",
+        "description": "Live Multi-MRR suite: arbitrary multi-ring coupled networks (CROW/SCISSOR/2D Grid/Nested/Taiji), CRIT/EIT slow-light vs Autler-Townes Splitting & Fano switch, 2/3/4-ring extended-FSR Vernier & 4/8/16-ch WDM MRR bank, and wafer fabrication disorder Monte-Carlo + thermal-crosstalk multi-heater auto-alignment + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "analysis": {"type": "string", "description": "coupled_mrr_network | multi_mrr_eit_ats_fano | multi_mrr_vernier_wdm | multi_mrr_disorder_tuning"},
+                "network_topology": {"type": "string", "description": "crow_chain | scissor_array | grid_2d | nested_concentric | taiji_feedback"},
+                "num_rings": {"type": "integer"},
+                "eit_scheme": {"type": "string", "description": "direct_bright_dark | indirect_bus_scissor"},
+                "vernier_mode": {"type": "string", "description": "vernier_cascade | wdm_mux_bank"},
+                "wdm_channels": {"type": "integer"},
+                "disorder_sigma_w_nm": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
 ]
 
 _DISPATCH = {
@@ -880,6 +917,8 @@ _DISPATCH = {
     "microring_generic_2d_fdfd": agent_generic_2d_fdfd,
     "microring_mpw_floorplan_lvs": agent_mpw_floorplan_lvs,
     "microring_cryo_snspd_iiiv": agent_cryo_snspd_iiiv,
+    "microring_ramzi_suite": agent_ramzi_suite,
+    "microring_multi_mrr": agent_multi_mrr,
 }
 
 

@@ -2,6 +2,21 @@
 
 All notable changes to **MicroRing Studio** are documented in this file.
 
+## [3.16.0] - 2026-11-29
+
+### Added (Active Linearized RAMZI Suite & General Multi-MRR Photonic Networks — 47 MCP Tools, 63 Frontier Modes — Validated vs COMSOL 6.4 & Lumerical 3D FDTD RTX 5090 GPU)
+- **Active Ring-Modulated Linearized `RAMZI`, Multi-Ring Box-Like IIR Filters & Large-Signal `PAM4` Link (`ramzi_suite.py`)**:
+  - Live 2D curved Maxwell FEM + twin-core supermode gap/racetrack synthesis (`X-cut TFLN` rib $n_{\mathrm{eff}}$ `0.001%`, SOI twin-core $\gamma_g$ `0.02%` vs COMSOL 6.4 `ewfd`).
+  - Automatic loss-aware cubic-distortion cancellation for both `dual_ring_push_pull` (recovering exact lossless Xie/Cardenas root $\kappa_{\mathrm{opt}} = 0.750000$, `0.000%` error; `+18.26 dB` `SFDR3` gain over standard MZM, `IMD3` slope `5.01` vs `3.00`, `128.43 vs 110.17 dB·Hz`) and `single_ring` off-resonance biased RAMZI, paired with exact small-signal Floquet sideband cavity EO frequency response `S21_EO(f)` and `.GDS` export.
+  - Exact Vaidyanathan/Madsen-Zhao all-pass lattice decomposition (`H(z) = 0.5*(A1(z) +- A2(z))`) of odd-order (`N = 3, 5, 7`) Elliptic, Chebyshev-I/II, and Butterworth multi-ring box-like RAMZI filters (`1.67e-15 / 9.55e-15` lossless identity vs `scipy.signal.ellip`, `N = 5` shape factor `0.9212`, passband `GDD` + multi-ring `.GDS`).
+  - Large-signal `112G PAM4` / `NRZ` time-domain link benchmark comparing Linearized RAMZI vs Standard MZM (`RLM 0.9861 vs 0.8587`, `TDECQ 0.623 vs 1.234 dB`, 2-UI eye diagram).
+- **General Multi-MRR Coupled Networks, `CRIT/EIT` Slow-Light, `3/4R` Extended-FSR Vernier/WDM Bank & Disorder Auto-Alignment (`multi_mrr_synthesis.py`)**:
+  - Exact coupled-mode supermode & scattering solver across 5 Multi-MRR topologies (`crow_chain`, `scissor_array`, `grid_2d`, `nested_concentric`, `taiji_feedback`; blind `.GDS` 3-Ring Series CROW `R = 5 µm` validated in Ansys Lumerical 2026 R1 `3D FDTD` RTX 5090 GPU: 3-dB passband `114.33 vs 121.7 GHz` = **`6.06%`**).
+  - Multi-MRR `CRIT/EIT` slow-light (`31.32 dB` transparency contrast, `157.9 ps` delay, `S = 145.8×`) vs Autler-Townes Splitting (`ATS`) & Fano switch.
+  - Coprime `2/3/4`-ring extended-FSR Vernier cascades (`30.0×` expansion, `222.0 nm` FSR, `23.58 dB` interstitial `SMSR`) and `4/8/16`-channel 1st/2nd-order flat-top WDM add-drop MRR filter banks (`0.138 dB` drop IL, `-28.65 dB` adjacent XT) + `.GDS`.
+  - Live 2D-FEM $\partial n_{\mathrm{eff}}/\partial W$ wafer disorder Monte-Carlo ensemble + thermal-crosstalk $\mathbf{H}_{\mathrm{th}}^{-1}$ non-negative multi-heater auto-alignment restoring 4-ring CROW `1-dB` yield from `30.0% -> 100.0%` (`worst ripple 26.49 -> 0.358 dB`).
+- **Full-Stack Integration**: Stage-12 UI expanded to **`63` live Frontier modes** across 8 categories with 1-click `.GDS`/`.CSV`/`.SVG` export, **`47` MCP tools** (`#46 microring_ramzi_suite`, `#47 microring_multi_mrr`), 2 new CLI commands (`ramzi-suite`, `multi-mrr`), Bilingual EN/ZH Copilot routing, and Test `#34` (`34/34` suites PASS).
+
 ## [3.15.0] - 2026-11-28
 
 ### Added (Lab Data Inversion, Universal Arbitrary-.GDS 2D FDFD, MPW Floorplan/Optical LVS, Cryogenic SNSPD / Heterogeneous III-V / Quantum Loss-Jitter, Stage-12 8-Category Export UX & Jupyter Tutorials)

@@ -396,7 +396,7 @@ def test_agent_tools_and_mcp_minimal_tokens() -> None:
     init_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "microring-studio"
     list_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 45
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 47
 
     # 2. Compact MCP design + critical coupling + GDS export (< 550 chars => < ~140 tokens!)
     call_resp = handle_mcp_request({
@@ -2809,6 +2809,90 @@ def test_v315_lab_inversion_fdfd_mpw_lvs_cryo_snspd_iiiv_and_45mcp() -> None:
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
 
 
+def test_v316_ramzi_suite_and_multi_mrr_47mcp() -> None:
+    from microring import (
+        MultiMRRConfig,
+        RAMZIConfig,
+        simulate_multi_mrr_suite,
+        simulate_ramzi_suite,
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        # 1. Active Linearized RAMZI (Dual-Ring Push-Pull exact lossless root + finite-loss SFDR3 + Single-Ring)
+        r_pp0 = simulate_ramzi_suite(RAMZIConfig(analysis="ramzi_linearized_modulator", ramzi_arch="dual_ring_push_pull", alpha_loss_db_per_cm=0.0))
+        assert abs(r_pp0["metrics"]["optimal_kappa_power"] - 0.75) < 1e-4
+        r_pp = simulate_ramzi_suite(RAMZIConfig(analysis="ramzi_linearized_modulator", ramzi_arch="dual_ring_push_pull", export_gds_path=str(tp / "ramzi_pp.gds")))
+        assert r_pp["metrics"]["SFDR3_gain_over_MZM_dB"] > 12.0 and r_pp["metrics"]["RAMZI_IMD3_slope"] > 4.5
+        assert Path(r_pp["metrics"]["gds_path"]).is_file()
+        r_sr = simulate_ramzi_suite(RAMZIConfig(analysis="ramzi_linearized_modulator", ramzi_arch="single_ring", core_material="Si", film_height_um=0.22, slab_height_um=0.0, ring_width_um=0.45, ring_radius_um=15.0))
+        assert r_sr["metrics"]["SFDR3_gain_over_MZM_dB"] > 8.0 and abs(r_sr["metrics"]["residual_d3T_dphi3"]) < 1e-3
+
+        # 2. Multi-Ring Box-Like IIR RAMZI Filter (Elliptic N=3 & N=5 exact all-pass decomposition)
+        r_e3 = simulate_ramzi_suite(RAMZIConfig(analysis="ramzi_box_filter", filter_prototype="elliptic", filter_order_n=3, core_material="Si", film_height_um=0.22, slab_height_um=0.0, ring_width_um=0.45, ring_radius_um=12.0, export_gds_path=str(tp / "ramzi_e3.gds")))
+        assert r_e3["metrics"]["lossless_IIR_identity_max_err"] < 1e-12 and r_e3["metrics"]["stopband_rejection_dB"] > 28.0 and Path(r_e3["metrics"]["gds_path"]).is_file()
+        r_e5 = simulate_ramzi_suite(RAMZIConfig(analysis="ramzi_box_filter", filter_prototype="elliptic", filter_order_n=5, bw_fraction_of_fsr=0.45, core_material="Si", film_height_um=0.22, slab_height_um=0.0, ring_width_um=0.45, ring_radius_um=12.0))
+        assert r_e5["metrics"]["lossless_IIR_identity_max_err"] < 1e-12 and r_e5["metrics"]["shape_factor_BW1_over_BW20"] > 0.88
+
+        # 3. Large-Signal RAMZI vs MZM PAM4 Eye, RLM & TDECQ
+        r_pam = simulate_ramzi_suite(RAMZIConfig(analysis="ramzi_large_signal_link", modulation_format="PAM4", baud_rate_gbaud=56.0, modulation_depth=0.82))
+        assert r_pam["metrics"]["RAMZI_RLM"] > r_pam["metrics"]["MZM_RLM"] + 0.08
+        assert r_pam["metrics"]["RAMZI_TDECQ_dB"] < r_pam["metrics"]["MZM_TDECQ_dB"]
+        assert len(r_pam["eye_diagram_eq"]["traces_mA"]) >= 16
+
+        # 4. Arbitrary Multi-MRR Networks (all 5 topologies + passivity + GDS)
+        for topo in ("crow_chain", "scissor_array", "grid_2d", "nested_concentric", "taiji_feedback"):
+            m_net = simulate_multi_mrr_suite(MultiMRRConfig(analysis="coupled_mrr_network", network_topology=topo, export_gds_path=str(tp / f"mmrr_{topo}.gds")))
+            assert m_net["metrics"]["max_passivity_T_plus_D"] <= 1.005 and Path(m_net["metrics"]["gds_path"]).is_file()
+
+        # 5. CRIT/EIT Slow-Light vs Autler-Townes Splitting
+        m_eit = simulate_multi_mrr_suite(MultiMRRConfig(analysis="multi_mrr_eit_ats_fano", eit_inter_ring_gap_um=0.44))
+        assert m_eit["metrics"]["mu_over_mu_crit"] < 1.0 and m_eit["metrics"]["EIT_contrast_dB"] > 28.0 and m_eit["metrics"]["slow_light_factor_S"] > 80.0
+        m_ats = simulate_multi_mrr_suite(MultiMRRConfig(analysis="multi_mrr_eit_ats_fano", eit_inter_ring_gap_um=0.18))
+        assert m_ats["metrics"]["mu_over_mu_crit"] > 1.0
+
+        # 6. Multi-Ring 3R Vernier & 8-Ch 2nd-Order WDM Bank
+        m_v3 = simulate_multi_mrr_suite(MultiMRRConfig(analysis="multi_mrr_vernier_wdm", vernier_mode="vernier_cascade", num_rings=3))
+        assert m_v3["metrics"]["vernier_expansion_factor_x"] == 30.0 and m_v3["metrics"]["extended_FSR_nm"] > 180.0 and m_v3["metrics"]["interstitial_SMSR_dB"] > 20.0
+        m_wdm = simulate_multi_mrr_suite(MultiMRRConfig(analysis="multi_mrr_vernier_wdm", vernier_mode="wdm_mux_bank", wdm_channels=8, wdm_order_per_channel=2, export_gds_path=str(tp / "wdm8.gds")))
+        assert m_wdm["metrics"]["drop_IL_dB"] < 1.5 and m_wdm["metrics"]["adjacent_crosstalk_dB"] < -25.0 and Path(m_wdm["metrics"]["gds_path"]).is_file()
+
+        # 7. Wafer Fabrication Disorder Monte-Carlo + Thermal-Crosstalk Auto-Alignment
+        m_dis = simulate_multi_mrr_suite(MultiMRRConfig(analysis="multi_mrr_disorder_tuning", num_rings=4, disorder_sigma_w_nm=2.0))
+        assert m_dis["metrics"]["yield_1dB_after_pct"] == 100.0 and m_dis["metrics"]["worst_ripple_after_dB"] < 0.6
+
+        # 8. Copilot EN/ZH Routing + ASGI HTTP + 47-MCP Compact Audit
+        c_en = process_chat_turn(create_initial_session(lang="en"), "Design linearized dual-ring RAMZI modulator for high SFDR3", gds_export_dir=tp)
+        assert c_en["ui_view"] == "frontier" and c_en["frontier_result"]["analysis"] == "ramzi_linearized_modulator"
+        c_zh = process_chat_turn(create_initial_session(lang="zh"), "多微环工艺失配热对准仿真", gds_export_dir=tp, lang="zh")
+        assert c_zh["ui_view"] == "frontier" and c_zh["frontier_result"]["analysis"] == "multi_mrr_disorder_tuning"
+
+        async def _check_v316_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"63 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
+            for ak in (
+                "ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link",
+                "coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning",
+            ):
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
+                assert st == 200
+                d = json.loads(body)
+                assert "metrics" in d
+                if ak != "multi_mrr_disorder_tuning":
+                    assert "gds_download_url" in d, f"Missing gds_download_url for {ak}"
+
+        asyncio.run(_check_v316_http())
+
+    for tool_name, args in [
+        ("microring_ramzi_suite", {"analysis": "ramzi_box_filter", "filter_order_n": 3}),
+        ("microring_multi_mrr", {"analysis": "multi_mrr_vernier_wdm", "vernier_mode": "wdm_mux_bank"}),
+    ]:
+        mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 916, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
+
+
 
 def main() -> None:
     tests = [
@@ -2845,12 +2929,13 @@ def main() -> None:
         ("Live HFSS-Class EOM RF Packaging ABCD, 100G-224G NRZ/PAM4 Eye/BER/TDECQ/FFE & 36-MCP", test_eom_rf_packaging_eye_ber_tdecq_and_36mcp),
         ("All 10 Remaining MRR Applications (Vernier/SIL/RFOG, MWP, EO-Comb/SFD, Kerr SSB/OPO, OAM, Optomech/Topo, PRC/Switch/NP/DCS) & 41-MCP", test_all_10_mrr_applications_and_41mcp),
         ("v3.15 Lab Inversion, Universal 2D FDFD, MPW Floorplan/Optical LVS, Cryo SNSPD/III-V/Quantum & 45-MCP + UI Exports", test_v315_lab_inversion_fdfd_mpw_lvs_cryo_snspd_iiiv_and_45mcp),
+        ("v3.16 RAMZI Suite (Linearized SFDR3/Box IIR/PAM4) & Multi-MRR (5 Topos/CRIT-EIT/3R Vernier/WDM/Disorder) & 47-MCP", test_v316_ramzi_suite_and_multi_mrr_47mcp),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]
         tests = [(lbl, fn) for lbl, fn in tests if any(tk in lbl.lower() or tk in fn.__name__.lower() for tk in toks)]
     print("=" * 72)
-    print("Running MicroRing Studio v3.15.0 Full Verification Suite")
+    print("Running MicroRing Studio v3.16.0 Full Verification Suite")
     print("=" * 72)
     for label, fn in tests:
         print(f"[RUN ] {label} ...", flush=True)

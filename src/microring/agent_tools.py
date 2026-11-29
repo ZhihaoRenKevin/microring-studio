@@ -207,6 +207,8 @@ from .cryo_snspd_iiiv_quantum import (
     simulate_heterogeneous_iiiv_taper,
     simulate_quantum_loss_chain_and_comb_jitter,
 )
+from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
+from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
 
 AGENT_OUT_DIR = Path(os.environ.get("MICRORING_AGENT_OUT", str(get_default_output_root() / "agent_runs")))
 
@@ -2086,6 +2088,60 @@ def agent_cryo_snspd_iiiv(params: dict) -> dict:
     res = simulate_cryo_photonics_and_snspd(CryoSNSPDConfig(**kw))
     m = res["metrics"]
     return {"mode": res["mode"]} | {k: v for k, v in list(m.items())[:8] if v is not None} | {"ms": res["elapsed_ms"]}
+
+
+def agent_ramzi_suite(params: dict) -> dict:
+    """Live Active Ring-Modulated Linearized RAMZI (SFDR3/IMD3/S21_EO), Multi-Ring Box IIR Filter & Large-Signal PAM4 Link (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(RAMZIConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("mode") and "analysis" not in kw:
+        kw["analysis"] = str(params["mode"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"ramzi_{kw.get('analysis', 'linearized')}.gds")
+    res = simulate_ramzi_suite(RAMZIConfig(**kw))
+    m = res["metrics"]
+    keep_keys = [
+        "architecture", "prototype", "order_N", "optimal_kappa_power", "RAMZI_SFDR3_dB_Hz",
+        "SFDR3_gain_over_MZM_dB", "cavity_EO_3dBe_BW_GHz", "passband_ripple_dB", "stopband_rejection_dB",
+        "shape_factor_BW1_over_BW20", "RAMZI_RLM", "MZM_RLM", "RAMZI_TDECQ_dB", "TDECQ_reduction_dB", "gds_path",
+    ]
+    out = {"analysis": res["analysis"]}
+    for k in keep_keys:
+        if k in m and m[k] is not None:
+            out[k] = m[k]
+    out["ms"] = round(float(m.get("runtime_s", 0.0)) * 1000.0, 1)
+    return out
+
+
+def agent_multi_mrr(params: dict) -> dict:
+    """Live Arbitrary Multi-MRR Network (CROW/SCISSOR/2D Grid/Nested/Taiji), CRIT/EIT Slow-Light, 3/4R Vernier/WDM Bank & Disorder Thermal Auto-Alignment (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(MultiMRRConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("mode") and "analysis" not in kw:
+        m_str = str(params["mode"]).lower().strip()
+        if m_str in ("vernier_cascade", "wdm_mux_bank"):
+            kw["analysis"] = "multi_mrr_vernier_wdm"
+            kw["vernier_mode"] = m_str
+        else:
+            kw["analysis"] = m_str
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"multi_mrr_{kw.get('analysis', 'network')}.gds")
+    res = simulate_multi_mrr_suite(MultiMRRConfig(**kw))
+    m = res["metrics"]
+    keep_keys = [
+        "topology", "mode", "scheme", "num_rings", "channels", "supermode_span_GHz", "drop_peak_IL_dB",
+        "max_passivity_T_plus_D", "regime", "EIT_contrast_dB", "peak_slow_light_delay_ps", "slow_light_factor_S",
+        "extended_FSR_nm", "interstitial_SMSR_dB", "adjacent_crosstalk_dB", "yield_1dB_before_pct",
+        "yield_1dB_after_pct", "mean_total_heater_power_mW", "gds_path",
+    ]
+    out = {"analysis": res["analysis"]}
+    for k in keep_keys:
+        if k in m and m[k] is not None:
+            out[k] = m[k]
+    out["ms"] = round(float(m.get("runtime_s", 0.0)) * 1000.0, 1)
+    return out
 
 
 

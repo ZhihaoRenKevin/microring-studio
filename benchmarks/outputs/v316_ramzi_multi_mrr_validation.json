@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-11-29 11:52:10",
+  "machine": "Kevin",
+  "elapsed_s": 239.4,
+  "comsol_6_4": {
+    "soi_twin_core_supermodes": {
+      "comsol_dn_0p16um": 0.04504,
+      "microring_dn_0p16um": 0.045366,
+      "dn_0p16_rel_err_pct": 0.72,
+      "comsol_dn_0p30um": 0.013872,
+      "microring_dn_0p30um": 0.013976,
+      "comsol_gamma_g_per_um": 8.4118,
+      "microring_gamma_g_per_um": 8.4101,
+      "gamma_g_rel_err_pct": 0.02
+    },
+    "xcut_tfln_rib_ramzi": {
+      "comsol_neff": 1.90425,
+      "microring_neff": 1.90427,
+      "neff_rel_err_pct": 0.001
+    }
+  },
+  "lumerical_3d_fdtd_gpu_crow3_blind_gds": {
+    "fdtd_status": 1,
+    "fdtd_max_passivity": 1.0915,
+    "fdtd_drop_peak_T_pct": 57.58,
+    "fdtd_drop_peak_IL_dB": 2.397,
+    "fdtd_drop_3dB_BW_GHz": 121.7,
+    "microring_drop_3dB_BW_GHz": 114.33,
+    "microring_supermode_span_GHz": 105.551,
+    "bw_rel_diff_pct": 6.06
+  },
+  "ramzi_and_multi_mrr_audits": {
+    "ramzi_lossless_kappa_opt": 0.75,
+    "ramzi_lossless_kappa_err_vs_0p75": 0.0,
+    "ramzi_SFDR3_dB_Hz": 128.43,
+    "mzm_SFDR3_dB_Hz": 110.17,
+    "ramzi_SFDR3_gain_dB": 18.26,
+    "ramzi_IMD3_slope": 5.01,
+    "ramzi_ellip_N3_IIR_err": 1.67e-15,
+    "ramzi_ellip_N5_IIR_err": 9.55e-15,
+    "ramzi_ellip_N5_shape_factor": 0.9212,
+    "ramzi_PAM4_RLM": 0.9861,
+    "mzm_PAM4_RLM": 0.8587,
+    "ramzi_PAM4_TDECQ_dB": 0.623,
+    "mzm_PAM4_TDECQ_dB": 1.234,
+    "eit_contrast_dB": 31.32,
+    "eit_slow_light_factor_S": 145.82,
+    "vernier_3R_expansion_x": 30.0,
+    "vernier_3R_FSR_nm": 222.03,
+    "vernier_3R_SMSR_dB": 23.58,
+    "wdm_8ch_2nd_order_drop_IL_dB": 0.138,
+    "wdm_8ch_2nd_order_adj_XT_dB": -28.65,
+    "disorder_4R_yield_before_pct": 30.0,
+    "disorder_4R_yield_after_pct": 100.0,
+    "disorder_4R_worst_ripple_before_dB": 26.49,
+    "disorder_4R_worst_ripple_after_dB": 0.358
+  }
+}

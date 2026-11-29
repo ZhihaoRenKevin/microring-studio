@@ -1924,7 +1924,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
 
           <div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:10px;align-items:end;">
             <div class="form-row" style="margin:0;">
-              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (56 Live Modes · 8 Categories)</label>
+              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (63 Live Modes · 8 Categories)</label>
               <select id="fr-mode" onchange="onFrontierModeChange()">
                 <optgroup label="1. Nonlinear, Microcombs, OPO &amp; Kerr SSB">
                   <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA)</option>
@@ -1936,6 +1936,8 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="bistability">🦈 Thermal + Kerr Optical Bistability (Shark-Fin Hysteresis)</option>
                 </optgroup>
                 <optgroup label="2. High-Speed Modulators, Packaging, Lasers &amp; Amplifiers">
+                  <option value="ramzi_linearized_modulator">📈 Active Ring-Modulated Linearized RAMZI (SFDR3 / IMD3 / Floquet S21_EO)</option>
+                  <option value="ramzi_large_signal_link">👁️ Large-Signal RAMZI vs MZM Link (PAM4 Eye / RLM / TDECQ / SFDR3)</option>
                   <option value="eom_rf_eye">👁️ EOM RF Packaging (GSG Taper / Wirebond / Flip-Chip) + 100G–400G Eye/BER/TDECQ/FFE</option>
                   <option value="eam_modulator">⚡ Electro-Absorption Modulator (GeSi Airy Franz-Keldysh &amp; InP MQW QCSE)</option>
                   <option value="td_cmt_modulator">⚡ Large-Signal TD-CMT Modulator (NRZ/PAM4 + Transient Chirp)</option>
@@ -1979,6 +1981,11 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="isolator_mems">🧲 Non-Reciprocal Ce:YIG/Spatiotemporal Isolator &amp; Photonic MEMS Pull-In Switch</option>
                 </optgroup>
                 <optgroup label="7. Passive Filters, Detectors, Polarization, MDM, SWG &amp; PhCR">
+                  <option value="ramzi_box_filter">📦 Multi-Ring Box-Like IIR RAMZI Filter (Elliptic / Chebyshev / Butterworth)</option>
+                  <option value="coupled_mrr_network">🕸️ Arbitrary Multi-MRR Network (CROW / SCISSOR / 2D Grid / Nested / Taiji)</option>
+                  <option value="multi_mrr_eit_ats_fano">🐢 Multi-MRR CRIT/EIT Slow-Light, Autler-Townes Splitting &amp; Fano Switch</option>
+                  <option value="multi_mrr_vernier_wdm">🌈 Multi-Ring (2/3/4R) Extended-FSR Vernier &amp; 8/16-Ch WDM MRR Bank</option>
+                  <option value="multi_mrr_disorder_tuning">🎯 Multi-MRR Wafer Disorder Monte-Carlo &amp; Thermal-Crosstalk Auto-Alignment</option>
                   <option value="crow">🔗 High-Order N-Ring Series CROW Filter (Redheffer + Group Delay)</option>
                   <option value="scissor">🧬 High-Order N-Ring Parallel SCISSOR Array (4-Port Unitary)</option>
                   <option value="euler_bend">🌀 Euler Clothoid Racetrack Bend &amp; Lateral Offset</option>
@@ -7081,6 +7088,41 @@ function onFrontierModeChange(skipRun) {
     setOpts([['quantum_loss_chain', 'Quantum Squeezing & HOM Visibility Loss-Chain Audit'], ['microcomb_timing_jitter', 'LLE Soliton Microcomb Gordon-Haus + TRN Timing Jitter']]);
     lblP1.textContent = 'On-Chip Sq [dB] / R [µm]'; p1.value = '10';
     lblP2.textContent = 'Coupling Loss [dB] / τ [fs]'; p2.value = '0.8';
+  } else if (mode === 'ramzi_linearized_modulator') {
+    lblSub.textContent = 'RAMZI Architecture';
+    setOpts([['dual_ring_push_pull', 'Dual-Ring Push-Pull RAMZI (Exact T\'\'=T\'\'\'=0, κ≈0.75)'], ['single_ring', 'Single-Ring Off-Resonance Biased RAMZI']]);
+    lblP1.textContent = 'Ring Radius R [µm]'; p1.value = '25';
+    lblP2.textContent = 'Optical Power [dBm]'; p2.value = '16';
+  } else if (mode === 'ramzi_box_filter') {
+    lblSub.textContent = 'IIR Prototype';
+    setOpts([['elliptic', 'Elliptic (Cauer) Multi-Ring Box RAMZI'], ['chebyshev1', 'Chebyshev Type-I Flat-Top RAMZI'], ['butterworth', 'Maximally-Flat Butterworth RAMZI'], ['interleaver_1ring', 'Classic 1-Ring Half-Band Interleaver']]);
+    lblP1.textContent = 'Total Rings N (3/5/7)'; p1.value = '3';
+    lblP2.textContent = 'BW / FSR Fraction'; p2.value = '0.50';
+  } else if (mode === 'ramzi_large_signal_link') {
+    lblSub.textContent = 'Modulation Format';
+    setOpts([['PAM4', '112G PAM4 Linearized RAMZI vs MZM'], ['NRZ', '56G NRZ Linearized RAMZI vs MZM']]);
+    lblP1.textContent = 'Baud Rate [GBaud]'; p1.value = '56';
+    lblP2.textContent = 'Modulation Depth m'; p2.value = '0.82';
+  } else if (mode === 'coupled_mrr_network') {
+    lblSub.textContent = 'Multi-MRR Topology';
+    setOpts([['crow_chain', 'N-Ring Series CROW Chain'], ['scissor_array', 'N-Ring Parallel Dual-Bus SCISSOR'], ['grid_2d', '2D Coupled-Ring Lattice (2×2 / 3×3)'], ['nested_concentric', 'Nested Concentric Ring-in-Ring'], ['taiji_feedback', 'Taiji Self-Coupled Feedback Fano Ring']]);
+    lblP1.textContent = 'Ring Count N'; p1.value = '4';
+    lblP2.textContent = 'Inter-Ring Gap [µm]'; p2.value = '0.28';
+  } else if (mode === 'multi_mrr_eit_ats_fano') {
+    lblSub.textContent = 'CRIT / EIT Scheme';
+    setOpts([['direct_bright_dark', 'Direct Bright-Dark Coupled-Ring CRIT/EIT (2R)'], ['indirect_bus_scissor', 'Indirect Bus-Mediated SCISSOR EIT']]);
+    lblP1.textContent = 'Inter-Ring Gap [µm]'; p1.value = '0.44';
+    lblP2.textContent = 'Ring Detuning Δf [GHz]'; p2.value = '0';
+  } else if (mode === 'multi_mrr_vernier_wdm') {
+    lblSub.textContent = 'Vernier / WDM Mode';
+    setOpts([['vernier_cascade', '3-Ring Extended-FSR Coprime Vernier (>200 nm)'], ['wdm_mux_bank', '8-Ch 2nd-Order Flat-Top WDM MRR Filter Bank']]);
+    lblP1.textContent = 'Rings N / WDM Ch'; p1.value = '3';
+    lblP2.textContent = 'Radius [µm] / Δf [GHz]'; p2.value = '12';
+  } else if (mode === 'multi_mrr_disorder_tuning') {
+    lblSub.textContent = 'Wafer Platform';
+    setOpts([['Si', '220 nm SOI CROW + TiN Multi-Heater Alignment'], ['Si3N4', '400 nm Si₃N₄ CROW + Thermal Alignment']]);
+    lblP1.textContent = 'Ring Count N (3–6)'; p1.value = '4';
+    lblP2.textContent = 'Width Disorder σ_W [nm]'; p2.value = '2.0';
   } else {
     lblSub.textContent = 'Nanoantenna Mode';
     setOpts([['seira_molecular', 'SEIRA Molecular (Au MIM + PMMA 1730 cm⁻¹)'], ['mim_absorber', '1-Port MIM Perfect Absorber'], ['fano_eit_qbic', '2-Mode Fano / EIT / q-BIC Metasurface'], ['metasurface_ep', 'Exceptional Point Coupled Metasurface']]);
@@ -7318,6 +7360,24 @@ async function runFrontierPhysicsUI(extraOpts) {
     body.mode = sub1;
     if (sub1 === 'microcomb_timing_jitter') { body.ring_radius_um = Math.max(20, v1 > 15 ? v1 : 228); body.soliton_pulse_fwhm_fs = Math.max(15, v2 > 10 ? v2 : 65); }
     else { body.onchip_squeezing_db = Math.max(0.5, v1); body.chip_to_fiber_loss_db = Math.max(0, v2); }
+  } else if (mode === 'ramzi_linearized_modulator') {
+    body.ramzi_arch = sub1; body.ring_radius_um = Math.max(8, v1); body.optical_input_power_dbm = v2;
+  } else if (mode === 'ramzi_box_filter') {
+    body.filter_prototype = sub1; body.core_material = 'Si'; body.film_height_um = 0.22; body.slab_height_um = 0.0; body.ring_width_um = 0.45; body.ring_radius_um = 12.0;
+    body.filter_order_n = Math.max(1, Math.min(7, Math.round(v1))); body.bw_fraction_of_fsr = Math.max(0.15, Math.min(0.80, v2));
+  } else if (mode === 'ramzi_large_signal_link') {
+    body.modulation_format = sub1; body.baud_rate_gbaud = Math.max(10, Math.min(200, v1)); body.modulation_depth = Math.max(0.25, Math.min(0.92, v2));
+  } else if (mode === 'coupled_mrr_network') {
+    body.network_topology = sub1; body.num_rings = Math.max(2, Math.min(10, Math.round(v1))); body.inter_ring_gap_um = Math.max(0.12, Math.min(0.80, v2));
+  } else if (mode === 'multi_mrr_eit_ats_fano') {
+    body.eit_scheme = sub1; body.eit_inter_ring_gap_um = Math.max(0.15, Math.min(0.80, v1)); body.eit_detuning_ghz = v2;
+  } else if (mode === 'multi_mrr_vernier_wdm') {
+    body.vernier_mode = sub1;
+    if (sub1 === 'wdm_mux_bank') { body.wdm_channels = Math.max(4, Math.min(16, Math.round(v1 >= 4 ? v1 : 8))); body.wdm_spacing_ghz = Math.max(25, v2 >= 25 ? v2 : 100); }
+    else { body.num_rings = Math.max(2, Math.min(4, Math.round(v1))); body.ring_radius_um = Math.max(6, v2); }
+  } else if (mode === 'multi_mrr_disorder_tuning') {
+    body.core_material = sub1; if (sub1 === 'Si3N4') { body.film_height_um = 0.40; body.ring_width_um = 1.00; }
+    body.num_rings = Math.max(3, Math.min(6, Math.round(v1))); body.disorder_sigma_w_nm = Math.max(0.2, Math.min(8.0, v2));
   }
   if (mode === 'eom_rf_eye') {
     const v3 = parseFloat(document.getElementById('fr-p3')?.value || '350');
@@ -7367,13 +7427,17 @@ function renderFrontierResult(d) {
   const pickPair = (obj) => {
     if (!obj || typeof obj !== 'object') return null;
     const xKeys = [
-      'wavenumber_cm1', 'wavelength_nm', 'detuning_ghz', 'detuning_pm', 'freq_ghz', 'rf_freq_GHz', 'freq_offset_Hz',
-      'optical_freq_GHz', 'mode_index_mu', 'time_ps', 'time_ns', 'time_us', 'phi_mzi_rad', 'phi_deg', 'theta_deg',
+      'wavenumber_cm1', 'wavelength_nm', 'detuning_ghz', 'detuning_GHz', 'detuning_pm', 'freq_ghz', 'rf_freq_GHz', 'eo_freq_GHz', 'freq_offset_Hz',
+      'rf_input_power_dBm', 'voltage_V', 'optical_freq_GHz', 'mode_index_mu', 'time_ps', 'time_ns', 'time_us', 'phi_mzi_rad', 'phi_deg', 'theta_deg',
       'theta_rad', 'pump_power_mw', 'pump_power_mW', 'pump_drive', 'rotation_deg_per_s', 'temperature_K',
       'detector_length_um', 'si_width_um', 'y_position_um', 'total_loss_dB', 'test_symbol_index', 'z_um', 's_um'
     ];
     const yKeys = [
-      'absorbance', 'reflectance', 'transmittance', 'thru_dB', 'drop_dB', 'power_dBm', 'D_int_GHz', 'group_delay_ps',
+      'absorbance', 'reflectance', 'transmittance', 'thru_dB', 'drop_dB', 'pass_port_dB', 'reject_port_dB',
+      'ramzi_fund_dBm', 'ramzi_imd3_dBm', 'mzm_imd3_dBm', 's21_eo_elec_dB', 'T_ramzi', 'T_mzm',
+      'thru_linear', 'bare_single_ring', 'vernier_drop_dB', 'single_ring_drop_dB', 'ch0_drop_dB', 'ch_mid_drop_dB',
+      'ideal_drop_dB', 'disordered_untuned_dB', 'thermal_aligned_dB',
+      'power_dBm', 'D_int_GHz', 'group_delay_ps',
       'intensity_norm', 'output_power_mw', 'transmission', 'efficiency_pct', 'Q_loaded', 'ux_norm', 'uy_norm',
       'delta_R_pct', 'chirp_GHz', 'split_GHz', 'vernier_reflection_dB', 'S_df_total_Hz2_per_Hz', 'sagnac_beat_locked_kHz',
       'phase_noise_dBc_Hz', 'total_phase_noise_dBc_Hz', 'isolation_dB', 'farfield_intensity_norm', 'phase_Ephi_deg',

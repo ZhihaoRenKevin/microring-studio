@@ -56,6 +56,8 @@ When helping users design, sweep, fit, or lay out Photonic IC microring resonato
 | **Universal Arbitrary-Layout / `.GDS` 2D Full-Wave TE/TM Maxwell FDFD (+ 2D Field Map)** | `uv run microring agent generic-fdfd --structure mmi_1x2 --pol TE --gds` |
 | **Chip-Level MPW Die Floorplan (`127/250 µm` FA + CMP Fill) & Geometric Optical LVS** | `uv run microring agent mpw-floorplan --mode mpw_floorplan --gds` |
 | **Cryogenic `4 K/10 mK` Tuning, 2D-FEM Waveguide `SNSPD`, Heterogeneous `III-V` Taper & Quantum Loss/Jitter** | `uv run microring agent cryo-snspd-iiiv --analysis waveguide_snspd --gds` |
+| **Active Linearized `RAMZI` (`SFDR3`/`IMD3`/Floquet `S21_EO`), Multi-Ring Box IIR Filter & Large-Signal `PAM4` Link** | `uv run microring agent ramzi-suite --analysis ramzi_linearized_modulator --arch dual_ring_push_pull --gds` |
+| **Arbitrary Multi-MRR (`CROW`/`SCISSOR`/`2D Grid`/`Nested`/`Taiji`), `CRIT/EIT`, `3/4R` Vernier/WDM Bank & Disorder Alignment** | `uv run microring agent multi-mrr --analysis coupled_mrr_network --topo grid_2d --gds` |
 
 ## Valid Keys Quick Reference
 - **7 Topologies (`--top`)**: `point_circular_ap`, `point_circular_ad`, `racetrack_ap`, `racetrack_ad`, `pulley_ap`, `pulley_ad`, `vernier_crow_ad`

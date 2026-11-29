@@ -37,6 +37,7 @@ from .agent_tools import (
     agent_lab_inversion,
     agent_mpw_floorplan_lvs,
     agent_mrr_mwp,
+    agent_multi_mrr,
     agent_nanoantenna_tcmt,
     agent_2d_material_mrr,
     agent_inverse_adjoint,
@@ -51,6 +52,7 @@ from .agent_tools import (
     agent_pic_netlist,
     agent_polarization_mdm,
     agent_prism_optimize,
+    agent_ramzi_suite,
     agent_reservoir_switch_sensing,
     agent_routing_crossings,
     agent_saw_sbs,
@@ -532,6 +534,25 @@ def main() -> None:
     p_cry.add_argument("--gds", action="store_true", dest="export_gds")
     p_cry.add_argument("--json", type=str, default=None, dest="raw_json")
 
+    p_rmz = ag_sub.add_parser("ramzi-suite", help="Live Active Linearized RAMZI (SFDR3/IMD3/S21_EO), Multi-Ring Box IIR Filter & Large-Signal PAM4 Link")
+    p_rmz.add_argument("--analysis", type=str, default="ramzi_linearized_modulator")
+    p_rmz.add_argument("--arch", type=str, default="dual_ring_push_pull", dest="ramzi_arch")
+    p_rmz.add_argument("--proto", type=str, default="elliptic", dest="filter_prototype")
+    p_rmz.add_argument("--order", type=int, default=3, dest="filter_order_n")
+    p_rmz.add_argument("--fmt", type=str, default="PAM4", dest="modulation_format")
+    p_rmz.add_argument("--gds", action="store_true", dest="export_gds")
+    p_rmz.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_mmr = ag_sub.add_parser("multi-mrr", help="Live Arbitrary Multi-MRR Networks (CROW/SCISSOR/2D Grid/Nested/Taiji), CRIT/EIT Slow-Light, 3/4R Vernier/WDM Bank & Disorder Alignment")
+    p_mmr.add_argument("--analysis", type=str, default="coupled_mrr_network")
+    p_mmr.add_argument("--topo", type=str, default="crow_chain", dest="network_topology")
+    p_mmr.add_argument("--n", type=int, default=4, dest="num_rings")
+    p_mmr.add_argument("--vernier-mode", type=str, default="vernier_cascade", dest="vernier_mode")
+    p_mmr.add_argument("--ch", type=int, default=8, dest="wdm_channels")
+    p_mmr.add_argument("--sigma-w", type=float, default=2.0, dest="disorder_sigma_w_nm")
+    p_mmr.add_argument("--gds", action="store_true", dest="export_gds")
+    p_mmr.add_argument("--json", type=str, default=None, dest="raw_json")
+
     args = parser.parse_args()
 
     if args.cmd in (None, "app"):
@@ -664,6 +685,10 @@ def main() -> None:
             _print_compact(agent_mpw_floorplan_lvs(d))
         elif args.agent_cmd == "cryo-snspd-iiiv":
             _print_compact(agent_cryo_snspd_iiiv(d))
+        elif args.agent_cmd == "ramzi-suite":
+            _print_compact(agent_ramzi_suite(d))
+        elif args.agent_cmd == "multi-mrr":
+            _print_compact(agent_multi_mrr(d))
 
 
 if __name__ == "__main__":

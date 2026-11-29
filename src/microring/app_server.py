@@ -176,6 +176,8 @@ from .cryo_snspd_iiiv_quantum import (
     simulate_heterogeneous_iiiv_taper,
     simulate_quantum_loss_chain_and_comb_jitter,
 )
+from .ramzi_suite import RAMZIConfig, simulate_ramzi_suite
+from .multi_mrr_synthesis import MultiMRRConfig, simulate_multi_mrr_suite
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1843,6 +1845,47 @@ def _advanced_frontier_sync(payload: dict) -> dict:
         if analysis != "quantum_loss_jitter" and "mode" not in kw:
             kw["mode"] = analysis
         return _attach_downloads({"analysis": "quantum_loss_jitter", **simulate_quantum_loss_chain_and_comb_jitter(QuantumLossJitterConfig(**kw))})
+    if analysis in ("ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link", "ramzi_mod", "ramzi_sfdr", "ramzi_filter", "ramzi_pam4"):
+        kw = _filter_dataclass_kwargs(RAMZIConfig, payload)
+        alias_map = {
+            "ramzi_mod": "ramzi_linearized_modulator",
+            "ramzi_sfdr": "ramzi_linearized_modulator",
+            "ramzi_filter": "ramzi_box_filter",
+            "ramzi_pam4": "ramzi_large_signal_link",
+        }
+        an_r = alias_map.get(analysis, analysis)
+        kw["analysis"] = an_r
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{an_r}.gds")
+        return _attach_downloads(simulate_ramzi_suite(RAMZIConfig(**kw)))
+    if analysis in (
+        "coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning",
+        "multi_mrr_network", "mrr_grid_2d", "nested_mrr", "taiji_mrr", "mrr_eit", "crit_eit", "vernier_3r", "wdm_mrr_bank", "mrr_disorder",
+    ):
+        kw = _filter_dataclass_kwargs(MultiMRRConfig, payload)
+        alias_m = {
+            "multi_mrr_network": ("coupled_mrr_network", None),
+            "mrr_grid_2d": ("coupled_mrr_network", ("network_topology", "grid_2d")),
+            "nested_mrr": ("coupled_mrr_network", ("network_topology", "nested_concentric")),
+            "taiji_mrr": ("coupled_mrr_network", ("network_topology", "taiji_feedback")),
+            "mrr_eit": ("multi_mrr_eit_ats_fano", None),
+            "crit_eit": ("multi_mrr_eit_ats_fano", None),
+            "vernier_3r": ("multi_mrr_vernier_wdm", ("vernier_mode", "vernier_cascade")),
+            "wdm_mrr_bank": ("multi_mrr_vernier_wdm", ("vernier_mode", "wdm_mux_bank")),
+            "mrr_disorder": ("multi_mrr_disorder_tuning", None),
+        }
+        if analysis in alias_m:
+            an_m, extra_kv = alias_m[analysis]
+            kw["analysis"] = an_m
+            if extra_kv and extra_kv[0] not in kw:
+                kw[extra_kv[0]] = extra_kv[1]
+        else:
+            kw["analysis"] = analysis
+        if kw["analysis"] != "multi_mrr_disorder_tuning" and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['analysis']}.gds")
+        return _attach_downloads(simulate_multi_mrr_suite(MultiMRRConfig(**kw)))
     return _attach_downloads(_nonlinear_lle_sync(payload))
 
 
