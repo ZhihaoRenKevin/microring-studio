@@ -62,6 +62,11 @@ When helping users design, sweep, fit, or lay out Photonic IC microring resonato
 | **Coupled 2-Field `SSFM` `LLE` Microcomb, `CROW` Slow-Light `SHG`/`FWM`, Dichroic `MZI` Cavity, `AMX` Phase Matching & Kerr Diode** | `uv run microring agent coupled-nonlinear --analysis coupled_dual_ring_lle --regime high_eff_pump_recycled --gds` |
 | **Multi-Mechanism Frequency Combs ($\chi^{(2)}$ Pockels $f+2f$, `EO+Kerr`/Pulse, `PhCR` Platicon, Turnkey `SIL`, Raman/`SBS`, `Haus` AM/FM MLL)** | `uv run microring agent multi-comb --mode chi2_quadratic_comb --submode pockels_soliton_dual_band --mat LN_Xcut --gds` |
 | **Octave `f-2f` + Broadband Pulley Coupler / `OFD` Phase Noise & 9-Platform Multi-Material Comb Benchmark (`3PA`/`PIN`/`PR`)** | `uv run microring agent comb-engineering --mode octave_f2f_pulley_comb --mat Si3N4 --gds` |
+| **SWG Nanophotonics Suite (Broadband `SWG` DC/MMI/PBS, `SWG` Edge & Single-Etch Grating I/O, Anti-Bend-Loss Trapezoidal `SWG-MRR`)** | `uv run microring agent swg-suite --mode swg_trapezoidal_bend_mrr --gds` |
+| **Photonic Crystal Suite (`1D` Nanobeam Cavity, `2D` PWE Bandgap / `W1` Slow-Light / `L3` Akahane, Valley-Hall Topological Z-Bend)** | `uv run microring agent phc-suite --mode phc_valley_hall_topological --gds` |
+| **Vertical/Horizontal `SOH` Slot & `Au` Hybrid Plasmonic FEM, Strict 1D `RCWA` + Hyperbolic Metalens `ASM`, Sagnac Loop Mirror** | `uv run microring agent slot-rcwa --mode slot_plasmonic_fem --geom vertical_slot_soh --gds` |
+| **Coherent `DP-QPSK`/`16/64-QAM` `4×4` MMI + BPS DSP, Time-Domain FFT PIC Netlist (`.s2p`) & `DML` Rate-Equation Laser Dynamics** | `uv run microring agent coherent-td-dml --mode coherent_dp_qam_link --fmt dp_16qam` |
+| **Foundry Script Codegen (Turnkey `gdsfactory` Python & Ansys Lumerical `.lsf` Export)** | `uv run microring agent export-scripts --device microring --mat Si --r 12 --gap 0.20` |
 
 ## Valid Keys Quick Reference
 - **7 Topologies (`--top`)**: `point_circular_ap`, `point_circular_ad`, `racetrack_ap`, `racetrack_ad`, `pulley_ap`, `pulley_ad`, `vernier_crow_ad`

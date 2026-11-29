@@ -1,7 +1,7 @@
 """MicroRing Studio (`microring`) - License-Free Photonic IC, MZI, Coupler, Eigenmode, CMT & GDSII Suite."""
 from __future__ import annotations
 
-__version__ = "3.18.0"
+__version__ = "3.19.0"
 
 from .active_tuning import (
     HEATER_METAL_CATALOG,
@@ -16,6 +16,7 @@ from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
     agent_comb_engineering_suite,
+    agent_coherent_td_dml_suite,
     agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
@@ -24,6 +25,7 @@ from .agent_tools import (
     agent_eom_multiphysics,
     agent_eom_rf_eye,
     agent_eocomb_opo_ssb,
+    agent_export_scripts,
     agent_fab_tolerance,
     agent_fit_spectrum,
     agent_generic_2d_fdfd,
@@ -46,6 +48,7 @@ from .agent_tools import (
     agent_opa_lidar,
     agent_pcm_photonics,
     agent_pdk_drc,
+    agent_phc_nanocavity_suite,
     agent_photodetector,
     agent_photonic_computing,
     agent_pic_netlist,
@@ -57,9 +60,11 @@ from .agent_tools import (
     agent_routing_crossings,
     agent_saw_sbs,
     agent_slab_diffractive,
+    agent_slot_plasmonic_rcwa,
     agent_status,
     agent_sweep_mrr,
     agent_swg_phc,
+    agent_swg_photonics_suite,
     agent_vernier_sil_gyro,
     agent_wbg_awg,
     agent_wdm_link,
@@ -456,6 +461,40 @@ from .comb_engineering_suite import (
     simulate_material_comb_benchmark,
     simulate_octave_f2f_pulley_comb,
 )
+from .swg_photonics_suite import (
+    SWG_SUITE_CATALOG,
+    SWGSuiteConfig,
+    simulate_swg_broadband_dc_mmi,
+    simulate_swg_io_couplers,
+    simulate_swg_photonics_suite,
+    simulate_swg_trapezoidal_bend_mrr,
+)
+from .phc_nanocavity_suite import (
+    PHC_SUITE_CATALOG,
+    PhCNanocavityConfig,
+    simulate_1d_nanobeam_cavity,
+    simulate_2d_pwe_bands_cavity,
+    simulate_phc_nanocavity_suite,
+    simulate_valley_hall_topological,
+)
+from .slot_plasmonic_rcwa import (
+    SLOT_RCWA_CATALOG,
+    SlotPlasmonicRCWAConfig,
+    generate_foundry_scripts,
+    simulate_rcwa_metasurface_metalens,
+    simulate_sagnac_loop_and_codegen,
+    simulate_slot_hybrid_plasmonic_wg,
+    simulate_slot_plasmonic_rcwa,
+)
+from .coherent_td_dml_suite import (
+    COHERENT_TD_DML_CATALOG,
+    CoherentTDDMLConfig,
+    parse_touchstone_snp,
+    simulate_coherent_dp_qam_link,
+    simulate_coherent_td_dml_suite,
+    simulate_dml_laser_dynamics,
+    simulate_pic_time_domain_netlist,
+)
 
 __all__ = [
     "__version__",
@@ -808,4 +847,35 @@ __all__ = [
     "simulate_comb_engineering_suite",
     "agent_multi_mechanism_comb",
     "agent_comb_engineering_suite",
+    "SWG_SUITE_CATALOG",
+    "SWGSuiteConfig",
+    "simulate_swg_broadband_dc_mmi",
+    "simulate_swg_io_couplers",
+    "simulate_swg_trapezoidal_bend_mrr",
+    "simulate_swg_photonics_suite",
+    "PHC_SUITE_CATALOG",
+    "PhCNanocavityConfig",
+    "simulate_1d_nanobeam_cavity",
+    "simulate_2d_pwe_bands_cavity",
+    "simulate_valley_hall_topological",
+    "simulate_phc_nanocavity_suite",
+    "SLOT_RCWA_CATALOG",
+    "SlotPlasmonicRCWAConfig",
+    "simulate_slot_hybrid_plasmonic_wg",
+    "simulate_rcwa_metasurface_metalens",
+    "simulate_sagnac_loop_and_codegen",
+    "simulate_slot_plasmonic_rcwa",
+    "generate_foundry_scripts",
+    "COHERENT_TD_DML_CATALOG",
+    "CoherentTDDMLConfig",
+    "parse_touchstone_snp",
+    "simulate_coherent_dp_qam_link",
+    "simulate_pic_time_domain_netlist",
+    "simulate_dml_laser_dynamics",
+    "simulate_coherent_td_dml_suite",
+    "agent_swg_photonics_suite",
+    "agent_phc_nanocavity_suite",
+    "agent_slot_plasmonic_rcwa",
+    "agent_coherent_td_dml_suite",
+    "agent_export_scripts",
 ]

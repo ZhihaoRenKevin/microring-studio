@@ -182,6 +182,10 @@ from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mr
 from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
 from .multi_mechanism_comb import MultiMechanismCombConfig, simulate_multi_mechanism_comb
 from .comb_engineering_suite import CombEngineeringConfig, simulate_comb_engineering_suite
+from .swg_photonics_suite import SWGSuiteConfig, simulate_swg_photonics_suite
+from .phc_nanocavity_suite import PhCNanocavityConfig, simulate_phc_nanocavity_suite
+from .slot_plasmonic_rcwa import SlotPlasmonicRCWAConfig, simulate_slot_plasmonic_rcwa
+from .coherent_td_dml_suite import CoherentTDDMLConfig, simulate_coherent_td_dml_suite
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1973,6 +1977,97 @@ def _advanced_frontier_sync(payload: dict) -> dict:
             kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_octave_pulley_{kw.get('core_material', 'Si3N4')}.gds")
         res_ce = simulate_comb_engineering_suite(CombEngineeringConfig(**kw))
         return _attach_downloads({"analysis": kw["mode"], **res_ce})
+    if analysis in (
+        "swg_broadband_dc_mmi", "swg_io_couplers", "swg_trapezoidal_bend_mrr",
+        "swg_dc", "swg_mmi", "swg_pbs", "swg_edge_coupler", "swg_grating_coupler", "trapezoidal_swg_mrr",
+    ):
+        kw = _filter_dataclass_kwargs(SWGSuiteConfig, payload)
+        alias_swg = {
+            "swg_dc": ("swg_broadband_dc_mmi", "swg_dc"),
+            "swg_mmi": ("swg_broadband_dc_mmi", "swg_mmi"),
+            "swg_pbs": ("swg_broadband_dc_mmi", "swg_pbs"),
+            "swg_edge_coupler": ("swg_io_couplers", "swg_edge_coupler"),
+            "swg_grating_coupler": ("swg_io_couplers", "swg_grating_coupler"),
+            "trapezoidal_swg_mrr": ("swg_trapezoidal_bend_mrr", "trapezoidal_bend_mrr"),
+        }
+        if analysis in alias_swg:
+            kw["mode"], def_sub = alias_swg[analysis]
+            kw.setdefault("submode", def_sub)
+        else:
+            kw["mode"] = analysis
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['mode']}_{kw.get('submode', 'default')}.gds")
+        res_swg = simulate_swg_photonics_suite(SWGSuiteConfig(**kw))
+        return _attach_downloads({"analysis": kw["mode"], **res_swg})
+    if analysis in (
+        "phc_1d_nanobeam_cavity", "phc_2d_pwe_bands_cavity", "phc_valley_hall_topological",
+        "nanobeam_cavity", "phc_2d_pwe", "w1_slow_light", "l3_cavity", "valley_hall_phc",
+    ):
+        kw = _filter_dataclass_kwargs(PhCNanocavityConfig, payload)
+        alias_phc = {
+            "nanobeam_cavity": ("phc_1d_nanobeam_cavity", "dielectric_mode"),
+            "phc_2d_pwe": ("phc_2d_pwe_bands_cavity", "triangular_te_gap"),
+            "w1_slow_light": ("phc_2d_pwe_bands_cavity", "w1_slow_light"),
+            "l3_cavity": ("phc_2d_pwe_bands_cavity", "l3_purcell_cavity"),
+            "valley_hall_phc": ("phc_valley_hall_topological", "honeycomb_valley_hall"),
+        }
+        if analysis in alias_phc:
+            kw["mode"], def_sub = alias_phc[analysis]
+            kw.setdefault("submode", def_sub)
+        else:
+            kw["mode"] = analysis
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['mode']}_{kw.get('submode', 'default')}.gds")
+        res_phc = simulate_phc_nanocavity_suite(PhCNanocavityConfig(**kw))
+        return _attach_downloads({"analysis": kw["mode"], **res_phc})
+    if analysis in (
+        "slot_hybrid_plasmonic_wg", "rcwa_metasurface_metalens", "sagnac_loop_and_codegen",
+        "vertical_slot", "horizontal_slot", "hybrid_plasmonic", "rcwa_grating", "metalens", "sagnac_mirror", "export_scripts",
+    ):
+        kw = _filter_dataclass_kwargs(SlotPlasmonicRCWAConfig, payload)
+        alias_sl = {
+            "vertical_slot": ("slot_hybrid_plasmonic_wg", "vertical_slot_soh"),
+            "horizontal_slot": ("slot_hybrid_plasmonic_wg", "horizontal_slot"),
+            "hybrid_plasmonic": ("slot_hybrid_plasmonic_wg", "hybrid_plasmonic_hpw"),
+            "rcwa_grating": ("rcwa_metasurface_metalens", "rcwa_grating"),
+            "metalens": ("rcwa_metasurface_metalens", "metalens_design"),
+            "sagnac_mirror": ("sagnac_loop_and_codegen", "sagnac_mirror"),
+            "export_scripts": ("sagnac_loop_and_codegen", "export_scripts"),
+        }
+        if analysis in alias_sl:
+            kw["mode"], def_sub = alias_sl[analysis]
+            kw.setdefault("submode", def_sub)
+        else:
+            kw["mode"] = analysis
+        if not kw.get("export_gds_path") and kw.get("submode", "") != "rcwa_grating":
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_{kw['mode']}_{kw.get('submode', 'default')}.gds")
+        res_sl = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(**kw))
+        return _attach_downloads({"analysis": kw["mode"], **res_sl})
+    if analysis in (
+        "coherent_dp_qam_link", "pic_time_domain_netlist", "dml_laser_dynamics",
+        "dp_16qam", "dp_qpsk", "dp_64qam", "td_netlist", "dml_laser",
+    ):
+        kw = _filter_dataclass_kwargs(CoherentTDDMLConfig, payload)
+        alias_cd = {
+            "dp_16qam": ("coherent_dp_qam_link", "dp_16qam"),
+            "dp_qpsk": ("coherent_dp_qam_link", "dp_qpsk"),
+            "dp_64qam": ("coherent_dp_qam_link", "dp_64qam"),
+            "td_netlist": ("pic_time_domain_netlist", "pulse_propagation"),
+            "dml_laser": ("dml_laser_dynamics", "small_signal_rin"),
+        }
+        if analysis in alias_cd:
+            kw["mode"], def_sub = alias_cd[analysis]
+            kw.setdefault("submode", def_sub)
+        else:
+            kw["mode"] = analysis
+        if kw["mode"] == "coherent_dp_qam_link" and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_coherent_mmi4x4_{kw.get('submode', 'dp_16qam')}.gds")
+        res_cd = simulate_coherent_td_dml_suite(CoherentTDDMLConfig(**kw))
+        return _attach_downloads({"analysis": kw["mode"], **res_cd})
     return _attach_downloads(_nonlinear_lle_sync(payload))
 
 

@@ -460,6 +460,21 @@ The two new `v3.18.0` live engines (`multi_mechanism_comb.py` and `comb_engineer
 
 ---
 
+## 7L. Independent v3.19.0 Commercial & Analytical Validation (`SWG` Nanophotonics, `1D/2D` PhC & Valley-Hall, `SOH` Slot / `Au` HPW FEM, Strict 1D `RCWA`, Coherent `DP-QAM`, Time-Domain PIC & `DML`)
+
+The four new `v3.19.0` live engines (`swg_photonics_suite.py`, `phc_nanocavity_suite.py`, `slot_plasmonic_rcwa.py`, and `coherent_td_dml_suite.py`) were validated blindly against **COMSOL Multiphysics 6.4 (`ewfd` 2D Vector Mode Analysis + 2D Floquet Periodic Port Diffraction)** across 10 independent commercial checks (`overall_pass: true`, elapsed `43.64 s`) via [`benchmarks/run_v319_nanophotonics_validation.py`](../benchmarks/run_v319_nanophotonics_validation.py) $\rightarrow$ [`benchmarks/outputs/v319_nanophotonics_validation.json`](../benchmarks/outputs/v319_nanophotonics_validation.json):
+
+| Benchmark Case | Commercial Solver / Exact Theory | `MicroRing Studio v3.19.0` (100% Live Solver) | Independent Agreement |
+| :--- | :--- | :--- | :---: |
+| **COMSOL 6.4 `ewfd`** Vertical `SOH` Slot (`220/100/220 nm, n=1.65`) TE0 @ `1550 nm` | $n_{\mathrm{eff}} = 1.821900$, $\Gamma_{\mathrm{slot}} = 30.423\%$ | de Rham `N2×P2` FEM: $n_{\mathrm{eff}} = 1.825375$, $\Gamma_{\mathrm{slot}} = 30.310\%$ | **`0.191%` / `0.114 pp`** |
+| **COMSOL 6.4 `ewfd`** Horizontal Slot (`110/50/110 nm, w=450 nm`) TM0 @ `1550 nm` | $n_{\mathrm{eff}} = 1.628909$, $\Gamma_{\mathrm{slot}} = 28.362\%$ | de Rham `N2×P2` FEM: $n_{\mathrm{eff}} = 1.631405$, $\Gamma_{\mathrm{slot}} = 28.352\%$ | **`0.153%` / `0.009 pp`** |
+| **COMSOL 6.4 `ewfd`** Complex `Au` Hybrid Plasmonic WG (`Au / 40 nm SiO2 / Si`) TM0 | $\mathrm{Re}(n_{\mathrm{eff}}) = 2.158754$, $\mathrm{Im}(n_{\mathrm{eff}}) = 0.005674$ | Complex `N2×P2` FEM: $\mathrm{Re} = 2.161887$, $\mathrm{Im} = 0.005683$ | **`0.145%` / `0.164%`** |
+| **COMSOL 6.4 `ewfd`** 2D Periodic Port `Si` Grating (`600×220 nm, f=0.50`) TE & TM | TE `R0/T0 = 0.401758 / 0.598242`; TM `R0/T0 = 0.010318 / 0.989682` | Strict Li-rule 1D `RCWA`: TE `0.401781 / 0.598219`; TM `0.010291 / 0.989709` (`0.0` unitarity) | **`2.3e-5` (TE) / `2.7e-5` (TM)** |
+| **`SWG` & `1D/2D` PhC / Valley-Hall (`swg_photonics_suite.py`, `phc_nanocavity_suite.py`)** | Dispersion-flattened SWG DC/MMI/PBS, trapezoidal SWG-MRR; 1D nanobeam, 2D PWE/W1/L3 Akahane, Valley-Hall `C6/C3v` | `SWG` DC **`7.93×`** BW, MMI **`1.79×`** shorter, PBS `50.0/27.6 dB`, Trapezoidal `SWG-MRR` **`5.90×`** bend-loss cut & **`5.84×`** $Q_{\mathrm{int}}$; `1D` `Q_rad=231,705` (`F_P=2,649`), `2D` TE gap `22.36%`, L3 Akahane **`9.82×`** $Q$, Valley-Hall `|\Delta C_v|=1.0` & **`+5.77 dB`** Z-bend | **EXACT / PASS** |
+| **Metalens, Sagnac/Codegen, Coherent `DP-QAM`, TD-PIC & `DML`** | Hyperbolic ASM, folded Sagnac `2.0×`, OIF 400ZR BPS DSP, Schur-complement FFT `.s2p`, RK4 DML rate eqs | Metalens `58.86%` eff (`Strehl=0.664`), Sagnac **`2.0×`** $V_\pi$, `DP-16QAM` SD-FEC pass (`DP-QPSK 4.36e-8`), TD-PIC `.s2p` (`\sigma=0.955`), `DML` `f_R=16.01 GHz`, **`23.33 GHz`** BW, **`-158.1 dBc/Hz`** RIN | **EXACT / PASS** |
+
+---
+
 ## 8. Physical Scope Boundaries
 
 - **High-Confidence Regime (`MicroRing Studio` 2D Bent FEM + Spatial CMT + 2D FDFD + EME + 2D Multiphysics FEM)**:

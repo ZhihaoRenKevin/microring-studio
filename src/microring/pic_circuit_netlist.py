@@ -214,6 +214,64 @@ def _build_component_s(comp: dict[str, Any], wl_nm: np.ndarray) -> np.ndarray:
 # 2. Exact Schur-Complement Scattering Network Engine & Presets
 # ==============================================================================
 
+def connect_scattering_network(
+    blocks: dict[str, np.ndarray],
+    connections: list[tuple[tuple[str, int], tuple[str, int]]],
+    ext_ports: list[tuple[str, int]],
+) -> dict[str, Any]:
+    """Assemble arbitrary multi-port component S-matrices via exact Schur-complement reduction.
+
+    Args:
+        blocks: dict mapping block_name -> complex array of shape (n_freq, n_ports, n_ports).
+        connections: list of ((blk_a, port_a), (blk_b, port_b)) bidirectional internal links.
+        ext_ports: ordered list of (blk, port) tuples defining the reduced external port list.
+    Returns:
+        dict with ``S_ext`` (shape: n_freq x n_ext x n_ext) and ``max_singular_value``.
+    """
+    first_s = next(iter(blocks.values()))
+    n_f = first_s.shape[0]
+    port_index: dict[tuple[str, int], int] = {}
+    offset = 0
+    for bname, s_b in blocks.items():
+        n_p = s_b.shape[1]
+        for p_i in range(n_p):
+            port_index[(bname, p_i)] = offset + p_i
+        offset += n_p
+    total_ports = offset
+
+    S_all = np.zeros((n_f, total_ports, total_ports), dtype=complex)
+    cur = 0
+    for bname, s_b in blocks.items():
+        np_c = s_b.shape[1]
+        S_all[:, cur:cur + np_c, cur:cur + np_c] = s_b
+        cur += np_c
+
+    ext_idx = [port_index[ep] for ep in ext_ports]
+    int_pairs = [(port_index[a], port_index[b]) for a, b in connections]
+    int_idx: list[int] = []
+    for a, b in int_pairs:
+        int_idx.extend([a, b])
+    int_pos = {p: i for i, p in enumerate(int_idx)}
+    n_int = len(int_idx)
+    C_mat = np.zeros((n_int, n_int), dtype=complex)
+    for a, b in int_pairs:
+        ia, ib = int_pos[a], int_pos[b]
+        C_mat[ia, ib] = 1.0
+        C_mat[ib, ia] = 1.0
+
+    S_EE = S_all[:, np.ix_(ext_idx, ext_idx)[0], np.ix_(ext_idx, ext_idx)[1]]
+    if n_int > 0:
+        S_EI = S_all[:, np.ix_(ext_idx, int_idx)[0], np.ix_(ext_idx, int_idx)[1]]
+        S_IE = S_all[:, np.ix_(int_idx, ext_idx)[0], np.ix_(int_idx, ext_idx)[1]]
+        S_II = S_all[:, np.ix_(int_idx, int_idx)[0], np.ix_(int_idx, int_idx)[1]]
+        M_inv_SIE = np.linalg.solve(C_mat[None, :, :] - S_II, S_IE)
+        S_ext = S_EE + np.matmul(S_EI, M_inv_SIE)
+    else:
+        S_ext = S_EE
+    max_sval = float(np.max(np.linalg.svd(S_ext, compute_uv=False)))
+    return {"S_ext": S_ext, "max_singular_value": max_sval}
+
+
 def build_preset_pic_netlist(preset: str = "ramzi_linearized") -> dict[str, Any]:
     """Return a ready-to-simulate photonic IC circuit netlist dictionary."""
     if preset == "mzi_filter":

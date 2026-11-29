@@ -6,7 +6,7 @@
 
 [![Run Online in Browser](https://img.shields.io/badge/Run_Online-GitHub_Codespaces-2ea44f?logo=github)](https://codespaces.new/ZhihaoRenKevin/microring-studio?quickstart=1)
 [![Desktop Installers: .dmg & .exe](https://img.shields.io/badge/Desktop_App-macOS_.dmg_%7C_Win_.exe-0284c7)](https://github.com/ZhihaoRenKevin/microring-studio/releases/latest)
-[![Release: v3.18.0](https://img.shields.io/badge/release-v3.18.0-10b981.svg)](https://github.com/ZhihaoRenKevin/microring-studio/releases/tag/v3.18.0)
+[![Release: v3.19.0](https://img.shields.io/badge/release-v3.19.0-10b981.svg)](https://github.com/ZhihaoRenKevin/microring-studio/releases/tag/v3.19.0)
 [![Wavebands: 400nm–14µm](https://img.shields.io/badge/wavebands-400nm%20Vis%20to%2014%CE%BCm%20Mid--IR-ec4899.svg)](./VERIFICATION_AND_BENCHMARKS.md)
 [![AI Modes: Offline | Claude | Codex | Ollama](https://img.shields.io/badge/AI_Modes-Offline_%7C_Claude_%7C_Codex_%7C_Ollama-8b5cf6.svg)](./tutorials/ai_agents_codex_claude.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
@@ -19,7 +19,7 @@
 
 ## 100% 独立第一性原理物理引擎：绝非“预制菜”，任意参数实时重算
 
-> **MicroRing Studio（`v3.18.0`：`51` 个 MCP 工具、`80` 个分 8 大类前沿交互模式 + 一键导出 `.GDS`/`.CSV`/`.SVG`·`.s2p`、`29` 种体材料 + `27` 种二维范德华材料）中的每一个模块都是独立运行的底层数值物理求解器，不是预制演示、查表插值或拟合包装。**
+> **MicroRing Studio（`v3.19.0`：`56` 个 MCP 工具、`92` 个分 8 大类前沿交互模式 + 一键导出 `.GDS`/`.CSV`/`.SVG`·`.s2p`、`29` 种体材料 + `27` 种二维范德华材料）中的每一个模块都是独立运行的底层数值物理求解器，不是预制演示、查表插值或拟合包装。**
 >
 > 只要修改**任意**物理参数（波导宽/高/侧壁倾角、耦合间距、微环半径、阵列节距、天线阵元数、材料体系、二维材料面内晶轴转角 $\theta$、工作波长 `400 nm – 18 µm`、温度 `10 mK – 400 K`、偏置电压、金丝键合跨距与拱高、倒装微凸点高度、波特率 `NRZ`/`PAM4`、`FFE` 抽头数、泵浦功率、脉冲脉宽或悬臂梁尺寸），软件都会**在本机 CPU/GPU 上从零重算偏微分/常微分控制方程与 ABCD 级联网络**：
 > - **2D 保形全矢量麦克斯韦有限元（`Nedelec1/2 + P2`）**：实时求解直波导、弯曲环、双芯超模、应变锗探测器、低温 `NbN`/`WSi`/`MoSi` 超导单光子探测器 `SNSPD`、异质 `III-V-on-Si/SiN` 混成锥形、相变 `PCM` 及 `Ce:YIG` 旋磁波导截面；
@@ -30,7 +30,7 @@
 
 ---
 
-## 四方独立求解器验证总览（全 13 套件 · `14/14` 物理审计 `PASS` + `v3.10–v3.18` 全栈）
+## 四方独立求解器验证总览（全 13 套件 · `14/14` 物理审计 `PASS` + `v3.10–v3.19` 全栈）
 
 **MicroRing Studio (`v3.9.0`)** 全部 13 项物理套件均为纯开源第一性原理独立求解器（`scikit-fem` + `NumPy/SciPy`，无任何商业求解器痕迹或预制查表）。全部基准均从同一份中立物理规格 JSON 出发，独立头对头对标 **Ansys Lumerical 2026 R1**（`MODE`、`3D/2D FDTD` RTX 5090 GPU、`EME`、`CHARGE` 完整 3×3 结+正向 PIN、`HEAT` 稳态+瞬态、`INTERCONNECT`）、**COMSOL Multiphysics 6.4**（`ewfd`、`emw`、`es`、`ht` 2D/3D 严格 BDF 瞬态、`GeneralFormPDE`）与 **Ansys HFSS 2026 R1**（`10–340 GHz` 三维全波驱动模式与 `220 µm` 周期 Bragg 阻带），同时完成 **369 篇独立 DOI 实验论文实算核验（`367/369 PASS`，`99.5%`；其余 2 篇非均匀 Floquet/PSO 逆向优化器件按物理适用边界如实保留，不做人为拟合）**。
 
@@ -60,6 +60,7 @@
 | **V16** | SOI 双芯超模衰减 $\gamma_g$、`X切 TFLN` 脊波导 RAMZI、盲导 3 环 CROW `.GDS`（`R=5 µm`）、高线性 `RAMZI` 与多微环全栈 | **COMSOL 6.4 (`ewfd`)** & **Lumerical `3D FDTD`**（GPU） | SOI 双芯 $\Delta n$ **`0.72%`**、衰减率 $\gamma_g$ **`8.4101 vs 8.4118 µm⁻¹`（`0.02%`）**；`X切 TFLN` 脊 $n_{\mathrm{eff}}$ **`0.001%`**；盲导 3 环 CROW 3-dB 通带 **`114.33 vs 121.7 GHz`（`6.06%`）**；双环推挽 RAMZI 无损根 $\kappa_{\mathrm{opt}} = 0.750000$（`0.000%`）、**`+18.26 dB` `SFDR3` 增益**；椭圆 `N=3/5` IIR 全通分解误差 **`1.67e-15 / 9.55e-15`**；`PAM4` `RLM` `0.9861 vs 0.8587`；`CRIT/EIT` `31.3 dB`（`S=145.8×`）、`3R` 游标 `30×`（`222 nm`）、`8` 通道 WDM `0.138 dB` 插损、`4R` 失配热对准良率 `30% -> 100%` |
 | **V17** | 跨倍频程 `X切 TFLN` (`1550/775 nm`) 与 `4H-SiC` (`1550/750 nm`) 双色微腔、`TFLN` 光子分子双芯、多物理场硅 PN/TFLN `RAMZI`、`SFDR5`/`I/Q QAM`、真双腔 `SSFM LLE` 与克尔光二极管 | **COMSOL 6.4 (`ewfd`)** & 第一性原理闭环 | `X切 TFLN` `1550/775 nm` $n_{\mathrm{eff}}$ **`0.002%`/`0.002%`**；`4H-SiC` `1550/750 nm` $n_{\mathrm{eff}}$ **`0.000%`/`0.002%`**；`TFLN` 双芯超模 $\Delta n$ **`0.498%`**；硅 PN TCAD 联立 RAMZI 相比 MZM 提升 **`+29.96 dB` `SFDR3`**；光子分子 `CS-SSB` 转换 **`82.51%`**（边带抑制 `32.7 dB`）；`SFDR5` **`7.07:1`** 斜率（`+26.21 dB`）；`I/Q 16-QAM` 非线性 EVM 降低 **`4.87×`**；真双腔 `LLE` **`32.20%`** 效率；双色耦合 **`70–100×`**、`AMX` 残差 **`0.000 GHz`**（`54×`）、克尔光二极管互易误差 **`1.08e-18`** 与 **`18.86 dB`** 隔离 |
 | **V18** | 多材料多机理光梳全谱系：`AlGaAsOI`/`GaP-OI`/`X切 LiTaO3`、倍频程 `Si3N4` 滑轮耦合器 (`1550/1000 nm`)、$\chi^{(2)}$ 双波段光梳、`EO+Kerr`、`PhCR` 双向 `LLE`、交钥匙 `SIL`、拉曼/`SBS`、锁模激光梳与 `OFD` | **COMSOL 6.4 (`ewfd`)** & 第一性原理闭环 | `AlGaAsOI` $n_{\mathrm{eff}}$ **`0.0003%`**、`GaP-OI` **`0.0001%`**、`X切 LiTaO3` **`0.0005%`**、倍频程 `Si3N4` 环/总线 (`1550/1000 nm`) **`0.0000%–0.0002%`**、滑轮 $\Delta n$ **`0.0015%–0.0017%`**（最大 `0.0017%`）；$\chi^{(2)}$ $f+2f$ `71+77` 根梳齿（$n_{2,\mathrm{eff}}$ 符号翻转）；`EO+Kerr` 展宽 **`5.06×`**；`LiTaO3` `PhCR` **`26.8%`** 平顶梳；交钥匙 `SIL` **`180°`** 相位窗口（`87.4×` 线宽压缩）；`4H-SiC` 拉曼避让 **`9.3×`**、`SBS` 6 阶级联（`16.2 Hz`）；滑轮短波恢复 **`+12.9 dB`**、`AlGaAs` **`35 µW`** 阈值（含 `3PA`/Si PIN 载流子/TFLN vs `LiTaO3` 光折变 `26×`） |
+| **V19** | 亚波长光栅 `SWG` 与梯形柱 `SWG-MRR`、`1D/2D` 光子晶体与谷霍尔拓扑、`SOH` 槽波导与 `Au` 混合等离激元 FEM、严格 1D `RCWA` + 超透镜、Sagnac/脚本生成、相干 `DP-QAM`、时域网表与 `DML` | **COMSOL 6.4 (`ewfd` 本征模 + 周期端口)** & 第一性原理闭环 | 垂直 `SOH` 槽 TE0 $n_{\mathrm{eff}}$ **`0.191%`**、$\Gamma_{\mathrm{slot}}$ **`0.114 pp`**；水平槽 TM0 $n_{\mathrm{eff}}$ **`0.153%`**、$\Gamma_{\mathrm{slot}}$ **`0.009 pp`**；复数 `Au` 混合等离激元 $\mathrm{Re}(n_{\mathrm{eff}})$ **`0.145%`**、$\mathrm{Im}(n_{\mathrm{eff}})$ **`0.164%`**（`9e-6`）；严格 1D `RCWA` 硅光栅 TE `R0/T0` **`2.3e-5`**（`0.0056%`）、TM `R0/T0` **`2.7e-5`**（幺正误差 `0.0`）；`SWG` DC **`7.93×`** 带宽、梯形柱 `SWG-MRR` 弯损降 **`5.90×`** & $Q_{\mathrm{int}}$ 提 **`5.84×`**；`1D` 纳米梁 `Q_rad=231.7k`、`2D` L3 Akahane **`9.82×`** $Q$、谷霍尔 **`+5.77 dB`** Z 弯保护；相干 `DP-16QAM` 通过 SD-FEC、时域网表 `.s2p`（`0.955`）、`DML` `23.3 GHz` 带宽 |
 
 <details>
 <summary><b>展开查看 18 子图四方商业软件对比总图（套件 1–13：MicroRing vs. Lumerical / COMSOL / HFSS 3D）</b></summary>
@@ -76,6 +77,11 @@
 
 ## 核心亮点
 
+- **亚波长光栅 `SWG`、一维/二维光子晶体、槽波导/等离激元 FEM、严格 1D `RCWA` 超透镜、Sagnac/脚本生成、相干 `DP-QAM`、时域网表与 `DML` 全栈（`v3.19.0`，`56` 个 MCP 工具，`92` 个前沿模式）**：
+  - **亚波长光栅 `SWG` 纳米光子学全栈（`swg_photonics_suite.py`）**：色散工程宽带 `SWG` 定向耦合器（带宽扩展 **`7.93×`**，`277.5 vs 35.0 nm`）、超紧凑 `SWG` MMI（长度缩减 **`1.79×`**、带宽增 **`2.39×`**）、各向异性 `SWG` 偏振分束器（`PER_TE = 49.99 dB`、`PER_TM = 27.58 dB`、`112.5 nm` 18-dB 带宽）、超材料 `SWG` 端面耦合器（`PDL = 0.343 dB`）与单步刻蚀 `220 nm` `SWG` 表面光栅（`41.3 nm` 1-dB 带宽），以及抗弯损**梯形硅柱 `SWG-MRR` 亚波长微环**（90° 弯曲损耗降低 **`5.90×`**，本征 $Q_{\mathrm{int}}$ 提升 **`5.84×`**，与 `swg_and_phc_mrr.py` 生物传感 `SWG` 微环互补）+ `.GDS`。
+  - **一维/二维光子晶体纳腔与谷霍尔拓扑光子学（`phc_nanocavity_suite.py`）**：`1D` 光子晶体纳米梁微腔（介质模 `Q_rad = 231,705`、`F_P = 2,649.4`；空气模 `Q_rad = 269,068`、`F_P = 11,683.1`）、`2D` 三角晶格平面波展开（`81` 平面波、`22.36%` 完全 TE 带隙）+ `W1` 慢光波导（`n_g = 28`、`NDBP = 0.5205`）+ `L3` Akahane 调孔 Purcell 腔（$Q$ 提升 **`9.82×`**，`5,033 -> 49,431`、`V_eff = 0.70`、`F_P = 4,207.9`），以及 `C6/C3v` **谷霍尔（Valley-Hall）拓扑光子晶体**（狄拉克点误差 `0.00022`、`|\Delta C_v| = 1.0`、120° Z 弯传输保护 **`+5.77 dB`**）+ `.GDS`。
+  - **`SOH` 槽波导与复数 `Au` 混合等离激元 FEM、严格 1D `RCWA` 超透镜、Sagnac 环镜与脚本导出（`slot_plasmonic_rcwa.py`）**：严格满足 de Rham 复形的 `Nedelec×Lagrange` 二维矢量 FEM 求解垂直 `SOH` 槽（COMSOL 6.4 误差 `0.191%` / $\Gamma_{\mathrm{slot}}$ `0.114 pp`）、水平槽（`0.153%` / `0.009 pp`）及复数 Drude-Lorentz 金膜混合等离激元波导（实部 `0.145%`、虚部损耗 `0.164%`）；含 Li 逆规则的严格 1D `RCWA`（COMSOL 6.4 周期端口盲测 TE 误差 `2.3e-5`、TM 误差 `2.7e-5`、无损幺正误差 `0.0`）+ 双曲超透镜 `ASM`（`NA = 0.584`、聚焦效率 `58.86%`）；宽带 Sagnac 环镜（`99.79%`）/ 折叠半 $V_\pi$ 谐振腔（`2.0×`）；以及一键生成可直接运行的 `gdsfactory` Python 与 Ansys Lumerical `.lsf` 代码。
+  - **相干 `DP-QPSK`/`16/64-QAM` 链路、时域 FFT 光子网表（支持 `.s2p`）与直调激光器 `DML` 速率方程（`coherent_td_dml_suite.py`）**：`4×4` MMI 90° 光混频器（`CMRR = 32.76 dB`）、平衡探测散粒/热噪声、激光器 Wiener 相噪与导频锁定盲相位搜索 (`BPS`) DSP（`DP-16QAM` 通过 SD-FEC，`DP-QPSK` `BER = 4.36e-8`）；1024 点 FFT Schur 补时域任意光路网表并支持导入 IEEE Touchstone `.s2p`（无源性 `0.955 <= 1.0`）；以及 RK4 直调半导体激光器 `DML` 速率方程（`I_th = 10.74 mA`、`f_R = 16.01 GHz`、3-dB 带宽 `23.33 GHz`、`RIN = -158.1 dBc/Hz`、`25G NRZ` `ER = 6.62 dB` + 啁啾）。
 - **多材料 × 多机理片上光梳全谱系与工程闭环套件（`v3.18.0`，`51` 个 MCP 工具，`80` 个前沿模式）**：
   - **6 大独立机理光梳求解器（`multi_mechanism_comb.py`）**：联立双包络 $\chi^{(2)}$–$\chi^{(3)}$ 二次/泡克耳斯 $f+2f$ 光梳（实时 2D-FEM 提取 GVM 与 QPM 周期，基频+倍频同步起振 `71+77` 根梳齿，并支持负失谐级联 $n_{2,\mathrm{eff}}$ 符号翻转正常色散孤子）、时域 `EO + Kerr` 混合与同步脉冲泵浦孤子微梳（耦合多层 CPW 微波-光波群速失配，相比线性 EO 梳实现 `5.06×` 克尔展宽）、`PhCR` 多谐波内壁波纹与双向 CW/CCW `LLE` 闭环（在正常色散 `X切 LiTaO3` 中实现 `26.79%` 转换效率确定性自启动 Platicon）、交钥匙自注入锁定 (`Turnkey SIL`) 孤子微梳（映射 `180°` DFB 反馈相位窗、`87.4×` 线宽压缩、免扫频一键起振）、晶体窄峰拉曼 vs 克尔 FSR 避让诊断（`4H-SiC` `9.3×` 抑制比）/ Stokes 孤子与奇偶多阶布里渊 `SBS` 级联微梳（6 阶、`16.2 Hz` 线宽），以及集成增益腔 Haus/`CQGLE` 被动锁模 AM 脉冲梳（`0.523 ps`）与无 SA 的 FM 调频平顶梳（`AM = 0.268`）+ `.GDS`。
   - **倍频程 $f\text{--}2f$ 滑轮耦合器/`OFD` 相噪与 9 大材料横向基准（`comb_engineering_suite.py` + 升级 `nonlinear_lle.py`）**：跨倍频程 2D 弯曲 FEM 色散与双色散波分析（`Si3N4` `0.951` 倍频程）、滑轮耦合器 vs 点耦合器宽带 CMT（短波色散波提取恢复 **`+12.92 dB`**，COMSOL 6.4 盲测环/总线 $n_{\mathrm{eff}}$ 误差 `0.0000%–0.0002%`、滑轮 $\Delta n$ 误差 `0.0015%–0.0017%`）、热反冲/辅助平衡激光核算、片上 $f\text{--}2f$ 拍频信噪比（`49.72 dB`）与光学分频 (`OFD`) 微波相噪（`-97.92 dBc/Hz @ 10 kHz`）；9 平台实时基准（`AlGaAs` `35 µW` 最低阈值，COMSOL 6.4 误差 `0.0003%`；`GaP` `0.0001%`；`LiTaO3` `0.0005%`）并内置 `3PA`、硅 `-15 V` 反偏 `PIN` 扫除载流子（$\tau_{\mathrm{fc}}$ 降 `50×`）、`TFLN` 蓝移光折变 vs `LiTaO3`（低 `26×`）及修复 `GNLSE` `AlGaAs`（$\gamma = 544.1\ \text{W}^{-1}\text{m}^{-1}$、`2.50` 倍频程超连续谱）。

@@ -1924,7 +1924,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
 
           <div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:10px;align-items:end;">
             <div class="form-row" style="margin:0;">
-              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (80 Live Modes · 8 Categories)</label>
+              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (92 Live Modes · 8 Categories)</label>
               <select id="fr-mode" onchange="onFrontierModeChange()">
                 <optgroup label="1. Nonlinear, Multi-Mechanism Microcombs, OPO &amp; Kerr SSB">
                   <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA/3PA/PR)</option>
@@ -1962,6 +1962,8 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="mrr_laser">💡 Active Rare-Earth (Er) / Heterogeneous InGaAsP MRR Laser</option>
                   <option value="optical_amplifier">🔊 On-Chip Optical Amplifier (InGaAsP SOA &amp; Er:Si₃N₄ EDWA + ASE NF)</option>
                   <option value="heterogeneous_iiiv">🧬 Heterogeneous III-V-on-Si/SiN Hybrid Active-Passive Mode Taper (2D-FEM Γ_MQW)</option>
+                  <option value="coherent_dp_qam_link">📡 400G/800G Coherent DP-QPSK/16-QAM/64-QAM Link (4×4 MMI 90° Hybrid + BPD + BPS DSP)</option>
+                  <option value="dml_laser_dynamics">⚡ Direct-Modulated DFB/DBR Laser (DML) Dynamics (RK4 Rate Eq · f_R · K-Factor · RIN · Chirp)</option>
                 </optgroup>
                 <optgroup label="3. Microwave Photonics, Gyroscopes &amp; Acousto-Optics">
                   <option value="mrr_mwp">📻 MRR Microwave Photonics (TTD/OBFN · RF Notch · OEO · Optical Diff/Integrator)</option>
@@ -1978,6 +1980,9 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="topological_mrr">🛡️ Topological Photonic MRR Lattices (1D SSH Zero-Mode &amp; 2D Hafezi Quantum Hall)</option>
                   <option value="oam_vortex_mrr">🌪️ Integrated Angular-Grating OAM Vortex Beam MRR Emitter (3D Vector Dipole + GDS)</option>
                   <option value="photonic_molecule">⚛️ Dual-Ring Photonic Molecule &amp; PT Exceptional Point</option>
+                  <option value="phc_1d_nanobeam_cavity">🔬 1D PhC Nanobeam Cavity (Quan-Loncar Bloch Taper · Light-Cone Q_rad · V_eff · Purcell F_P)</option>
+                  <option value="phc_2d_pwe_bands_cavity">💎 2D PhC Plane-Wave Expansion (Γ–M–K–Γ Bands · W1 Slow-Light NDBP · Akahane L3 Cavity)</option>
+                  <option value="phc_valley_hall_topological">🛡️ 2D Honeycomb Valley-Hall Topological PhC (C₆→C₃ Berry Curvature · C_v=±½ · 120° Z-Bend)</option>
                 </optgroup>
                 <optgroup label="5. Photonic AI, Optical Computing &amp; Switch Fabrics">
                   <option value="reservoir_switch">🧠 Silicon MRR Photonic Reservoir Computer (XOR / NARMA-10) &amp; N×N Optical Switch Matrix</option>
@@ -1996,6 +2001,9 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="routing_crossings">✚ 2D-FDFD MMI Waveguide Crossing, Milton-Burns Taper &amp; PIC Auto-Router</option>
                   <option value="opa_lidar">📡 Optical Phased Array &amp; 2D Solid-State LiDAR (OPA + SLSR + GDS)</option>
                   <option value="isolator_mems">🧲 Non-Reciprocal Ce:YIG/Spatiotemporal Isolator &amp; Photonic MEMS Pull-In Switch</option>
+                  <option value="pic_time_domain_netlist">⏱️ Time-Domain PIC Circuit Netlist (1024-pt FFT Pulse/PAM4) &amp; Touchstone .sNp Importer</option>
+                  <option value="rcwa_metasurface_metalens">🪞 Strict 1D RCWA Grating (Li Inverse Rule · 10⁻¹⁴ Unitarity) &amp; Hyperbolic Metalens PSF</option>
+                  <option value="sagnac_loop_and_codegen">🔁 Broadband Sagnac Loop Mirror / Folded Half-V_π Cavity &amp; gdsfactory/Lumerical .lsf Codegen</option>
                 </optgroup>
                 <optgroup label="7. Passive Filters, Detectors, Polarization, MDM, SWG &amp; PhCR">
                   <option value="ramzi_box_filter">📦 Multi-Ring Box-Like IIR RAMZI Filter (Elliptic / Chebyshev / Butterworth)</option>
@@ -2013,6 +2021,10 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="wbg">📶 Waveguide Bragg Grating (π-Shifted / Apodized / Chirped)</option>
                   <option value="awg">🌈 Arrayed Waveguide Grating (AWG 1×8 / 1×16 WDM Demux)</option>
                   <option value="swg">🧱 Sub-Wavelength Grating (SWG) Ring (2nd-Order Rytov + Bloch)</option>
+                  <option value="swg_trapezoidal_bend_mrr">🧱 Trapezoidal-Pillar Anti-Bend-Loss SWG Bend &amp; Broadband SWG-Coupled SWG-MRR</option>
+                  <option value="swg_broadband_dc_mmi">🔀 Broadband SWG 3-dB Directional Coupler, Compact SWG-MMI &amp; SWG PBS (2nd-Order Rytov)</option>
+                  <option value="swg_io_couplers">🔌 Metamaterial SWG Edge Spot-Size Converter &amp; Single-Etch 220 nm SWG Grating Coupler</option>
+                  <option value="slot_hybrid_plasmonic_wg">⚡ 2D Vector FEM Vertical SOH Slot, Horizontal Slot &amp; Au Hybrid Plasmonic Waveguide (HPW)</option>
                   <option value="phcr">💎 Photonic Crystal Ring (PhCR) Selective Mode Splitting</option>
                 </optgroup>
                 <optgroup label="8. Lab Data Inversion, Biosensing, Dual-Comb &amp; 2D vdW Materials">
@@ -7225,6 +7237,66 @@ function onFrontierModeChange(skipRun) {
     setOpts([['tfln_vs_litao3_pr', 'TFLN Strong Photorefractive vs LiTaO₃ PR-Free LLE'], ['algaas_3pa_thermal', 'AlGaAsOI 35 µW Threshold + 3PA & Thermal Clamping'], ['si_pin_sweepout', 'Si 1550 nm Unbiased FCA vs -15 V PIN Carrier Sweep-Out']]);
     lblP1.textContent = 'Pump Power [mW]'; p1.value = '45';
     lblP2.textContent = 'Ref Q_int'; p2.value = '3000000';
+  } else if (mode === 'swg_broadband_dc_mmi') {
+    lblSub.textContent = 'SWG Component';
+    setOpts([['swg_dc', 'Broadband SWG 3-dB Directional Coupler (vs Solid DC)'], ['swg_mmi', 'Compact Broadband SWG 2×2 MMI (vs Solid MMI)'], ['swg_pbs', 'Anisotropic SWG Polarization Beam Splitter (PBS)']]);
+    lblP1.textContent = 'SWG Period Λ [nm]'; p1.value = '240';
+    lblP2.textContent = 'Duty Cycle f'; p2.value = '0.50';
+  } else if (mode === 'swg_io_couplers') {
+    lblSub.textContent = 'SWG I/O Coupler';
+    setOpts([['swg_edge_coupler', 'Metamaterial SWG Edge Spot-Size Converter (Low PDL)'], ['swg_grating_coupler', 'Single-Etch 220 nm Lateral-SWG Surface Grating Coupler']]);
+    lblP1.textContent = 'SWG Period Λ [nm]'; p1.value = '240';
+    lblP2.textContent = 'Lateral Duty / Tip'; p2.value = '0.36';
+  } else if (mode === 'swg_trapezoidal_bend_mrr') {
+    lblSub.textContent = 'Core Platform';
+    setOpts([['Si', 'SOI 220 nm Trapezoidal Anti-Bend-Loss SWG-MRR'], ['Si3N4', 'Si₃N₄ 400 nm Trapezoidal SWG-MRR'], ['4H-SiC', '4H-SiC Trapezoidal SWG-MRR']]);
+    lblP1.textContent = 'Bend Radius R [µm]'; p1.value = '8';
+    lblP2.textContent = 'SWG Period Λ [nm]'; p2.value = '240';
+  } else if (mode === 'phc_1d_nanobeam_cavity') {
+    lblSub.textContent = 'Nanobeam Cavity Mode';
+    setOpts([['dielectric_mode', 'Dielectric-Mode 1D PhC Nanobeam (Quan-Loncar Taper)'], ['air_mode', 'Air-Mode 1D PhC Nanobeam (Ultra-High Sensing / Purcell)']]);
+    lblP1.textContent = 'Taper Holes N_t'; p1.value = '10';
+    lblP2.textContent = 'Mirror Holes N_m'; p2.value = '8';
+  } else if (mode === 'phc_2d_pwe_bands_cavity') {
+    lblSub.textContent = '2D PhC Analysis';
+    setOpts([['triangular_te_gap', '2D Triangular Lattice PWE Band Diagram (Γ–M–K–Γ)'], ['w1_slow_light', 'W1 Line-Defect Slow-Light Waveguide (n_g & NDBP)'], ['l3_purcell_cavity', 'Akahane L3 Nanocavity (End-Hole Shift Q & Purcell F_P)']]);
+    lblP1.textContent = 'Hole Radius r/a'; p1.value = '0.30';
+    lblP2.textContent = 'L3 Shift s/a'; p2.value = '0.16';
+  } else if (mode === 'phc_valley_hall_topological') {
+    lblSub.textContent = 'Core Platform';
+    setOpts([['Si', 'SOI 220 nm Honeycomb C₆→C₃ Valley-Hall PhC'], ['Si3N4', 'Si₃N₄ Honeycomb Valley-Hall PhC'], ['4H-SiC', '4H-SiC Honeycomb Valley-Hall PhC']]);
+    lblP1.textContent = 'Large Hole r_A/a'; p1.value = '0.22';
+    lblP2.textContent = 'Small Hole r_B/a'; p2.value = '0.11';
+  } else if (mode === 'slot_hybrid_plasmonic_wg') {
+    lblSub.textContent = 'Slot / Plasmonic Geometry';
+    setOpts([['vertical_slot_soh', 'Vertical Dual-Rail SOH EO Slot Waveguide (2D Vector FEM)'], ['horizontal_slot', 'Horizontal Si / Nanogap / Si Slot Waveguide (TM₀ FEM)'], ['hybrid_plasmonic_hpw', 'Au / Nanogap SiO₂ / Si Hybrid Plasmonic WG (Complex FEM)']]);
+    lblP1.textContent = 'Slot / Gap [nm]'; p1.value = '100';
+    lblP2.textContent = 'Slot Index n_slot'; p2.value = '1.65';
+  } else if (mode === 'rcwa_metasurface_metalens') {
+    lblSub.textContent = 'RCWA / Metalens Mode';
+    setOpts([['rcwa_grating', 'Strict 1D RCWA Grating & 0–2π Phase Library (TE)'], ['metalens_design', 'RCWA-Synthesized Hyperbolic Metalens Focusing PSF']]);
+    lblP1.textContent = 'Period Λ [nm]'; p1.value = '600';
+    lblP2.textContent = 'Pillar Height [nm]'; p2.value = '850';
+  } else if (mode === 'sagnac_loop_and_codegen') {
+    lblSub.textContent = 'Sagnac / Codegen Mode';
+    setOpts([['sagnac_mirror', 'Broadband Sagnac Loop Reflector (2D-FEM DC)'], ['sagnac_folded_cavity', 'Folded Half-V_π Sagnac Fabry-Perot Cavity'], ['export_scripts', '1-Click gdsfactory Python + Lumerical .lsf Codegen']]);
+    lblP1.textContent = 'DC Length [µm]'; p1.value = '12';
+    lblP2.textContent = 'Loop Length [µm]'; p2.value = '60';
+  } else if (mode === 'coherent_dp_qam_link') {
+    lblSub.textContent = 'Coherent Format';
+    setOpts([['dp_16qam', '400G/512G DP-16QAM (4×4 MMI + BPD + Pilot BPS DSP)'], ['dp_qpsk', '200G/256G DP-QPSK Long-Haul Coherent Link'], ['dp_64qam', '600G/768G DP-64QAM Metro Coherent Link']]);
+    lblP1.textContent = 'OSNR [dB]'; p1.value = '22';
+    lblP2.textContent = 'Linewidth Δν [kHz]'; p2.value = '200';
+  } else if (mode === 'pic_time_domain_netlist') {
+    lblSub.textContent = 'Time-Domain Netlist Mode';
+    setOpts([['pulse_propagation', 'Dispersive Picosecond Pulse Propagation (1024-pt FFT)'], ['pam4_circuit_td', '32 GBaud PAM4 Waveform Through Multi-Block PIC'], ['snp_blackbox_import', 'IEEE Touchstone .s2p Black-Box Embedded in Netlist']]);
+    lblP1.textContent = 'Ring Radius [µm]'; p1.value = '18';
+    lblP2.textContent = 'Coupling κ²'; p2.value = '0.14';
+  } else if (mode === 'dml_laser_dynamics') {
+    lblSub.textContent = 'DML Analysis';
+    setOpts([['small_signal_rin', 'Small-Signal S21(f), Relaxation f_R, K-Factor & RIN(f)'], ['large_signal_chirp', 'Large-Signal 25G NRZ Transient Power & Frequency Chirp']]);
+    lblP1.textContent = 'Bias Current [mA]'; p1.value = '55';
+    lblP2.textContent = 'Henry α_H'; p2.value = '3.2';
   } else {
     lblSub.textContent = 'Nanoantenna Mode';
     setOpts([['seira_molecular', 'SEIRA Molecular (Au MIM + PMMA 1730 cm⁻¹)'], ['mim_absorber', '1-Port MIM Perfect Absorber'], ['fano_eit_qbic', '2-Mode Fano / EIT / q-BIC Metasurface'], ['metasurface_ep', 'Exceptional Point Coupled Metasurface']]);
@@ -7522,6 +7594,31 @@ async function runFrontierPhysicsUI(extraOpts) {
     body.core_material = sub1; body.pulley_wrap_deg = Math.max(8, Math.min(100, v1)); body.pump_power_mw = Math.max(20, v2);
   } else if (mode === 'material_comb_benchmark') {
     body.submode = sub1; body.pump_power_mw = Math.max(5, v1); body.q_int = Math.max(1e5, v2);
+  } else if (mode === 'swg_broadband_dc_mmi') {
+    body.submode = sub1; body.swg_period_nm = Math.max(150, v1); body.duty_cycle = Math.max(0.25, Math.min(0.75, v2));
+  } else if (mode === 'swg_io_couplers') {
+    body.submode = sub1; body.swg_period_nm = Math.max(150, v1);
+    if (sub1 === 'swg_grating_coupler') body.gc_lateral_swg_duty = Math.max(0.18, Math.min(0.68, v2));
+  } else if (mode === 'swg_trapezoidal_bend_mrr') {
+    body.core_material = sub1; body.bend_radius_um = Math.max(3, v1); body.swg_period_nm = Math.max(150, v2);
+  } else if (mode === 'phc_1d_nanobeam_cavity') {
+    body.submode = sub1; body.num_taper_holes = Math.max(4, Math.round(v1)); body.num_mirror_holes = Math.max(4, Math.round(v2));
+  } else if (mode === 'phc_2d_pwe_bands_cavity') {
+    body.submode = sub1; body.hole_radius_over_a = Math.max(0.15, Math.min(0.42, v1)); body.l3_end_shift_over_a = Math.max(0.0, Math.min(0.28, v2));
+  } else if (mode === 'phc_valley_hall_topological') {
+    body.core_material = sub1; body.vh_r_large_over_a = Math.max(0.14, Math.min(0.28, v1)); body.vh_r_small_over_a = Math.max(0.04, Math.min(0.24, v2));
+  } else if (mode === 'slot_hybrid_plasmonic_wg') {
+    body.submode = sub1; body.slot_gap_nm = Math.max(20, v1); body.slot_index = Math.max(1.2, Math.min(2.2, v2));
+  } else if (mode === 'rcwa_metasurface_metalens') {
+    body.submode = sub1; body.rcwa_period_nm = Math.max(300, v1); body.rcwa_height_nm = Math.max(150, v2);
+  } else if (mode === 'sagnac_loop_and_codegen') {
+    body.submode = sub1; body.sagnac_dc_length_um = Math.max(2, v1); body.sagnac_loop_length_um = Math.max(15, v2);
+  } else if (mode === 'coherent_dp_qam_link') {
+    body.submode = sub1; body.osnr_db = Math.max(10, v1); body.combined_linewidth_khz = Math.max(5, v2);
+  } else if (mode === 'pic_time_domain_netlist') {
+    body.submode = sub1; body.td_ring_radius_um = Math.max(5, v1); body.td_kappa_power = Math.max(0.02, Math.min(0.85, v2));
+  } else if (mode === 'dml_laser_dynamics') {
+    body.submode = sub1; body.dml_bias_ma = Math.max(15, v1); body.dml_henry_alpha = Math.max(0.5, v2);
   }
   if (mode === 'eom_rf_eye') {
     const v3 = parseFloat(document.getElementById('fr-p3')?.value || '350');
@@ -7575,10 +7672,17 @@ function renderFrontierResult(d) {
       'rf_input_power_dBm', 'voltage_V', 'optical_freq_GHz', 'mode_index_mu', 'mu', 'order', 'freq_shift_GHz', 'feedback_phase_deg', 'radius_um', 'mod_depth_GHz', 'harmonic_freq_GHz', 'num_rings_N', 'num_rings_sweep',
       'aux_detuning_GHz', 'input_power_mW', 'ramzi_I', 'time_ps', 'time_ns', 'time_us', 'phi_mzi_rad', 'phi_deg', 'theta_deg',
       'theta_rad', 'pump_power_mw', 'pump_power_mW', 'pump_drive', 'rotation_deg_per_s', 'temperature_K',
-      'detector_length_um', 'si_width_um', 'y_position_um', 'total_loss_dB', 'test_symbol_index', 'z_um', 's_um'
+      'detector_length_um', 'si_width_um', 'y_position_um', 'total_loss_dB', 'test_symbol_index', 'z_um', 's_um',
+      'k_path_norm', 'kx_a_over_2pi', 'end_hole_shift_s_a', 'dk_around_K', 'duty_cycle', 'misalignment_um',
+      'OSNR_dB', 'rx_I', 'x_um', 'y_um', 'freq_GHz'
     ];
     const yKeys = [
       'absorbance', 'reflectance', 'transmittance', 'thru_dB', 'drop_dB', 'pass_port_dB', 'reject_port_dB',
+      'SWG_cross_ratio', 'solid_cross_ratio', 'SWG_thru_dB', 'solid_thru_dB', 'PER_TE_dB', 'PER_TM_dB',
+      'TE_coupling_dB', 'TM_coupling_dB', 'trapezoidal_loss_90deg_dB', 'rectangular_loss_90deg_dB',
+      'TE_band_1', 'TE_band_2', 'group_index_ng', 'L3_Q_factor', 'C3_band_1', 'C3_band_2',
+      'T0', 'R0', 'T0_transmission', 'R0_reflection', 'phase_rad', 'phase_pi', 'metalens_PSF_norm', 'ideal_Airy_PSF_norm', 'reflectivity_dB',
+      'log10_BER', 'rx_Q', 'input_power', 'output_power', 'S21_mod_dB', 'RIN_dBc_Hz', 'optical_power_mW', 'freq_chirp_GHz',
       'ramzi_fund_dBm', 'ramzi_imd3_dBm', 'mzm_imd3_dBm', 's21_eo_elec_dB', 'T_ramzi', 'T_mzm',
       'coopt_ramzi_imd3_dBm', 'naive_ramzi_imd3_dBm', 'real_mzm_imd3_dBm', 's21_total_dB', 's21_electrical_dB',
       'shifted_m1_eff', 'residual_carrier', 'unwanted_p1_sideband', 'harmonic_power_dB',

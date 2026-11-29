@@ -1,0 +1,123 @@
+{
+  "version": "3.19.0",
+  "host": "Kevin",
+  "elapsed_s": 43.64,
+  "overall_pass": true,
+  "comsol_64_blind_validation": {
+    "comsol_version": "COMSOL Multiphysics 6.4 (ewfd 2D Vector Mode + 2D Floquet Periodic Port)",
+    "rows": [
+      {
+        "case": "Vertical SOH Slot (220/100/220 nm, n=1.65) TE0 n_eff",
+        "microring_solver": 1.825375,
+        "comsol_64_ewfd": 1.8219,
+        "abs_diff": 0.003475,
+        "rel_err_pct": 0.1907,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Vertical SOH Slot TE0 Confinement Gamma_slot [%]",
+        "microring_solver": 30.309601,
+        "comsol_64_ewfd": 30.423166,
+        "abs_diff": 0.113565,
+        "rel_err_pct": 0.3733,
+        "metric_type": "pct_pts"
+      },
+      {
+        "case": "Horizontal Slot (110/50/110 nm, w=450 nm) TM0 n_eff",
+        "microring_solver": 1.631405,
+        "comsol_64_ewfd": 1.628909,
+        "abs_diff": 0.002495,
+        "rel_err_pct": 0.1532,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Horizontal Slot TM0 Confinement Gamma_slot [%]",
+        "microring_solver": 28.352352,
+        "comsol_64_ewfd": 28.361737,
+        "abs_diff": 0.009385,
+        "rel_err_pct": 0.0331,
+        "metric_type": "pct_pts"
+      },
+      {
+        "case": "Au Hybrid Plasmonic WG (40 nm SiO2 gap) TM0 Re(n_eff)",
+        "microring_solver": 2.161887,
+        "comsol_64_ewfd": 2.158754,
+        "abs_diff": 0.003134,
+        "rel_err_pct": 0.1452,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Au Hybrid Plasmonic WG (40 nm SiO2 gap) TM0 Im(n_eff)",
+        "microring_solver": 0.005683,
+        "comsol_64_ewfd": 0.005674,
+        "abs_diff": 9e-06,
+        "rel_err_pct": 0.1637,
+        "metric_type": "rel"
+      },
+      {
+        "case": "1D RCWA Si Grating (600x220 nm, f=0.5) TE R0",
+        "microring_solver": 0.401781,
+        "comsol_64_ewfd": 0.401758,
+        "abs_diff": 2.3e-05,
+        "rel_err_pct": 0.0056,
+        "metric_type": "abs_RT"
+      },
+      {
+        "case": "1D RCWA Si Grating (600x220 nm, f=0.5) TE T0",
+        "microring_solver": 0.598219,
+        "comsol_64_ewfd": 0.598242,
+        "abs_diff": 2.3e-05,
+        "rel_err_pct": 0.0038,
+        "metric_type": "abs_RT"
+      },
+      {
+        "case": "1D RCWA Si Grating (600x220 nm, f=0.5) TM R0",
+        "microring_solver": 0.010291,
+        "comsol_64_ewfd": 0.010318,
+        "abs_diff": 2.7e-05,
+        "rel_err_pct": 0.2605,
+        "metric_type": "abs_RT"
+      },
+      {
+        "case": "1D RCWA Si Grating (600x220 nm, f=0.5) TM T0",
+        "microring_solver": 0.989709,
+        "comsol_64_ewfd": 0.989682,
+        "abs_diff": 2.7e-05,
+        "rel_err_pct": 0.0027,
+        "metric_type": "abs_RT"
+      }
+    ],
+    "max_neff_rel_err_pct": 0.1907,
+    "hpw_im_rel_err_pct": 0.1637,
+    "max_rcwa_RT_abs_diff": 2.7e-05,
+    "rcwa_te_unitarity_err": 0.0,
+    "rcwa_tm_unitarity_err": 0.0,
+    "comsol_te_unitarity_err": 1.3322676295501878e-15,
+    "comsol_tm_unitarity_err": 3.1086244689504383e-15
+  },
+  "v319_physics_closures": {
+    "swg_dc_bw_gain_x": 7.93,
+    "swg_mmi_footprint_cut_x": 1.79,
+    "swg_mmi_bw_gain_x": 2.39,
+    "swg_pbs_PER_TE_dB": 49.99,
+    "swg_pbs_PER_TM_dB": 27.58,
+    "swg_trapezoidal_loss_cut_x": 5.9,
+    "swg_mrr_Q_boost_x": 5.84,
+    "phc_1d_Q_rad": 231705.0,
+    "phc_1d_Purcell_Fp": 2649.4,
+    "phc_2d_TE_bandgap_pct": 22.36,
+    "phc_2d_L3_Akahane_Q_boost_x": 9.82,
+    "phc_vh_C6_Dirac_err": 0.00022,
+    "phc_vh_delta_Cv": 1.0,
+    "phc_vh_Zbeng_gain_dB": 5.77,
+    "metalens_focusing_eff_pct": 58.86,
+    "metalens_Strehl": 0.664,
+    "sagnac_folded_vpi_gain_x": 2.0,
+    "coherent_dp16qam_SD_FEC_pass": true,
+    "td_netlist_passivity_sigma": 0.955036,
+    "td_netlist_snp_loaded": true,
+    "dml_fR_GHz": 16.01,
+    "dml_3dB_BW_GHz": 23.33,
+    "dml_RIN_low_dBc_Hz": -158.1
+  }
+}

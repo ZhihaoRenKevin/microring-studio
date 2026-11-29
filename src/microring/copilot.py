@@ -192,6 +192,10 @@ from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mr
 from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
 from .multi_mechanism_comb import MultiMechanismCombConfig, simulate_multi_mechanism_comb
 from .comb_engineering_suite import CombEngineeringConfig, simulate_comb_engineering_suite
+from .swg_photonics_suite import SWGSuiteConfig, simulate_swg_photonics_suite
+from .phc_nanocavity_suite import PhCNanocavityConfig, simulate_phc_nanocavity_suite
+from .slot_plasmonic_rcwa import SlotPlasmonicRCWAConfig, simulate_slot_plasmonic_rcwa
+from .coherent_td_dml_suite import CoherentTDDMLConfig, simulate_coherent_td_dml_suite
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1161,6 +1165,7 @@ def parse_photonics_intent(message: str) -> dict:
     # Frontier Physics Modules (LLE/FWM/SHG/Bistability/CROW/SCISSOR/Euler/Sensor/TD-CMT/MZI-MRR/Molecule/Quantum/Laser/SWG/PhCR/SAW/SBS/Nanoantenna TCMT)
     frontier_map = [
         ("inverse_adjoint", r"adjoint|inverse[-_\s]*design|topology[-_\s]*opt|逆向设计|伴随梯度"),
+        ("pic_time_domain_netlist", r"time[-_\s]*domain[-_\s]*(?:pic|circuit|netlist)|touchstone[-_\s]*(?:import|black[-_\s]*box)|\.s[24]p[-_\s]*(?:import|netlist)|时域.*(?:光子电路|网表)|导入.*s2p"),
         ("pic_netlist", r"netlist|circuit[-_\s]*sim|s[-_\s]*matrix[-_\s]*circuit|schur|光子网表|光路仿真"),
         ("opa_lidar", r"\bopa\b|optical[-_\s]*phased[-_\s]*array|\blidar\b|beam[-_\s]*steer|光学相控阵|激光雷达|固态雷达"),
         ("slab_diffractive", r"\bpddnn\b|eo[-_\s]*dpnn|rowland[-_\s]*fpr|star[-_\s]*coupler|diffractive[-_\s]*(?:pnn|processor|slab)|片上衍射|星形耦合器|平板衍射"),
@@ -1172,6 +1177,17 @@ def parse_photonics_intent(message: str) -> dict:
         ("isolator_mems", r"optical[-_\s]*isolator|ce:?yig|magneto[-_\s]*optic|\bnrps\b|spatiotemporal[-_\s]*iso|photonic[-_\s]*mems|pull[-_\s]*in|光隔离器|磁光隔离|悬臂开关|微机电"),
         ("eom_rf_eye", r"\btdecq\b|wirebond|bond[-_\s]*wire|flip[-_\s]*chip|micro[-_\s]*bump|rf[-_\s]*packag|gsg[-_\s]*taper|\beom\b.*\b(?:eye|ber|pam4|ffe)\b|\b(?:eye|ber|pam4|ffe)\b.*\beom\b|\b(?:100g|112g|200g|224g|400g)\b.*\b(?:eom|tfln|modulator|pam4)\b|金丝键合|倒装封装|封装.*眼图|调制器.*眼图|眼图.*误码率.*(?:eom|调制|金丝|倒装)"),
         ("vernier_sil_laser", r"vernier[-_\s]*(?:ecl|laser|tunable)|self[-_\s]*injection[-_\s]*lock|\bsil[-_\s]*laser\b|thermorefractive[-_\s]*noise|huang[-_\s]*trn|游标.*激光|自注入锁定|热折射噪声"),
+        ("swg_trapezoidal_bend_mrr", r"trapezoid\w*[-_\s]*swg|swg[-_\s]*(?:bend|trapezoid|anti[-_\s]*bend).*?(?:mrr|ring)?|梯形.*swg|亚波长.*弯曲.*微环"),
+        ("swg_broadband_dc_mmi", r"swg[-_\s]*(?:dc|directional[-_\s]*coupler|mmi|pbs|beam[-_\s]*splitter)|亚波长.*(?:定向耦合|mmi|偏振分束)"),
+        ("swg_io_couplers", r"swg[-_\s]*(?:edge[-_\s]*coupler|spot[-_\s]*size|ssc|grating[-_\s]*coupler|single[-_\s]*etch)|亚波长.*(?:端面耦合|单步刻蚀.*光栅)"),
+        ("phc_1d_nanobeam_cavity", r"1d[-_\s]*phc|nanobeam[-_\s]*(?:cavity|phc)|quan[-_\s]*loncar|一维光子晶体|纳米梁微腔"),
+        ("phc_2d_pwe_bands_cavity", r"2d[-_\s]*(?:phc|pwe)|plane[-_\s]*wave[-_\s]*expansion|w1[-_\s]*(?:waveguide|slow[-_\s]*light)|akahane|l3[-_\s]*(?:cavity|phc|purcell)|二维光子晶体|平面波展开|w1慢光|l3微腔"),
+        ("phc_valley_hall_topological", r"valley[-_\s]*hall|honeycomb[-_\s]*(?:phc|topological)|berry[-_\s]*curvat|z[-_\s]*bend[-_\s]*(?:phc|topological)|谷霍尔|蜂窝.*光子晶体|贝里曲率"),
+        ("slot_hybrid_plasmonic_wg", r"(?:vertical|horizontal|soh)[-_\s]*slot[-_\s]*(?:wg|waveguide|modulator)?|hybrid[-_\s]*plasmonic|\bhpw\b|狭缝波导|混合等离激元"),
+        ("rcwa_metasurface_metalens", r"\brcwa\b|rigorous[-_\s]*coupled[-_\s]*wave|metalens|hyperbolic[-_\s]*metasurface|严格耦合波|超透镜"),
+        ("sagnac_loop_and_codegen", r"sagnac[-_\s]*(?:loop|mirror|reflector|folded)|export[-_\s]*(?:gdsfactory|lumerical|lsf)|gdsfactory[-_\s]*code|萨格纳克.*(?:反射镜|环镜)|导出.*(?:gdsfactory|lumerical)"),
+        ("coherent_dp_qam_link", r"coherent[-_\s]*(?:link|transceiver|dp[-_\s]*(?:qpsk|16qam|64qam))|dp[-_\s]*(?:qpsk|16[-_\s]*qam|64[-_\s]*qam)|4x4[-_\s]*mmi[-_\s]*hybrid|blind[-_\s]*phase[-_\s]*search|相干.*(?:链路|收发|16qam|qpsk|混频器)"),
+        ("dml_laser_dynamics", r"\bdml\b|direct[-_\s]*modulat\w*[-_\s]*laser|relaxation[-_\s]*oscillation|laser[-_\s]*rin|laser[-_\s]*chirp|直接调制激光器|松弛振荡|相对强度噪声"),
         ("mrr_gyroscope", r"\brfog\b|optical[-_\s]*gyro|sagnac[-_\s]*(?:mrr|ring|gyro)|光学陀螺|微环陀螺|萨格纳克"),
         ("mrr_mwp", r"\bmwp\b|microwave[-_\s]*photonic|true[-_\s]*time[-_\s]*delay|\bttd\b|\bobfn\b|rf[-_\s]*notch|optoelectronic[-_\s]*oscillator|oeo[-_\s]*oscillator|leeson|optical[-_\s]*differentiator|optical[-_\s]*integrator|temporal[-_\s]*calculus|微波光子|真时延|射频陷波|光电振荡器|光微分器|光积分器"),
         ("eo_comb_sfd", r"(?:eo|electro[-_\s]*optic)[-_\s]*(?:freq(?:uency)?[-_\s]*)?comb|synthetic[-_\s]*freq|bloch[-_\s]*oscill|电光光频梳|电光梳|合成频率维"),
@@ -2930,6 +2946,42 @@ def _process_chat_turn_core(
                 elif "pin" in low_m or "sweep" in low_m or "载流子" in low_m:
                     cekw["submode"] = "si_pin_sweepout"
             f_res = {"analysis": f_kind, **simulate_comb_engineering_suite(CombEngineeringConfig(**cekw))}
+        elif f_kind in ("swg_broadband_dc_mmi", "swg_io_couplers", "swg_trapezoidal_bend_mrr"):
+            low_m = user_message.lower()
+            skw: dict = {"mode": f_kind}
+            if f_kind == "swg_broadband_dc_mmi":
+                skw["submode"] = "swg_pbs" if ("pbs" in low_m or "偏振" in low_m) else ("swg_mmi" if "mmi" in low_m else "swg_dc")
+            elif f_kind == "swg_io_couplers":
+                skw["submode"] = "swg_grating_coupler" if ("grating" in low_m or "光栅" in low_m) else "swg_edge_coupler"
+            f_res = {"analysis": f_kind, **simulate_swg_photonics_suite(SWGSuiteConfig(**skw))}
+        elif f_kind in ("phc_1d_nanobeam_cavity", "phc_2d_pwe_bands_cavity", "phc_valley_hall_topological"):
+            low_m = user_message.lower()
+            pkw: dict = {"mode": f_kind}
+            if f_kind == "phc_1d_nanobeam_cavity":
+                pkw["submode"] = "air_mode" if ("air" in low_m or "空气" in low_m) else "dielectric_mode"
+            elif f_kind == "phc_2d_pwe_bands_cavity":
+                pkw["submode"] = "l3_purcell_cavity" if ("l3" in low_m or "akahane" in low_m or "purcell" in low_m) else ("w1_slow_light" if ("w1" in low_m or "slow" in low_m or "慢光" in low_m) else "triangular_te_gap")
+            f_res = {"analysis": f_kind, **simulate_phc_nanocavity_suite(PhCNanocavityConfig(**pkw))}
+        elif f_kind in ("slot_hybrid_plasmonic_wg", "rcwa_metasurface_metalens", "sagnac_loop_and_codegen"):
+            low_m = user_message.lower()
+            slkw: dict = {"mode": f_kind}
+            if f_kind == "slot_hybrid_plasmonic_wg":
+                slkw["submode"] = "hybrid_plasmonic_hpw" if ("hpw" in low_m or "plasmon" in low_m or "等离激元" in low_m) else ("horizontal_slot" if ("horiz" in low_m or "水平" in low_m) else "vertical_slot_soh")
+            elif f_kind == "rcwa_metasurface_metalens":
+                slkw["submode"] = "metalens_design" if ("metalens" in low_m or "超透镜" in low_m) else "rcwa_grating"
+            elif f_kind == "sagnac_loop_and_codegen":
+                slkw["submode"] = "export_scripts" if ("gdsfactory" in low_m or "lumerical" in low_m or "lsf" in low_m) else ("sagnac_folded_cavity" if ("fold" in low_m or "腔" in low_m) else "sagnac_mirror")
+            f_res = {"analysis": f_kind, **simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(**slkw))}
+        elif f_kind in ("coherent_dp_qam_link", "pic_time_domain_netlist", "dml_laser_dynamics"):
+            low_m = user_message.lower()
+            cdkw: dict = {"mode": f_kind}
+            if f_kind == "coherent_dp_qam_link":
+                cdkw["submode"] = "dp_64qam" if "64" in low_m else ("dp_qpsk" if "qpsk" in low_m else "dp_16qam")
+            elif f_kind == "pic_time_domain_netlist":
+                cdkw["submode"] = "snp_blackbox_import" if ("s2p" in low_m or "touchstone" in low_m or "黑盒" in low_m) else ("pam4_circuit_td" if "pam4" in low_m else "pulse_propagation")
+            elif f_kind == "dml_laser_dynamics":
+                cdkw["submode"] = "large_signal_chirp" if ("chirp" in low_m or "啁啾" in low_m or "nrz" in low_m) else "small_signal_rin"
+            f_res = {"analysis": f_kind, **simulate_coherent_td_dml_suite(CoherentTDDMLConfig(**cdkw))}
         else:
             f_res = {"analysis": "nanoantenna_tcmt", **simulate_nanoantenna_tcmt(NanoantennaTCMTConfig())}
 

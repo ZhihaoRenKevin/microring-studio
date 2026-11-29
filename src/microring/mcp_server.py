@@ -19,6 +19,7 @@ from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
     agent_comb_engineering_suite,
+    agent_coherent_td_dml_suite,
     agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
@@ -27,6 +28,7 @@ from .agent_tools import (
     agent_eom_multiphysics,
     agent_eom_rf_eye,
     agent_eocomb_opo_ssb,
+    agent_export_scripts,
     agent_fab_tolerance,
     agent_fit_spectrum,
     agent_generic_2d_fdfd,
@@ -49,6 +51,7 @@ from .agent_tools import (
     agent_opa_lidar,
     agent_pcm_photonics,
     agent_pdk_drc,
+    agent_phc_nanocavity_suite,
     agent_photodetector,
     agent_photonic_computing,
     agent_pic_netlist,
@@ -60,9 +63,11 @@ from .agent_tools import (
     agent_routing_crossings,
     agent_saw_sbs,
     agent_slab_diffractive,
+    agent_slot_plasmonic_rcwa,
     agent_status,
     agent_sweep_mrr,
     agent_swg_phc,
+    agent_swg_photonics_suite,
     agent_vernier_sil_gyro,
     agent_wbg_awg,
     agent_wdm_link,
@@ -939,6 +944,85 @@ MCP_TOOLS = [
             },
         },
     },
+    {
+        "name": "microring_swg_photonics_suite",
+        "description": "Live Subwavelength Grating (SWG) Nanophotonics suite (2nd-order Rytov anisotropic tensor + 2D-FEM): broadband SWG-DC/MMI/PBS, metamaterial SWG edge spot-size converter & single-etch 220 nm SWG grating coupler, and trapezoidal-pillar anti-bend-loss SWG-MRR (extending existing SWG-MRR) + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "swg_broadband_dc_mmi | swg_io_couplers | swg_trapezoidal_bend_mrr"},
+                "submode": {"type": "string", "description": "swg_dc | swg_mmi | swg_pbs | swg_edge_coupler | swg_grating_coupler | trapezoidal_bend_mrr"},
+                "core_material": {"type": "string", "description": "Si | Si3N4 | 4H-SiC"},
+                "swg_period_nm": {"type": "number"},
+                "duty_cycle": {"type": "number"},
+                "bend_radius_um": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_phc_nanocavity_suite",
+        "description": "Live 1D & 2D Photonic Crystal (PhC) suite: Quan-Loncar deterministic 1D PhC nanobeam cavity (dielectric/air mode, Bloch mirror strength, Fourier light-cone Q_rad, V_eff, Purcell F_P), exact Ho-Chan-Soukoulis 2D PWE Gamma-M-K-Gamma bands / W1 slow-light NDBP / Akahane L3 nanocavity, and C6->C3 Honeycomb Valley-Hall Topological PhC (Berry curvature, C_v=+/-0.5, 120-deg Z-bend) + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "phc_1d_nanobeam_cavity | phc_2d_pwe_bands_cavity | phc_valley_hall_topological"},
+                "submode": {"type": "string", "description": "dielectric_mode | air_mode | triangular_te_gap | w1_slow_light | l3_purcell_cavity | honeycomb_valley_hall"},
+                "core_material": {"type": "string", "description": "Si | Si3N4 | 4H-SiC | AlN | GaP"},
+                "hole_radius_over_a": {"type": "number"},
+                "l3_end_shift_over_a": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_slot_plasmonic_rcwa",
+        "description": "Live exact de Rham 2D Vector Maxwell FEM for Vertical SOH Slot, Horizontal Slot & Au Hybrid Plasmonic Waveguide (complex Drude-Lorentz Au, V_pi*L, A_eff/A_0), strict 1D RCWA with Li inverse rule & Redheffer S-matrix (1e-14 unitarity) + Hyperbolic Metalens ASM focusing PSF, and Broadband Sagnac Loop Mirror / Folded Half-V_pi Cavity + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "slot_hybrid_plasmonic_wg | rcwa_metasurface_metalens | sagnac_loop_and_codegen"},
+                "submode": {"type": "string", "description": "vertical_slot_soh | horizontal_slot | hybrid_plasmonic_hpw | rcwa_grating | metalens_design | sagnac_mirror | sagnac_folded_cavity | export_scripts"},
+                "core_material": {"type": "string", "description": "Si | Si3N4 | 4H-SiC"},
+                "slot_gap_nm": {"type": "number"},
+                "slot_index": {"type": "number"},
+                "rcwa_pol": {"type": "string", "description": "TE | TM"},
+                "rcwa_period_nm": {"type": "number"},
+                "rcwa_height_nm": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_coherent_td_dml_suite",
+        "description": "Live 400G/800G Coherent DP-QPSK/16-QAM/64-QAM Transceiver (4x4 MMI 90-deg hybrid + BPD + Wiener phase noise + pilot-aided BPS DSP), Causal Time-Domain PIC Circuit Netlist (1024-pt Schur-complement FFT + IEEE Touchstone .sNp black-box importer), and Direct-Modulated DFB/DBR Laser (DML) coupled RK4 rate equations (f_R, K-factor, RIN, NRZ frequency chirp) + GDS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "coherent_dp_qam_link | pic_time_domain_netlist | dml_laser_dynamics"},
+                "submode": {"type": "string", "description": "dp_16qam | dp_qpsk | dp_64qam | pulse_propagation | pam4_circuit_td | snp_blackbox_import | small_signal_rin | large_signal_chirp"},
+                "baud_rate_gbaud": {"type": "number"},
+                "osnr_db": {"type": "number"},
+                "combined_linewidth_khz": {"type": "number"},
+                "snp_file_path": {"type": "string"},
+                "dml_bias_ma": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_export_scripts",
+        "description": "1-Click Foundry & Verification Code Generator: emits runnable `gdsfactory` Python layout code AND Ansys Lumerical MODE/FDTD `.lsf` verification script for MRR Pulley, MZI Modulator, SWG-MRR, or SOH Slot Waveguide.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "device": {"type": "string", "description": "mrr_pulley | mzi_modulator | swg_mrr | slot_soh"},
+                "core_material": {"type": "string", "description": "Si | Si3N4 | LN_Xcut | 4H-SiC"},
+                "wavelength_nm": {"type": "number"},
+                "output_dir": {"type": "string"},
+            },
+        },
+    },
 ]
 
 _DISPATCH = {
@@ -993,6 +1077,11 @@ _DISPATCH = {
     "microring_coupled_cavity_nonlinear": agent_coupled_cavity_nonlinear,
     "microring_multi_mechanism_comb": agent_multi_mechanism_comb,
     "microring_comb_engineering_suite": agent_comb_engineering_suite,
+    "microring_swg_photonics_suite": agent_swg_photonics_suite,
+    "microring_phc_nanocavity_suite": agent_phc_nanocavity_suite,
+    "microring_slot_plasmonic_rcwa": agent_slot_plasmonic_rcwa,
+    "microring_coherent_td_dml_suite": agent_coherent_td_dml_suite,
+    "microring_export_scripts": agent_export_scripts,
 }
 
 

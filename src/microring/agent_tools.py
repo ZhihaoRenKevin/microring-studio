@@ -213,6 +213,10 @@ from .ramzi_multi_mrr_eom import RAMZIMultiMRREOMConfig, simulate_ramzi_multi_mr
 from .coupled_cavity_nonlinear import CoupledCavityNonlinearConfig, simulate_coupled_cavity_nonlinear
 from .multi_mechanism_comb import MultiMechanismCombConfig, simulate_multi_mechanism_comb
 from .comb_engineering_suite import CombEngineeringConfig, simulate_comb_engineering_suite
+from .swg_photonics_suite import SWGSuiteConfig, simulate_swg_photonics_suite
+from .phc_nanocavity_suite import PhCNanocavityConfig, simulate_phc_nanocavity_suite
+from .slot_plasmonic_rcwa import SlotPlasmonicRCWAConfig, generate_foundry_scripts, simulate_slot_plasmonic_rcwa
+from .coherent_td_dml_suite import CoherentTDDMLConfig, simulate_coherent_td_dml_suite
 
 AGENT_OUT_DIR = Path(os.environ.get("MICRORING_AGENT_OUT", str(get_default_output_root() / "agent_runs")))
 
@@ -2265,6 +2269,108 @@ def agent_comb_engineering_suite(params: dict) -> dict:
             out[k] = m[k]
     out["ms"] = res.get("elapsed_ms", 0.0)
     return out
+
+
+def agent_swg_photonics_suite(params: dict) -> dict:
+    """Live SWG Photonics Suite: Broadband SWG-DC/MMI/PBS, Metamaterial SWG Edge/Single-Etch Grating Couplers & Trapezoidal-Pillar Anti-Bend-Loss SWG-MRR (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(SWGSuiteConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"swg_{kw.get('submode', kw.get('mode', 'dc'))}.gds")
+    res = simulate_swg_photonics_suite(SWGSuiteConfig(**kw))
+    m = res["metrics"]
+    out = {"mode": res["mode"], "submode": res.get("submode", "")}
+    for k, v in m.items():
+        if v is not None:
+            out[k] = v
+    out["ms"] = res.get("elapsed_ms", 0.0)
+    return out
+
+
+def agent_phc_nanocavity_suite(params: dict) -> dict:
+    """Live 1D & 2D PhC Suite: Quan-Loncar 1D Nanobeam Cavity (Q_rad/V_eff/Purcell), 2D PWE Bandgap/W1 Slow-Light/Akahane L3 Cavity, and C6->C3 Valley-Hall Topological PhC (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(PhCNanocavityConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"phc_{kw.get('submode', kw.get('mode', '1d'))}.gds")
+    res = simulate_phc_nanocavity_suite(PhCNanocavityConfig(**kw))
+    m = res["metrics"]
+    out = {"mode": res["mode"], "submode": res.get("submode", "")}
+    for k, v in m.items():
+        if v is not None:
+            out[k] = v
+    out["ms"] = res.get("elapsed_ms", 0.0)
+    return out
+
+
+def agent_slot_plasmonic_rcwa(params: dict) -> dict:
+    """Live 2D Vector FEM Slot/Au Hybrid Plasmonic Waveguides, Strict 1D RCWA Grating & Hyperbolic Metalens, and Broadband Sagnac Loop Mirror / Folded Cavity (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(SlotPlasmonicRCWAConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    if params.get("polarization") and "rcwa_pol" not in kw:
+        kw["rcwa_pol"] = str(params["polarization"]).upper()
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"slot_rcwa_{kw.get('submode', kw.get('mode', 'slot'))}.gds")
+    res = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(**kw))
+    m = res["metrics"]
+    out = {"mode": res["mode"], "submode": res.get("submode", "")}
+    for k, v in m.items():
+        if v is not None:
+            out[k] = v
+    out["ms"] = res.get("elapsed_ms", 0.0)
+    return out
+
+
+def agent_coherent_td_dml_suite(params: dict) -> dict:
+    """Live 400G/800G Coherent DP-QPSK/16-QAM/64-QAM Link (4x4 MMI + BPD + BPS DSP), Time-Domain PIC Circuit Netlist + Touchstone .sNp Importer, and DML Laser Rate Equations (f_R, K-factor, RIN, Chirp) (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    valid = {f.name for f in fields(CoherentTDDMLConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("analysis") and "mode" not in kw:
+        kw["mode"] = str(params["analysis"]).lower().strip()
+    if params.get("export_gds") and not kw.get("export_gds_path") and kw.get("mode", "coherent_dp_qam_link") == "coherent_dp_qam_link":
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"coherent_mmi4x4_{kw.get('submode', 'dp_16qam')}.gds")
+    res = simulate_coherent_td_dml_suite(CoherentTDDMLConfig(**kw))
+    m = res["metrics"]
+    out = {"mode": res["mode"], "submode": res.get("submode", "")}
+    for k, v in m.items():
+        if v is not None:
+            out[k] = v
+    out["ms"] = res.get("elapsed_ms", 0.0)
+    return out
+
+
+def agent_export_scripts(params: dict) -> dict:
+    """Generate runnable `gdsfactory` Python layout code AND Ansys Lumerical MODE/FDTD `.lsf` verification script for any PIC device (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    dev = str(params.get("device") or params.get("codegen_device") or "mrr_pulley").lower().strip()
+    mat = str(params.get("core_material") or params.get("mat") or "Si")
+    wl = float(params.get("wavelength_nm") or params.get("wl_nm") or 1550.0)
+    out_dir = Path(str(params.get("output_dir") or (AGENT_OUT_DIR / "codegen_scripts")))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    scripts = generate_foundry_scripts(dev, params={"core_material": mat, "wavelength_nm": wl, **{k: v for k, v in params.items() if v is not None}})
+    gf_path = out_dir / f"{dev}_{mat}_gdsfactory.py"
+    lsf_path = out_dir / f"{dev}_{mat}_lumerical.lsf"
+    gf_path.write_text(scripts["gdsfactory_python"], encoding="utf-8")
+    lsf_path.write_text(scripts["lumerical_lsf"], encoding="utf-8")
+    return {
+        "device": dev,
+        "core_material": mat,
+        "wavelength_nm": wl,
+        "gdsfactory_py_path": str(gf_path),
+        "gdsfactory_chars": len(scripts["gdsfactory_python"]),
+        "lumerical_lsf_path": str(lsf_path),
+        "lumerical_lsf_chars": len(scripts["lumerical_lsf"]),
+    }
 
 
 

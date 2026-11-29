@@ -20,6 +20,7 @@ from .agent_tools import (
     agent_active_tuning,
     agent_advanced_mrr,
     agent_comb_engineering_suite,
+    agent_coherent_td_dml_suite,
     agent_coupled_cavity_nonlinear,
     agent_cryo_snspd_iiiv,
     agent_design_mrr,
@@ -28,6 +29,7 @@ from .agent_tools import (
     agent_eom_multiphysics,
     agent_eom_rf_eye,
     agent_eocomb_opo_ssb,
+    agent_export_scripts,
     agent_fab_tolerance,
     agent_fit_spectrum,
     agent_generic_2d_fdfd,
@@ -50,6 +52,7 @@ from .agent_tools import (
     agent_opa_lidar,
     agent_pcm_photonics,
     agent_pdk_drc,
+    agent_phc_nanocavity_suite,
     agent_photodetector,
     agent_photonic_computing,
     agent_pic_netlist,
@@ -61,9 +64,11 @@ from .agent_tools import (
     agent_routing_crossings,
     agent_saw_sbs,
     agent_slab_diffractive,
+    agent_slot_plasmonic_rcwa,
     agent_status,
     agent_sweep_mrr,
     agent_swg_phc,
+    agent_swg_photonics_suite,
     agent_vernier_sil_gyro,
     agent_wbg_awg,
     agent_wdm_link,
@@ -587,6 +592,39 @@ def main() -> None:
     p_cen.add_argument("--gds", action="store_true", dest="export_gds")
     p_cen.add_argument("--json", type=str, default=None, dest="raw_json")
 
+    p_swg = ag_sub.add_parser("swg-suite", help="Live SWG Suite: Broadband SWG-DC/MMI/PBS, SWG Edge/Single-Etch GC & Trapezoidal Anti-Bend-Loss SWG-MRR")
+    p_swg.add_argument("--mode", type=str, default="swg_broadband_dc_mmi")
+    p_swg.add_argument("--submode", type=str, default="swg_dc")
+    p_swg.add_argument("--mat", type=str, default="Si", dest="core_material")
+    p_swg.add_argument("--gds", action="store_true", dest="export_gds")
+    p_swg.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_phc = ag_sub.add_parser("phc-suite", help="Live 1D/2D PhC Suite: Quan-Loncar 1D Nanobeam Cavity, 2D PWE Bands / W1 Slow-Light / L3 Cavity & Valley-Hall Topological PhC")
+    p_phc.add_argument("--mode", type=str, default="phc_2d_pwe_bands_cavity")
+    p_phc.add_argument("--submode", type=str, default="triangular_te_gap")
+    p_phc.add_argument("--mat", type=str, default="Si", dest="core_material")
+    p_phc.add_argument("--gds", action="store_true", dest="export_gds")
+    p_phc.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_slr = ag_sub.add_parser("slot-rcwa", help="Live 2D Vector FEM Vertical/Horizontal Slot & Au Hybrid Plasmonic WG, 1D RCWA Grating/Metalens & Sagnac Mirror")
+    p_slr.add_argument("--mode", type=str, default="slot_hybrid_plasmonic_wg")
+    p_slr.add_argument("--submode", type=str, default="vertical_slot_soh")
+    p_slr.add_argument("--pol", type=str, default="TE", dest="rcwa_pol")
+    p_slr.add_argument("--gds", action="store_true", dest="export_gds")
+    p_slr.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_coh = ag_sub.add_parser("coherent-td-dml", help="Live Coherent DP-QPSK/16-QAM/64-QAM Link, Time-Domain PIC Circuit Netlist + .sNp Loader & DML Laser Dynamics")
+    p_coh.add_argument("--mode", type=str, default="coherent_dp_qam_link")
+    p_coh.add_argument("--submode", type=str, default="dp_16qam")
+    p_coh.add_argument("--gds", action="store_true", dest="export_gds")
+    p_coh.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_exp = ag_sub.add_parser("export-scripts", help="1-Click gdsfactory Python & Ansys Lumerical .lsf Script Generator")
+    p_exp.add_argument("--device", type=str, default="mrr_pulley")
+    p_exp.add_argument("--mat", type=str, default="Si", dest="core_material")
+    p_exp.add_argument("--wl", type=float, default=1550.0, dest="wavelength_nm")
+    p_exp.add_argument("--json", type=str, default=None, dest="raw_json")
+
     args = parser.parse_args()
 
     if args.cmd in (None, "app"):
@@ -731,6 +769,16 @@ def main() -> None:
             _print_compact(agent_multi_mechanism_comb(d))
         elif args.agent_cmd == "comb-engineering":
             _print_compact(agent_comb_engineering_suite(d))
+        elif args.agent_cmd == "swg-suite":
+            _print_compact(agent_swg_photonics_suite(d))
+        elif args.agent_cmd == "phc-suite":
+            _print_compact(agent_phc_nanocavity_suite(d))
+        elif args.agent_cmd == "slot-rcwa":
+            _print_compact(agent_slot_plasmonic_rcwa(d))
+        elif args.agent_cmd == "coherent-td-dml":
+            _print_compact(agent_coherent_td_dml_suite(d))
+        elif args.agent_cmd == "export-scripts":
+            _print_compact(agent_export_scripts(d))
 
 
 if __name__ == "__main__":

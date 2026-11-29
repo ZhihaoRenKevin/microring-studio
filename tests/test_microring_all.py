@@ -396,7 +396,7 @@ def test_agent_tools_and_mcp_minimal_tokens() -> None:
     init_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "microring-studio"
     list_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 51
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 56
 
     # 2. Compact MCP design + critical coupling + GDS export (< 550 chars => < ~140 tokens!)
     call_resp = handle_mcp_request({
@@ -2869,7 +2869,7 @@ def test_v316_ramzi_suite_and_multi_mrr_47mcp() -> None:
 
         async def _check_v316_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"80 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
+            assert st0 == 200 and b"92 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
             for ak in (
                 "ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link",
                 "coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning",
@@ -2998,7 +2998,7 @@ def test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp() -> None:
 
         async def _check_v317_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"80 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
+            assert st0 == 200 and b"92 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
             for ak in (
                 "high_order_ramzi_and_iq", "crow_slow_light_nonlinear",
                 "multi_ring_phase_matching", "coupled_kerr_optical_diode",
@@ -3114,7 +3114,7 @@ def test_v318_multi_mechanism_comb_and_engineering_51mcp() -> None:
 
         async def _check_v318_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"80 Live Modes" in b0 and b"chi2_quadratic_comb" in b0 and b"octave_f2f_pulley_comb" in b0
+            assert st0 == 200 and b"92 Live Modes" in b0 and b"chi2_quadratic_comb" in b0 and b"octave_f2f_pulley_comb" in b0
             for ak in ("chi2_quadratic_comb", "phcr_bidirectional_comb", "mode_locked_laser_comb", "octave_f2f_pulley_comb"):
                 st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
                 assert st == 200
@@ -3128,6 +3128,96 @@ def test_v318_multi_mechanism_comb_and_engineering_51mcp() -> None:
         ("microring_comb_engineering_suite", {"mode": "octave_f2f_pulley_comb", "core_material": "Si3N4"}),
     ]:
         mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 918, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
+
+
+def test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp() -> None:
+    """Verify v3.19.0 SWG, 1D/2D PhC, Slot/HPW, RCWA/Metalens, Sagnac/Codegen, Coherent, TD-PIC & DML + 56-MCP + 92 UI Modes."""
+    from microring import (
+        CoherentTDDMLConfig,
+        PhCNanocavityConfig,
+        SWGSuiteConfig,
+        SlotPlasmonicRCWAConfig,
+        generate_foundry_scripts,
+        simulate_coherent_td_dml_suite,
+        simulate_phc_nanocavity_suite,
+        simulate_slot_plasmonic_rcwa,
+        simulate_swg_photonics_suite,
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        # 1. SWG Photonics Suite (Broadband DC, Compact MMI, PBS, Edge/Single-Etch GC & Trapezoidal Anti-Bend-Loss SWG-MRR)
+        swg_dc = simulate_swg_photonics_suite(SWGSuiteConfig(mode="swg_broadband_dc_mmi", submode="swg_dc", export_gds_path=str(tp / "swg_dc.gds")))
+        swg_mmi = simulate_swg_photonics_suite(SWGSuiteConfig(mode="swg_broadband_dc_mmi", submode="swg_mmi"))
+        swg_pbs = simulate_swg_photonics_suite(SWGSuiteConfig(mode="swg_broadband_dc_mmi", submode="swg_pbs"))
+        swg_gc = simulate_swg_photonics_suite(SWGSuiteConfig(mode="swg_io_couplers", submode="swg_grating_coupler"))
+        swg_tr = simulate_swg_photonics_suite(SWGSuiteConfig(mode="swg_trapezoidal_bend_mrr", export_gds_path=str(tp / "swg_mrr.gds")))
+        assert swg_dc["metrics"]["bandwidth_gain_x"] > 3.0 and Path(swg_dc["metrics"]["gds_path"]).is_file()
+        assert swg_mmi["metrics"]["footprint_compression_x"] > 1.5 and swg_mmi["metrics"]["bandwidth_gain_x"] > 1.8
+        assert swg_pbs["metrics"]["PER_TE_at_1550_dB"] > 20.0 and swg_pbs["metrics"]["PER_TM_at_1550_dB"] > 20.0
+        assert swg_gc["metrics"]["single_etch_full_depth_nm"] == 220.0 and swg_gc["metrics"]["bandwidth_1dB_nm"] > 25.0
+        assert swg_tr["metrics"]["bend_loss_reduction_x"] > 3.0 and swg_tr["metrics"]["SWG_MRR_Q_boost_x"] > 3.0 and Path(swg_tr["metrics"]["gds_path"]).is_file()
+
+        # 2. 1D & 2D PhC Suite (Quan-Loncar 1D Nanobeam, 2D PWE Bands / W1 Slow-Light / Akahane L3, Valley-Hall C6->C3)
+        nb = simulate_phc_nanocavity_suite(PhCNanocavityConfig(mode="phc_1d_nanobeam_cavity", submode="dielectric_mode", export_gds_path=str(tp / "nb.gds")))
+        w1 = simulate_phc_nanocavity_suite(PhCNanocavityConfig(mode="phc_2d_pwe_bands_cavity", submode="w1_slow_light"))
+        l3 = simulate_phc_nanocavity_suite(PhCNanocavityConfig(mode="phc_2d_pwe_bands_cavity", submode="l3_purcell_cavity", export_gds_path=str(tp / "l3.gds")))
+        vh = simulate_phc_nanocavity_suite(PhCNanocavityConfig(mode="phc_valley_hall_topological", export_gds_path=str(tp / "vh.gds")))
+        assert nb["metrics"]["Q_radiation"] > 1e5 and nb["metrics"]["Purcell_factor_Fp"] > 500.0 and Path(nb["metrics"]["gds_path"]).is_file()
+        assert w1["metrics"]["TE_bandgap_ratio_pct"] > 18.0 and w1["metrics"]["operating_slow_light_ng"] > 20.0
+        assert l3["metrics"]["Akahane_Q_boost_x"] > 5.0 and Path(l3["metrics"]["gds_path"]).is_file()
+        assert vh["metrics"]["C6_Dirac_degeneracy_err"] < 0.005 and vh["metrics"]["domain_wall_delta_Cv"] == 1.0 and vh["metrics"]["topological_protection_gain_dB"] > 3.0
+
+        # 3. 2D Vector FEM Slot/Au HPW, Strict 1D RCWA (TE/TM) & Hyperbolic Metalens, Sagnac & Codegen
+        vs = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(mode="slot_hybrid_plasmonic_wg", submode="vertical_slot_soh", export_gds_path=str(tp / "vslot.gds")))
+        hpw = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(mode="slot_hybrid_plasmonic_wg", submode="hybrid_plasmonic_hpw", slot_gap_nm=40.0, slot_index=1.444))
+        rte = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(mode="rcwa_metasurface_metalens", submode="rcwa_grating", rcwa_pol="TE"))
+        rtm = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(mode="rcwa_metasurface_metalens", submode="rcwa_grating", rcwa_pol="TM"))
+        ml = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(mode="rcwa_metasurface_metalens", submode="metalens_design", export_gds_path=str(tp / "ml.gds")))
+        sg = simulate_slot_plasmonic_rcwa(SlotPlasmonicRCWAConfig(mode="sagnac_loop_and_codegen", submode="sagnac_folded_cavity"))
+        sc = generate_foundry_scripts("mrr_pulley", params={"core_material": "Si3N4", "wavelength_nm": 1550.0})
+        assert 1.75 <= vs["metrics"]["n_eff_TE0"] <= 1.92 and vs["metrics"]["slot_confinement_pct"] > 22.0 and Path(vs["metrics"]["gds_path"]).is_file()
+        assert 2.05 <= hpw["metrics"]["n_eff_real"] <= 2.25 and hpw["metrics"]["n_eff_imag"] > 0.002 and hpw["metrics"]["normalized_mode_area_Aeff_A0"] < 0.15
+        assert rte["metrics"]["max_unitarity_err"] < 1e-10 and rtm["metrics"]["max_unitarity_err"] < 1e-10
+        assert ml["metrics"]["focusing_efficiency_pct"] > 40.0 and ml["metrics"]["Strehl_ratio"] > 0.5 and Path(ml["metrics"]["gds_path"]).is_file()
+        assert sg["metrics"]["v_pi_folding_gain_x"] == 2.0 and "gdsfactory" in sc["gdsfactory_python"] and "findmodes" in sc["lumerical_lsf"]
+
+        # 4. Coherent DP-QAM, Time-Domain PIC Circuit Netlist + Touchstone .s2p & DML Laser Dynamics
+        c16 = simulate_coherent_td_dml_suite(CoherentTDDMLConfig(mode="coherent_dp_qam_link", submode="dp_16qam", export_gds_path=str(tp / "mmi4x4.gds")))
+        td_s = simulate_coherent_td_dml_suite(CoherentTDDMLConfig(mode="pic_time_domain_netlist", submode="snp_blackbox_import"))
+        dml = simulate_coherent_td_dml_suite(CoherentTDDMLConfig(mode="dml_laser_dynamics", submode="large_signal_chirp"))
+        assert c16["metrics"]["passes_SD_FEC_2p0e2"] is True and Path(c16["metrics"]["gds_path"]).is_file()
+        assert td_s["metrics"]["snp_blackbox_loaded"] is True and td_s["metrics"]["max_passivity_sigma"] <= 1.0001
+        assert dml["metrics"]["relaxation_osc_fR_GHz"] > 8.0 and dml["metrics"]["small_signal_3dB_BW_GHz"] > 15.0 and dml["metrics"]["peak_to_peak_chirp_GHz"] > 5.0
+
+        # 5. Copilot EN/ZH Routing + ASGI HTTP (92 Live Modes) + 56-MCP Compact Audit
+        c_en = process_chat_turn(create_initial_session(lang="en"), "run RCWA metalens design at 1550 nm", gds_export_dir=tp)
+        assert c_en["ui_view"] == "frontier" and c_en["frontier_result"]["analysis"] == "rcwa_metasurface_metalens"
+        c_zh = process_chat_turn(create_initial_session(lang="zh"), "设计一个梯形柱抗弯曲损耗 SWG 微环", gds_export_dir=tp, lang="zh")
+        assert c_zh["ui_view"] == "frontier" and c_zh["frontier_result"]["analysis"] == "swg_trapezoidal_bend_mrr"
+
+        async def _check_v319_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"92 Live Modes" in b0 and b"swg_trapezoidal_bend_mrr" in b0 and b"slot_hybrid_plasmonic_wg" in b0 and b"coherent_dp_qam_link" in b0
+            for ak in ("swg_trapezoidal_bend_mrr", "phc_2d_pwe_bands_cavity", "slot_hybrid_plasmonic_wg", "coherent_dp_qam_link"):
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
+                assert st == 200
+                d = json.loads(body)
+                assert "metrics" in d and "gds_download_url" in d, f"Missing metrics/gds for {ak}"
+
+        asyncio.run(_check_v319_http())
+
+    for tool_name, args in [
+        ("microring_swg_photonics_suite", {"mode": "swg_trapezoidal_bend_mrr"}),
+        ("microring_phc_nanocavity_suite", {"mode": "phc_valley_hall_topological"}),
+        ("microring_slot_plasmonic_rcwa", {"mode": "rcwa_metasurface_metalens", "submode": "rcwa_grating"}),
+        ("microring_coherent_td_dml_suite", {"mode": "dml_laser_dynamics", "submode": "small_signal_rin"}),
+        ("microring_export_scripts", {"device": "mrr_pulley", "core_material": "Si"}),
+    ]:
+        mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 919, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
         assert mcp_r is not None and not mcp_r["result"]["isError"]
         txt = mcp_r["result"]["content"][0]["text"]
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
@@ -3171,12 +3261,13 @@ def main() -> None:
         ("v3.16 RAMZI Suite (Linearized SFDR3/Box IIR/PAM4) & Multi-MRR (5 Topos/CRIT-EIT/3R Vernier/WDM/Disorder) & 47-MCP", test_v316_ramzi_suite_and_multi_mrr_47mcp),
         ("v3.17 RAMZI/Multi-MRR EOM (TCAD/PM-SSB/CROW/SFDR5/IQ-QAM) & Coupled-Cavity Nonlinear (2F-LLE/CROW-NL/Dichroic/AMX/Diode) & 49-MCP", test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp),
         ("v3.18 Multi-Mechanism Comb (Chi2/EO-Kerr/PhCR/SIL/Raman-SBS/MLL), Octave Pulley/OFD & 9-Platform Benchmark & 51-MCP", test_v318_multi_mechanism_comb_and_engineering_51mcp),
+        ("v3.19 SWG/Trapezoidal-MRR, 1D/2D PhC, Slot/Au-HPW, RCWA/Metalens, Sagnac/Codegen, Coherent, TD-PIC & DML & 56-MCP", test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]
         tests = [(lbl, fn) for lbl, fn in tests if any(tk in lbl.lower() or tk in fn.__name__.lower() for tk in toks)]
     print("=" * 72)
-    print("Running MicroRing Studio v3.18.0 Full Verification Suite")
+    print("Running MicroRing Studio v3.19.0 Full Verification Suite")
     print("=" * 72)
     for label, fn in tests:
         print(f"[RUN ] {label} ...", flush=True)
