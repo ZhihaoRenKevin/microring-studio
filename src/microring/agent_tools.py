@@ -88,6 +88,46 @@ from .wbg_and_awg import (
 )
 from .pic_circuit_netlist import PICNetlistConfig, simulate_pic_circuit_netlist
 from .inverse_design_adjoint import AdjointInverseConfig, optimize_inverse_photonic_device
+from .photonic_naf_pcm_suite import (
+    PCMMultilevelConfig,
+    PhotonicNAFConfig,
+    simulate_pcm_multilevel_suite,
+    simulate_photonic_naf_suite,
+)
+from .bilayer_ferroelectric_aom import (
+    BilayerEOTOMRRConfig,
+    SuspendedPiezoAOMConfig,
+    simulate_bilayer_eo_to_mrr,
+    simulate_suspended_piezo_aom_mzm,
+)
+from .metasurface_2d_midir_thz import (
+    MidIRThermalPolaritonTHzConfig,
+    RCWA2DMetasurfaceConfig,
+    simulate_2d_rcwa_metasurface,
+    simulate_midir_thermal_polariton_thz,
+)
+from .photonic_ising_bayesian_thermal import (
+    PhotonicIsingBayesianConfig,
+    ThermalGreenKernelConfig,
+    simulate_multilayer_thermal_green_kernel,
+    simulate_photonic_ising_bayesian,
+)
+from .quantum_nonlinear_advanced_suite import (
+    ChirpedPPLNEFISHDriftConfig,
+    IntegratedQuantumCircuitConfig,
+    QuantumFWMBSOvercouplingConfig,
+    simulate_chirped_ppln_efish_drift,
+    simulate_integrated_quantum_circuits,
+    simulate_quantum_fwm_bs_overcoupling,
+)
+from .general_eme_pml_yield import (
+    CylindricalPMLBendConfig,
+    FoundrySignoffYieldConfig,
+    GeneralEMEConfig,
+    simulate_cylindrical_pml_bend_leakage,
+    simulate_foundry_signoff_mc_yield,
+    simulate_general_eme_propagator,
+)
 from .fab_tolerance import (
     export_fab_bias_array_gds,
     run_fabrication_error_analysis,
@@ -2371,6 +2411,139 @@ def agent_export_scripts(params: dict) -> dict:
         "lumerical_lsf_path": str(lsf_path),
         "lumerical_lsf_chars": len(scripts["lumerical_lsf"]),
     }
+
+
+def agent_photonic_naf_pcm(params: dict) -> dict:
+    """8-Topology On-Chip Photonic NAF + 4-Boundary Energy Audit OR Multi-Pulse PCM Kinetics/Drift/Amortization (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "photonic_naf_suite").lower().strip()
+    if mode in ("pcm_multilevel_suite", "pcm_multilevel", "pcm_kinetics", "pcm_drift"):
+        valid = {f.name for f in fields(PCMMultilevelConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_pcm_multilevel_suite(PCMMultilevelConfig(**kw))
+        return {"mode": "pcm_multilevel_suite", **res["metrics"], "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(PhotonicNAFConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"naf_{kw.get('topology', 'T2_receiverless_pd_mrm')}.gds")
+    res = simulate_photonic_naf_suite(PhotonicNAFConfig(**kw))
+    return {"mode": "photonic_naf_suite", **res["metrics"], "gds": res["gds_path"], "ms": res["elapsed_ms"]}
+
+
+def agent_bilayer_ferroelectric_aom(params: dict) -> dict:
+    """Bilayer Heterogeneous EO+TO MRR (2D-FEM + Screening + FE Margin) OR Suspended Piezo-MEMS AOM-MZM (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "bilayer_eo_to_mrr").lower().strip()
+    if mode in ("suspended_piezo_aom", "piezo_aom", "aom_mzm", "fbar", "lamb_aom"):
+        valid = {f.name for f in fields(SuspendedPiezoAOMConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / f"piezo_aom_{kw.get('piezo_material', 'ScAlN_30')}.gds")
+        res = simulate_suspended_piezo_aom_mzm(SuspendedPiezoAOMConfig(**kw))
+        return {"mode": "suspended_piezo_aom", **res["metrics"], "gds": res["gds_path"], "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(BilayerEOTOMRRConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"bilayer_{kw.get('upper_eo_material', 'ScAlN_20')}.gds")
+    res = simulate_bilayer_eo_to_mrr(BilayerEOTOMRRConfig(**kw))
+    return {"mode": "bilayer_eo_to_mrr", **res["metrics"], "gds": res["gds_path"], "ms": res["elapsed_ms"]}
+
+
+def agent_metasurface_2d_midir_thz(params: dict) -> dict:
+    """2D-Periodic Vector RCWA Metasurface (qBIC Finite-NA / Chiral) OR Mid-IR Thermal Emitter / s-SNOM Polariton / 6G THz RIM (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "rcwa_2d_metasurface").lower().strip()
+    if mode in ("thermal_emitter", "ssnom_polariton", "thz_rim", "midir_thermal_polariton_thz"):
+        valid = {f.name for f in fields(MidIRThermalPolaritonTHzConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if mode != "midir_thermal_polariton_thz":
+            kw["mode"] = mode
+        elif params.get("submode"):
+            kw["mode"] = str(params["submode"])
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / f"midir_thz_{kw.get('mode', 'thz_rim')}.gds")
+        res = simulate_midir_thermal_polariton_thz(MidIRThermalPolaritonTHzConfig(**kw))
+        return {**res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(RCWA2DMetasurfaceConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("submode") and "structure" not in kw:
+        kw["structure"] = str(params["submode"])
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"rcwa2d_{kw.get('structure', 'si_pillar_array')}.gds")
+    res = simulate_2d_rcwa_metasurface(RCWA2DMetasurfaceConfig(**kw))
+    return {"mode": "rcwa_2d_metasurface", **res["metrics"], "gds": res["gds_path"], "ms": res["elapsed_ms"]}
+
+
+def agent_ising_bayesian_thermal(params: dict) -> dict:
+    """Coherent Ising Machine (CIM/DOPO), Photonic Bayesian NN (PBNN), Hardware-Aware PAT OR Hankel-TMM 3D Thermal Green's Kernel (<150 tokens)."""
+    mode = str(params.get("mode") or params.get("analysis") or "coherent_ising_cim").lower().strip()
+    if mode in ("thermal_green_kernel", "hankel_thermal", "time_gating"):
+        valid = {f.name for f in fields(ThermalGreenKernelConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_multilayer_thermal_green_kernel(ThermalGreenKernelConfig(**kw))
+        return {"mode": "thermal_green_kernel", **res["metrics"], "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(PhotonicIsingBayesianConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if mode != "photonic_ising_bayesian":
+        kw["mode"] = mode
+    elif params.get("submode"):
+        kw["mode"] = str(params["submode"])
+    res = simulate_photonic_ising_bayesian(PhotonicIsingBayesianConfig(**kw))
+    return {**res["metrics"], "ms": res["elapsed_ms"]}
+
+
+def agent_quantum_nonlinear_advanced(params: dict) -> dict:
+    """FWM-BS Selective Pump Overcoupling QFC, Boson Sampling/GBS/CNOT/QFP/BHD, OR Chirped PPLN/EFISH/TFLN DC Drift (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "quantum_fwm_bs_overcoupling").lower().strip()
+    if mode in ("boson_sampling_gbs", "dual_rail_cnot_bell", "frequency_bin_qfp", "onchip_bhd_cv", "integrated_quantum_circuits"):
+        valid = {f.name for f in fields(IntegratedQuantumCircuitConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if mode != "integrated_quantum_circuits":
+            kw["mode"] = mode
+        elif params.get("submode"):
+            kw["mode"] = str(params["submode"])
+        res = simulate_integrated_quantum_circuits(IntegratedQuantumCircuitConfig(**kw))
+        return {**res["metrics"], "ms": res["elapsed_ms"]}
+    if mode in ("chirped_ppln", "photo_induced_efish", "tfln_dc_drift_ito", "chirped_ppln_efish_drift"):
+        valid = {f.name for f in fields(ChirpedPPLNEFISHDriftConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if mode != "chirped_ppln_efish_drift":
+            kw["mode"] = mode
+        elif params.get("submode"):
+            kw["mode"] = str(params["submode"])
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / f"ppln_{kw.get('mode', 'chirped_ppln')}.gds")
+        res = simulate_chirped_ppln_efish_drift(ChirpedPPLNEFISHDriftConfig(**kw))
+        return {**res["metrics"], "gds": res.get("gds_path"), "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(QuantumFWMBSOvercouplingConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    res = simulate_quantum_fwm_bs_overcoupling(QuantumFWMBSOvercouplingConfig(**kw))
+    return {"mode": "quantum_fwm_bs_overcoupling", **res["metrics"], "ms": res["elapsed_ms"]}
+
+
+def agent_general_eme_pml_yield(params: dict) -> dict:
+    """General Multi-Segment EME Propagator, Complex Cylindrical SC-PML Bend/Thin-BOX FEM OR Foundry Corner/MC Yield Sign-Off (<150 tokens)."""
+    AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    mode = str(params.get("mode") or params.get("analysis") or "general_eme_propagator").lower().strip()
+    if mode in ("cylindrical_pml_bend_leakage", "pml_bend", "thin_box", "bend_radiation"):
+        valid = {f.name for f in fields(CylindricalPMLBendConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_cylindrical_pml_bend_leakage(CylindricalPMLBendConfig(**kw))
+        return {"mode": "cylindrical_pml_bend_leakage", **res["metrics"], "ms": res["elapsed_ms"]}
+    if mode in ("foundry_signoff_mc_yield", "signoff_yield", "mc_yield", "corner_yield"):
+        valid = {f.name for f in fields(FoundrySignoffYieldConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_foundry_signoff_mc_yield(FoundrySignoffYieldConfig(**kw))
+        return {"mode": "foundry_signoff_mc_yield", **res["metrics"], "ms": res["elapsed_ms"]}
+    valid = {f.name for f in fields(GeneralEMEConfig)}
+    kw = {k: v for k, v in params.items() if v is not None and k in valid}
+    if params.get("submode") and "preset" not in kw:
+        kw["preset"] = str(params["submode"])
+    if params.get("export_gds") and not kw.get("export_gds_path"):
+        kw["export_gds_path"] = str(AGENT_OUT_DIR / f"eme_{kw.get('preset', 'spot_size_converter')}.gds")
+    res = simulate_general_eme_propagator(GeneralEMEConfig(**kw))
+    return {"mode": "general_eme_propagator", **res["metrics"], "gds": res["gds_path"], "ms": res["elapsed_ms"]}
 
 
 

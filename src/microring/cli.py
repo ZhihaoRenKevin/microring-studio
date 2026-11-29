@@ -73,6 +73,12 @@ from .agent_tools import (
     agent_wbg_awg,
     agent_wdm_link,
     agent_width_cutoff,
+    agent_photonic_naf_pcm,
+    agent_bilayer_ferroelectric_aom,
+    agent_metasurface_2d_midir_thz,
+    agent_ising_bayesian_thermal,
+    agent_quantum_nonlinear_advanced,
+    agent_general_eme_pml_yield,
 )
 from .copilot import create_initial_session, process_chat_turn
 from .desktop_app import launch_studio
@@ -619,6 +625,44 @@ def main() -> None:
     p_coh.add_argument("--gds", action="store_true", dest="export_gds")
     p_coh.add_argument("--json", type=str, default=None, dest="raw_json")
 
+    p_naf = ag_sub.add_parser("naf-pcm", help="8-Topology On-Chip Photonic NAF + 4-Boundary Energy Audit & Multi-Pulse PCM Kinetics/Drift/Amortization")
+    p_naf.add_argument("--mode", type=str, default="photonic_naf_suite")
+    p_naf.add_argument("--topo", type=str, default="T2_receiverless_pd_mrm", dest="topology")
+    p_naf.add_argument("--pcm", type=str, default="Sb2Se3", dest="pcm_material")
+    p_naf.add_argument("--gds", action="store_true", dest="export_gds")
+    p_naf.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_bil = ag_sub.add_parser("bilayer-aom", help="Bilayer Heterogeneous EO+TO MRR (2D-FEM Screening/FE) & Suspended Piezo-MEMS Lamb/FBAR AOM-MZM")
+    p_bil.add_argument("--mode", type=str, default="bilayer_eo_to_mrr")
+    p_bil.add_argument("--eo-mat", type=str, default="ScAlN_20", dest="upper_eo_material")
+    p_bil.add_argument("--piezo", type=str, default="ScAlN_30", dest="piezo_material")
+    p_bil.add_argument("--gds", action="store_true", dest="export_gds")
+    p_bil.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_m2d = ag_sub.add_parser("meta2d-midir-thz", help="2D-Periodic Vector RCWA Metasurface (qBIC Finite-NA/Chiral) & Mid-IR Thermal Emitter / s-SNOM Polariton / 6G THz RIM")
+    p_m2d.add_argument("--mode", type=str, default="rcwa_2d_metasurface")
+    p_m2d.add_argument("--struct", type=str, default="si_pillar_array", dest="structure")
+    p_m2d.add_argument("--gds", action="store_true", dest="export_gds")
+    p_m2d.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_isi = ag_sub.add_parser("ising-pbnn-thermal", help="Coherent Ising Machine (CIM/DOPO), Photonic Bayesian NN (PBNN), Hardware-Aware PAT & Hankel-TMM Thermal Green's Kernel")
+    p_isi.add_argument("--mode", type=str, default="coherent_ising_cim")
+    p_isi.add_argument("--spins", type=int, default=12, dest="num_spins")
+    p_isi.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_qnl = ag_sub.add_parser("quantum-nl-adv", help="FWM-BS Selective Pump Overcoupling QFC, Boson Sampling/GBS/CNOT/QFP/BHD & Chirped PPLN/EFISH/TFLN DC Drift")
+    p_qnl.add_argument("--mode", type=str, default="quantum_fwm_bs_overcoupling")
+    p_qnl.add_argument("--gds", action="store_true", dest="export_gds")
+    p_qnl.add_argument("--json", type=str, default=None, dest="raw_json")
+
+    p_eme = ag_sub.add_parser("eme-pml-yield", help="General Multi-Segment EME, Complex Cylindrical SC-PML Bend/Thin-BOX FEM & Foundry Corner/MC Link Yield Sign-Off")
+    p_eme.add_argument("--mode", type=str, default="general_eme_propagator")
+    p_eme.add_argument("--preset", type=str, default="spot_size_converter")
+    p_eme.add_argument("--r", type=float, default=2.5, dest="bend_radius_um")
+    p_eme.add_argument("--box", type=float, default=2.0, dest="box_thickness_um")
+    p_eme.add_argument("--gds", action="store_true", dest="export_gds")
+    p_eme.add_argument("--json", type=str, default=None, dest="raw_json")
+
     p_exp = ag_sub.add_parser("export-scripts", help="1-Click gdsfactory Python & Ansys Lumerical .lsf Script Generator")
     p_exp.add_argument("--device", type=str, default="mrr_pulley")
     p_exp.add_argument("--mat", type=str, default="Si", dest="core_material")
@@ -779,6 +823,18 @@ def main() -> None:
             _print_compact(agent_coherent_td_dml_suite(d))
         elif args.agent_cmd == "export-scripts":
             _print_compact(agent_export_scripts(d))
+        elif args.agent_cmd == "naf-pcm":
+            _print_compact(agent_photonic_naf_pcm(d))
+        elif args.agent_cmd == "bilayer-aom":
+            _print_compact(agent_bilayer_ferroelectric_aom(d))
+        elif args.agent_cmd == "meta2d-midir-thz":
+            _print_compact(agent_metasurface_2d_midir_thz(d))
+        elif args.agent_cmd == "ising-pbnn-thermal":
+            _print_compact(agent_ising_bayesian_thermal(d))
+        elif args.agent_cmd == "quantum-nl-adv":
+            _print_compact(agent_quantum_nonlinear_advanced(d))
+        elif args.agent_cmd == "eme-pml-yield":
+            _print_compact(agent_general_eme_pml_yield(d))
 
 
 if __name__ == "__main__":

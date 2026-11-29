@@ -1288,6 +1288,320 @@ MATERIAL_CATALOG: dict[str, dict] = {
 }
 
 
+# ==============================================================================
+# 8. Dispersive Metals (Drude-Lorentz), ENZ ITO, VO2, Mid-IR PCM & III-V/Mid-IR
+# ==============================================================================
+
+def _drude_lorentz_index(
+    wavelength_m: float,
+    eps_inf: float,
+    omega_p_ev: float,
+    gamma_d_ev: float,
+    lorentz_terms: tuple[tuple[float, float, float], ...] = (),
+) -> tuple[float, float]:
+    """Exact complex refractive index (n, k) from a Drude-Lorentz permittivity model."""
+    wl_um = max(_check_wl(wavelength_m), 0.20)
+    e_ev = 1.239841984 / wl_um
+    eps = complex(eps_inf, 0.0) - (omega_p_ev ** 2) / (e_ev * (e_ev + 1j * gamma_d_ev))
+    for f_j, w_j, g_j in lorentz_terms:
+        eps += (f_j * (w_j ** 2)) / ((w_j ** 2 - e_ev ** 2) - 1j * g_j * e_ev)
+    n_c = complex(np.sqrt(eps))
+    if n_c.imag < 0.0:
+        n_c = -n_c
+    return float(max(n_c.real, 1e-4)), float(max(n_c.imag, 0.0))
+
+
+def n_gold_au(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Gold (Au) Drude-Lorentz optical constants (Rakic Appl. Opt. 1998 / Olmon PRB 2012, 0.45-20 um)."""
+    _ = temperature_k
+    n_r, k_i = _drude_lorentz_index(
+        wavelength_m,
+        eps_inf=1.53,
+        omega_p_ev=8.55,
+        gamma_d_ev=0.068,
+        lorentz_terms=((0.75, 2.75, 0.65), (1.35, 3.65, 1.30)),
+    )
+    return MaterialIndexTensor(
+        nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+        validity_um=(0.45, 20.0),
+        source="Rakic Appl. Opt. 1998 / Olmon PRB 2012 (Au Drude-Lorentz)",
+        is_anisotropic=False,
+    )
+
+
+def n_silver_ag(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Silver (Ag) Drude-Lorentz optical constants (Johnson & Christy 1972 / Rakic 1998, 0.35-20 um)."""
+    _ = temperature_k
+    n_r, k_i = _drude_lorentz_index(
+        wavelength_m,
+        eps_inf=3.70,
+        omega_p_ev=9.01,
+        gamma_d_ev=0.021,
+        lorentz_terms=((0.65, 4.25, 0.42),),
+    )
+    return MaterialIndexTensor(
+        nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+        validity_um=(0.35, 20.0),
+        source="Johnson & Christy PRB 1972 / Rakic 1998 (Ag Drude-Lorentz)",
+        is_anisotropic=False,
+    )
+
+
+def n_copper_cu(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Copper (Cu) Drude-Lorentz optical constants (Rakic Appl. Opt. 1998, 0.45-20 um)."""
+    _ = temperature_k
+    n_r, k_i = _drude_lorentz_index(
+        wavelength_m,
+        eps_inf=2.40,
+        omega_p_ev=8.75,
+        gamma_d_ev=0.085,
+        lorentz_terms=((1.25, 2.35, 0.55), (1.50, 4.40, 1.40)),
+    )
+    return MaterialIndexTensor(
+        nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+        validity_um=(0.45, 20.0),
+        source="Rakic Appl. Opt. 1998 (Cu Drude-Lorentz)",
+        is_anisotropic=False,
+    )
+
+
+def n_aluminum_al(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Aluminum (Al) Drude-Lorentz optical constants (Rakic Appl. Opt. 1998, 0.25-20 um)."""
+    _ = temperature_k
+    n_r, k_i = _drude_lorentz_index(
+        wavelength_m,
+        eps_inf=1.0,
+        omega_p_ev=14.8,
+        gamma_d_ev=0.095,
+        lorentz_terms=((0.95, 1.56, 0.31), (0.35, 1.85, 0.65)),
+    )
+    return MaterialIndexTensor(
+        nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+        validity_um=(0.25, 20.0),
+        source="Rakic Appl. Opt. 1998 (Al Drude-Lorentz)",
+        is_anisotropic=False,
+    )
+
+
+def n_tin_plasmonic(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Refractory CMOS Titanium Nitride (TiN) Drude-Lorentz optical constants (Patsalas 2015 / Naik Adv. Mater. 2013)."""
+    _ = temperature_k
+    n_r, k_i = _drude_lorentz_index(
+        wavelength_m,
+        eps_inf=3.20,
+        omega_p_ev=6.80,
+        gamma_d_ev=0.38,
+        lorentz_terms=((1.10, 3.60, 1.55),),
+    )
+    return MaterialIndexTensor(
+        nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+        validity_um=(0.40, 16.0),
+        source="Naik Adv. Mater. 2013 / Patsalas 2015 (CMOS TiN Drude-Lorentz)",
+        is_anisotropic=False,
+    )
+
+
+def n_ito_enz(
+    wavelength_m: float,
+    temperature_k: float = T_REF_K,
+    carrier_density_cm3: float = 6.2e20,
+) -> MaterialIndexTensor:
+    """Carrier-tunable Indium Tin Oxide (ITO) Epsilon-Near-Zero (ENZ) Drude model (Alam Science 2016)."""
+    _ = temperature_k
+    # Effective mass m* = 0.35 m_e -> omega_p ~ 1.78 eV at N = 6.2e20 cm^-3 (ENZ near 1.38-1.55 um)
+    n_scale = max(float(carrier_density_cm3), 1e19) / 6.2e20
+    omega_p_ev = 1.78 * math.sqrt(n_scale)
+    n_r, k_i = _drude_lorentz_index(
+        wavelength_m,
+        eps_inf=3.90,
+        omega_p_ev=omega_p_ev,
+        gamma_d_ev=0.11,
+    )
+    return MaterialIndexTensor(
+        nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+        n2_m2_per_w=2.0e-15,
+        validity_um=(0.45, 10.0),
+        source="Alam Science 2016 / Woodfield (ITO carrier-tunable ENZ Drude)",
+        is_anisotropic=False,
+    )
+
+
+def n_vo2_pcm(
+    wavelength_m: float,
+    temperature_k: float = T_REF_K,
+    state: str = "insulating",
+) -> MaterialIndexTensor:
+    """Vanadium Dioxide (VO2) insulator-metal transition optical model (Verleur PR 1968 / Wan Ann. Phys. 2019)."""
+    u = _check_wl(wavelength_m)
+    is_metal = str(state).lower().startswith("m") or temperature_k > 341.0
+    if is_metal:
+        n_r, k_i = _drude_lorentz_index(
+            wavelength_m,
+            eps_inf=4.25,
+            omega_p_ev=3.35,
+            gamma_d_ev=0.65,
+            lorentz_terms=((1.2, 1.35, 0.90),),
+        )
+        return MaterialIndexTensor(
+            nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+            validity_um=(0.60, 16.0),
+            source="Verleur PR 1968 / Wan 2019 (VO2 Metallic Rutile T > 68 C)",
+            is_anisotropic=False,
+        )
+    # Monoclinic insulating phase: n ~ 3.24 at 1.55 um, ~2.85 in Mid-IR, moderate k ~ 0.30 near 1.55 um, low k in Mid-IR
+    n_ins = 2.82 + 0.42 / (1.0 + (u / 2.2) ** 2)
+    k_ins = 0.30 * math.exp(-max(u - 1.55, 0.0) / 1.4) if u >= 1.2 else 0.55
+    return MaterialIndexTensor(
+        nx=n_ins, ny=n_ins, nz=n_ins, kx=k_ins, ky=k_ins, kz=k_ins,
+        validity_um=(0.60, 16.0),
+        source="Verleur PR 1968 / Wan 2019 (VO2 Insulating Monoclinic T < 68 C)",
+        is_anisotropic=False,
+    )
+
+
+def n_sgsst_midir_pcm(
+    wavelength_m: float,
+    temperature_k: float = T_REF_K,
+    state: str = "amorphous",
+) -> MaterialIndexTensor:
+    """Mid-IR Low-Loss SGSST / GeSeTe Chalcogenide PCM (transparent 2.0-11.0 um)."""
+    _ = temperature_k
+    u = max(_check_wl(wavelength_m), 1.3)
+    if str(state).lower().startswith("c"):
+        n = 4.68 + 0.24 / (u * u)
+        k = 0.08 * math.exp(-max(u - 1.55, 0.0) / 1.2) + 0.004
+        src = "SGSST / GeSeTe Crystalline Mid-IR PCM"
+    else:
+        n = 3.16 + 0.14 / (u * u)
+        k = 1.5e-4 * math.exp(-max(u - 1.55, 0.0) / 2.0) + 5.0e-5
+        src = "SGSST / GeSeTe Amorphous Low-Loss Mid-IR PCM"
+    return MaterialIndexTensor(
+        nx=n, ny=n, nz=n, kx=k, ky=k, kz=k,
+        dn_dt_per_k=1.2e-4,
+        validity_um=(1.4, 11.0),
+        source=src,
+        is_anisotropic=False,
+    )
+
+
+def n_in3sbte2_pcm(
+    wavelength_m: float,
+    temperature_k: float = T_REF_K,
+    state: str = "amorphous",
+) -> MaterialIndexTensor:
+    """In3SbTe2 (IST) Dielectric-to-Plasmonic Non-Volatile PCM (Hess / Taubner Nat. Commun. 2021)."""
+    _ = temperature_k
+    u = max(_check_wl(wavelength_m), 1.0)
+    if str(state).lower().startswith("c"):
+        # Metallic Drude-like crystalline phase in NIR & Mid-IR
+        n_r, k_i = _drude_lorentz_index(
+            wavelength_m, eps_inf=5.5, omega_p_ev=3.10, gamma_d_ev=0.58,
+        )
+        return MaterialIndexTensor(
+            nx=n_r, ny=n_r, nz=n_r, kx=k_i, ky=k_i, kz=k_i,
+            validity_um=(1.0, 14.0),
+            source="Heßler / Taubner Nat. Commun. 2021 (c-In3SbTe2 Plasmonic PCM)",
+            is_anisotropic=False,
+        )
+    n_a = 3.65 + 0.20 / (u * u)
+    k_a = 0.04 * math.exp(-max(u - 1.55, 0.0) / 1.8) + 0.002
+    return MaterialIndexTensor(
+        nx=n_a, ny=n_a, nz=n_a, kx=k_a, ky=k_a, kz=k_a,
+        validity_um=(1.0, 14.0),
+        source="Heßler / Taubner Nat. Commun. 2021 (a-In3SbTe2 Dielectric PCM)",
+        is_anisotropic=False,
+    )
+
+
+def n_inp_iii_v(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Indium Phosphide (InP) Sellmeier dispersion (Pettit & Turner JAP 1965, 0.96-14.0 um)."""
+    u = max(_check_wl(wavelength_m), 0.96)
+    x = u * u
+    n0 = math.sqrt(max(7.255 + 2.316 * x / (x - 0.6263 ** 2) + 2.765 * x / (x - 32.935 ** 2), 4.0))
+    dn_dt = 2.0e-4
+    n = n0 + dn_dt * (temperature_k - T_REF_K)
+    return MaterialIndexTensor(
+        nx=n, ny=n, nz=n,
+        dn_dt_per_k=dn_dt,
+        r33_pm_per_v=1.45,
+        n2_m2_per_w=2.8e-17,
+        crystal_symmetry="zincblende_-43m",
+        validity_um=(0.96, 14.0),
+        source="Pettit & Turner JAP 1965 (InP III-V PIC Core)",
+        is_anisotropic=False,
+    )
+
+
+def n_ingaasp_q155(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Lattice-matched InGaAsP (bandgap lambda_g ~ 1.42-1.55 um) Active PIC Core (Broberg & Lindgren JAP 1984)."""
+    u = max(_check_wl(wavelength_m), 1.20)
+    x = u * u
+    n0 = math.sqrt(max(10.18 + 1.95 * x / (x - 0.85 ** 2), 9.0))
+    dn_dt = 2.4e-4
+    n = n0 + dn_dt * (temperature_k - T_REF_K)
+    return MaterialIndexTensor(
+        nx=n, ny=n, nz=n,
+        dn_dt_per_k=dn_dt,
+        n2_m2_per_w=4.5e-17,
+        crystal_symmetry="zincblende_-43m",
+        validity_um=(1.25, 10.0),
+        source="Broberg & Lindgren JAP 1984 (InGaAsP Q1.55 Active Core)",
+        is_anisotropic=False,
+    )
+
+
+def n_baf2_midir(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Barium Fluoride (BaF2) UV-to-LWIR Mid-IR Substrate/Cladding (Malitson JOSA 1964, 0.20-12.5 um)."""
+    u = min(max(_check_wl(wavelength_m), 0.20), 14.0)
+    x = u * u
+    n0 = math.sqrt(
+        max(
+            1.0
+            + 0.643356 * x / (x - 0.057789 ** 2)
+            + 0.506762 * x / (x - 0.10968 ** 2)
+            + 3.8261 * x / (x - 46.3864 ** 2),
+            1.1,
+        )
+    )
+    dn_dt = -1.52e-5
+    n = n0 + dn_dt * (temperature_k - T_REF_K)
+    return MaterialIndexTensor(
+        nx=n, ny=n, nz=n,
+        dn_dt_per_k=dn_dt,
+        n2_m2_per_w=2.8e-20,
+        validity_um=(0.20, 12.5),
+        source="Malitson JOSA 1964 (BaF2 Mid-IR/LWIR Substrate, 0.20-12.5 um)",
+        is_anisotropic=False,
+    )
+
+
+def n_znse_midir(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:
+    """Zinc Selenide (ZnSe) Mid-IR/LWIR High-Index Nonlinear Core (Tatiana/Connolly Appl. Opt. 1979, 0.55-18.0 um)."""
+    u = min(max(_check_wl(wavelength_m), 0.55), 20.0)
+    x = u * u
+    n0 = math.sqrt(
+        max(
+            1.0
+            + 4.45813734 * x / (x - 0.200859853 ** 2)
+            + 0.467216334 * x / (x - 0.391371166 ** 2)
+            + 2.89566290 * x / (x - 47.1362108 ** 2),
+            3.5,
+        )
+    )
+    dn_dt = 6.1e-5
+    n = n0 + dn_dt * (temperature_k - T_REF_K)
+    return MaterialIndexTensor(
+        nx=n, ny=n, nz=n,
+        dn_dt_per_k=dn_dt,
+        r33_pm_per_v=2.0,
+        n2_m2_per_w=2.9e-18,
+        crystal_symmetry="zincblende_-43m",
+        validity_um=(0.55, 18.0),
+        source="Connolly / Dodge Appl. Opt. 1979 (ZnSe Mid-IR/LWIR Core, 0.55-18 um)",
+        is_anisotropic=False,
+    )
+
+
 EXTRA_LITERATURE_MATERIALS: dict[str, dict] = {
     "GST_amorphous": {
         "name": "GST-225 PCM (Amorphous Ge2Sb2Te5, 1.1-2.5 um)",
@@ -1331,6 +1645,48 @@ EXTRA_LITERATURE_MATERIALS: dict[str, dict] = {
         "typical_loss_db_cm": 0.50,
         "fn": lambda wl, t=T_REF_K: n_sb2s3_pcm(wl, state="crystalline"),
     },
+    "SGSST_amorphous": {
+        "name": "SGSST / GeSeTe Mid-IR PCM (Amorphous, 1.4-11.0 um)",
+        "category": "Phase-Change",
+        "default_band_nm": 4200.0,
+        "typical_loss_db_cm": 0.30,
+        "fn": lambda wl, t=T_REF_K: n_sgsst_midir_pcm(wl, t, state="amorphous"),
+    },
+    "SGSST_crystalline": {
+        "name": "SGSST / GeSeTe Mid-IR PCM (Crystalline, 1.4-11.0 um)",
+        "category": "Phase-Change",
+        "default_band_nm": 4200.0,
+        "typical_loss_db_cm": 45.0,
+        "fn": lambda wl, t=T_REF_K: n_sgsst_midir_pcm(wl, t, state="crystalline"),
+    },
+    "In3SbTe2_amorphous": {
+        "name": "In3SbTe2 (IST) PCM (Amorphous Dielectric, 1.0-14.0 um)",
+        "category": "Phase-Change",
+        "default_band_nm": 4200.0,
+        "typical_loss_db_cm": 120.0,
+        "fn": lambda wl, t=T_REF_K: n_in3sbte2_pcm(wl, t, state="amorphous"),
+    },
+    "In3SbTe2_crystalline": {
+        "name": "In3SbTe2 (IST) PCM (Crystalline Plasmonic, 1.0-14.0 um)",
+        "category": "Plasmonic Metal",
+        "default_band_nm": 4200.0,
+        "typical_loss_db_cm": 250000.0,
+        "fn": lambda wl, t=T_REF_K: n_in3sbte2_pcm(wl, t, state="crystalline"),
+    },
+    "VO2_insulating": {
+        "name": "Vanadium Dioxide VO2 (Insulating T < 68 C, 0.6-16 um)",
+        "category": "Phase-Change",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 12000.0,
+        "fn": lambda wl, t=T_REF_K: n_vo2_pcm(wl, t, state="insulating"),
+    },
+    "VO2_metallic": {
+        "name": "Vanadium Dioxide VO2 (Metallic T > 68 C, 0.6-16 um)",
+        "category": "Plasmonic Metal",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 180000.0,
+        "fn": lambda wl, t=T_REF_K: n_vo2_pcm(wl, t, state="metallic"),
+    },
     "Hydex": {
         "name": "Hydex High-Index Doped Silica Glass (n~1.70, 0.40-2.6 um)",
         "category": "Dielectric/Glass",
@@ -1344,6 +1700,20 @@ EXTRA_LITERATURE_MATERIALS: dict[str, dict] = {
         "default_band_nm": 1550.0,
         "typical_loss_db_cm": 0.40,
         "fn": n_algaas_epi,
+    },
+    "InP": {
+        "name": "Indium Phosphide (InP III-V PIC, 0.96-14.0 um)",
+        "category": "III-V",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 0.50,
+        "fn": n_inp_iii_v,
+    },
+    "InGaAsP_Q155": {
+        "name": "InGaAsP Q1.55 Active Core (1.25-10.0 um)",
+        "category": "III-V",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 1.20,
+        "fn": n_ingaasp_q155,
     },
     "SiO2_PLC": {
         "name": "GeO2-Doped Silica PLC Core (1.5% Delta, 0.35-3.65 um)",
@@ -1366,7 +1736,66 @@ EXTRA_LITERATURE_MATERIALS: dict[str, dict] = {
         "typical_loss_db_cm": 0.80,
         "fn": lambda wl, t=T_REF_K: _n_gap_epi(wl, t),
     },
+    "BaF2": {
+        "name": "Barium Fluoride (BaF2 Mid-IR/LWIR Clad, 0.20-12.5 um)",
+        "category": "Mid-IR Cladding",
+        "default_band_nm": 6000.0,
+        "typical_loss_db_cm": 0.04,
+        "fn": n_baf2_midir,
+    },
+    "ZnSe": {
+        "name": "Zinc Selenide (ZnSe Mid-IR/LWIR Core, 0.55-18.0 um)",
+        "category": "Mid-IR Core",
+        "default_band_nm": 6000.0,
+        "typical_loss_db_cm": 0.15,
+        "fn": n_znse_midir,
+    },
+    "Au": {
+        "name": "Gold (Au Drude-Lorentz Plasmonic Metal, 0.45-20.0 um)",
+        "category": "Plasmonic Metal",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 400000.0,
+        "fn": n_gold_au,
+    },
+    "Ag": {
+        "name": "Silver (Ag Drude-Lorentz Plasmonic Metal, 0.35-20.0 um)",
+        "category": "Plasmonic Metal",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 300000.0,
+        "fn": n_silver_ag,
+    },
+    "Cu": {
+        "name": "Copper (Cu Drude-Lorentz CMOS Metal, 0.45-20.0 um)",
+        "category": "Plasmonic Metal",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 380000.0,
+        "fn": n_copper_cu,
+    },
+    "Al": {
+        "name": "Aluminum (Al Drude-Lorentz UV-LWIR Metal, 0.25-20.0 um)",
+        "category": "Plasmonic Metal",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 500000.0,
+        "fn": n_aluminum_al,
+    },
+    "TiN": {
+        "name": "Titanium Nitride (CMOS TiN Plasmonic/Heater, 0.40-16.0 um)",
+        "category": "Plasmonic Metal",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 280000.0,
+        "fn": n_tin_plasmonic,
+    },
+    "ITO": {
+        "name": "Indium Tin Oxide (ITO Carrier-Tunable ENZ, 0.45-10.0 um)",
+        "category": "ENZ / TCO",
+        "default_band_nm": 1550.0,
+        "typical_loss_db_cm": 65000.0,
+        "fn": n_ito_enz,
+    },
 }
+
+# Promote all 27 literature/plasmonic/ENZ/III-V/Mid-IR entries into first-class MATERIAL_CATALOG (56 total!)
+MATERIAL_CATALOG.update(EXTRA_LITERATURE_MATERIALS)
 
 
 def _n_chg_as2s3(wavelength_m: float, temperature_k: float = T_REF_K) -> MaterialIndexTensor:

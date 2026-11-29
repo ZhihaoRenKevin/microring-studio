@@ -158,13 +158,16 @@ async def _asgi_request(
 
 
 def test_materials_and_hardware() -> None:
-    assert len(MATERIAL_CATALOG) == 29
-    assert {"LT_Xcut", "LT_Zcut", "BTO", "BTO_ccut", "PZT"}.issubset(MATERIAL_CATALOG.keys())
+    assert len(MATERIAL_CATALOG) == 56
+    assert {"LT_Xcut", "LT_Zcut", "BTO", "BTO_ccut", "PZT", "Au", "Ag", "ITO", "VO2_insulating", "SGSST_amorphous", "InP", "BaF2", "ZnSe"}.issubset(MATERIAL_CATALOG.keys())
     for _key, meta in MATERIAL_CATALOG.items():
         wl_m = float(meta["default_band_nm"]) * 1e-9
         props = meta["fn"](wl_m, T_REF_K)
-        assert props.nx >= 1.0
-        assert props.ny >= 1.0
+        if meta["category"] in {"Plasmonic Metal", "ENZ / TCO"}:
+            assert props.nx > 0.0 and props.kx > 0.0
+        else:
+            assert props.nx >= 1.0
+            assert props.ny >= 1.0
 
     prof = detect_hardware_profile()
     bench = run_compute_benchmark(20_000)
@@ -342,7 +345,7 @@ def test_http_endpoints_and_gds_upload() -> None:
                 assert st == 200 and b"MicroRing Studio" in body and b"setLanguage('zh')" in body
 
                 st, body = await _asgi_request("GET", "/api/materials")
-                assert st == 200 and len(json.loads(body)["materials"]) == 29
+                assert st == 200 and len(json.loads(body)["materials"]) == 56
 
                 st, body_zh = await _asgi_request("POST", "/api/chat_init", query_string="lang=zh")
                 assert st == 200 and json.loads(body_zh)["session"]["lang"] == "zh"
@@ -396,7 +399,7 @@ def test_agent_tools_and_mcp_minimal_tokens() -> None:
     init_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "microring-studio"
     list_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 56
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 62
 
     # 2. Compact MCP design + critical coupling + GDS export (< 550 chars => < ~140 tokens!)
     call_resp = handle_mcp_request({
@@ -2869,7 +2872,7 @@ def test_v316_ramzi_suite_and_multi_mrr_47mcp() -> None:
 
         async def _check_v316_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"92 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
+            assert st0 == 200 and b"106 Live Modes" in b0 and b"ramzi_linearized_modulator" in b0 and b"coupled_mrr_network" in b0
             for ak in (
                 "ramzi_linearized_modulator", "ramzi_box_filter", "ramzi_large_signal_link",
                 "coupled_mrr_network", "multi_mrr_eit_ats_fano", "multi_mrr_vernier_wdm", "multi_mrr_disorder_tuning",
@@ -2998,7 +3001,7 @@ def test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp() -> None:
 
         async def _check_v317_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"92 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
+            assert st0 == 200 and b"106 Live Modes" in b0 and b"multiphysics_ramzi_eom" in b0 and b"coupled_dual_ring_lle" in b0
             for ak in (
                 "high_order_ramzi_and_iq", "crow_slow_light_nonlinear",
                 "multi_ring_phase_matching", "coupled_kerr_optical_diode",
@@ -3114,7 +3117,7 @@ def test_v318_multi_mechanism_comb_and_engineering_51mcp() -> None:
 
         async def _check_v318_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"92 Live Modes" in b0 and b"chi2_quadratic_comb" in b0 and b"octave_f2f_pulley_comb" in b0
+            assert st0 == 200 and b"106 Live Modes" in b0 and b"chi2_quadratic_comb" in b0 and b"octave_f2f_pulley_comb" in b0
             for ak in ("chi2_quadratic_comb", "phcr_bidirectional_comb", "mode_locked_laser_comb", "octave_f2f_pulley_comb"):
                 st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
                 assert st == 200
@@ -3201,7 +3204,7 @@ def test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp() -> None:
 
         async def _check_v319_http() -> None:
             st0, b0 = await _asgi_request("GET", "/")
-            assert st0 == 200 and b"92 Live Modes" in b0 and b"swg_trapezoidal_bend_mrr" in b0 and b"slot_hybrid_plasmonic_wg" in b0 and b"coherent_dp_qam_link" in b0
+            assert st0 == 200 and b"106 Live Modes" in b0 and b"swg_trapezoidal_bend_mrr" in b0 and b"slot_hybrid_plasmonic_wg" in b0 and b"coherent_dp_qam_link" in b0
             for ak in ("swg_trapezoidal_bend_mrr", "phc_2d_pwe_bands_cavity", "slot_hybrid_plasmonic_wg", "coherent_dp_qam_link"):
                 st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
                 assert st == 200
@@ -3218,6 +3221,138 @@ def test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp() -> None:
         ("microring_export_scripts", {"device": "mrr_pulley", "core_material": "Si"}),
     ]:
         mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 919, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
+
+
+def test_v320_naf_pcm_bilayer_2drcwa_ising_quantum_eme_pml_yield_62mcp() -> None:
+    """Test #38: Full v3.20.0 11-item cross-skill gap closure suite + 62-MCP + 106-UI + 56-material audit."""
+    from microring.photonic_naf_pcm_suite import (
+        PCMMultilevelConfig,
+        PhotonicNAFConfig,
+        simulate_pcm_multilevel_suite,
+        simulate_photonic_naf_suite,
+    )
+    from microring.bilayer_ferroelectric_aom import (
+        BilayerEOTOMRRConfig,
+        SuspendedPiezoAOMConfig,
+        simulate_bilayer_eo_to_mrr,
+        simulate_suspended_piezo_aom_mzm,
+    )
+    from microring.metasurface_2d_midir_thz import (
+        MidIRThermalPolaritonTHzConfig,
+        RCWA2DMetasurfaceConfig,
+        simulate_2d_rcwa_metasurface,
+        simulate_midir_thermal_polariton_thz,
+    )
+    from microring.photonic_ising_bayesian_thermal import (
+        PhotonicIsingBayesianConfig,
+        ThermalGreenKernelConfig,
+        simulate_multilayer_thermal_green_kernel,
+        simulate_photonic_ising_bayesian,
+    )
+    from microring.quantum_nonlinear_advanced_suite import (
+        ChirpedPPLNEFISHDriftConfig,
+        IntegratedQuantumCircuitConfig,
+        QuantumFWMBSOvercouplingConfig,
+        simulate_chirped_ppln_efish_drift,
+        simulate_integrated_quantum_circuits,
+        simulate_quantum_fwm_bs_overcoupling,
+    )
+    from microring.general_eme_pml_yield import (
+        CylindricalPMLBendConfig,
+        FoundrySignoffYieldConfig,
+        GeneralEMEConfig,
+        simulate_cylindrical_pml_bend_leakage,
+        simulate_foundry_signoff_mc_yield,
+        simulate_general_eme_propagator,
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+
+        # 1. On-Chip Photonic NAF (8 Topologies + B1-B4 Energy) & Multi-Level PCM Kinetics/Drift
+        naf = simulate_photonic_naf_suite(PhotonicNAFConfig(topology="T2_receiverless_pd_mrm", export_gds_path=str(tp / "naf.gds")))
+        pcm = simulate_pcm_multilevel_suite(PCMMultilevelConfig(pcm_material="Sb2Se3", heater_arch="TiN_top"))
+        assert naf["metrics"]["cascadable_fresh_supply"] is True and naf["metrics"]["f_3dB_GHz"] > 1.0
+        assert naf["metrics"]["E_B4_wallplug_fJ"] > naf["metrics"]["E_B1_signal_fJ"] and Path(naf["gds_path"]).is_file()
+        assert pcm["metrics"]["IL_pi_crystalline_dB"] < 0.01 and pcm["metrics"]["enob_after_drift_bits"] > 2.5
+
+        # 2. Bilayer Heterogeneous ScAlN/Si EO+TO MRR & Suspended Piezo AOM-MZM
+        bi = simulate_bilayer_eo_to_mrr(BilayerEOTOMRRConfig(upper_eo_material="ScAlN_20", polarization="TM0", export_gds_path=str(tp / "bi.gds")))
+        aom = simulate_suspended_piezo_aom_mzm(SuspendedPiezoAOMConfig(piezo_material="ScAlN_30", acoustic_mode="S0_lamb", export_gds_path=str(tp / "aom.gds")))
+        assert 1.85 < bi["metrics"]["n_eff"] < 2.15 and 0.30 < bi["metrics"]["eta_dielectric_screening"] < 0.70 and Path(bi["gds_path"]).is_file()
+        assert aom["metrics"]["V_pi_L_V_cm"] < 0.08 and aom["metrics"]["k_t2_pct"] > 10.0 and Path(aom["gds_path"]).is_file()
+
+        # 3. Exact 2D-RCWA Metasurface + Mid-IR Thermal Emitter / s-SNOM Polariton / THz RIM
+        r2d = simulate_2d_rcwa_metasurface(RCWA2DMetasurfaceConfig(structure="si_pillar_array", nx_harm=2, ny_harm=2, num_wl=7, export_gds_path=str(tp / "meta2d.gds")))
+        thm = simulate_midir_thermal_polariton_thz(MidIRThermalPolaritonTHzConfig(mode="thermal_emitter"))
+        snm = simulate_midir_thermal_polariton_thz(MidIRThermalPolaritonTHzConfig(mode="ssnom_polariton"))
+        thz = simulate_midir_thermal_polariton_thz(MidIRThermalPolaritonTHzConfig(mode="thz_rim", export_gds_path=str(tp / "thz_rim.gds")))
+        assert r2d["metrics"]["lossless_unitarity_err"] < 1e-12 and Path(r2d["gds_path"]).is_file()
+        assert thm["metrics"]["P_net_cooling_W_per_m2"] > 40.0
+        assert snm["metrics"]["q1_fit_err_pct"] < 1.0
+        assert thz["metrics"]["phase_span_deg"] > 200.0 and Path(thz["gds_path"]).is_file()
+
+        # 4. Photonic Ising (CIM), Bayesian PBNN, Hardware-Aware PAT & Multilayer Hankel Thermal Green
+        cim = simulate_photonic_ising_bayesian(PhotonicIsingBayesianConfig(mode="coherent_ising_cim"))
+        pbn = simulate_photonic_ising_bayesian(PhotonicIsingBayesianConfig(mode="bayesian_pbnn"))
+        pat = simulate_photonic_ising_bayesian(PhotonicIsingBayesianConfig(mode="hardware_aware_training"))
+        tgr = simulate_multilayer_thermal_green_kernel(ThermalGreenKernelConfig())
+        assert cim["metrics"]["ground_state_hit_rate_pct"] >= 80.0
+        assert pbn["metrics"]["OOD_AUROC"] > 0.90
+        assert pat["metrics"]["accuracy_recovery_gain_pp"] > 40.0
+        assert tgr["metrics"]["time_gating_isolation_gain_dB"] > 2.5
+
+        # 5. Quantum FWM-BS Overcoupling, Boson Sampling/CNOT/QFP/BHD, Chirped PPLN/EFISH/Drift
+        fwm = simulate_quantum_fwm_bs_overcoupling(QuantumFWMBSOvercouplingConfig(core_material="4H-SiC"))
+        bos = simulate_integrated_quantum_circuits(IntegratedQuantumCircuitConfig(mode="boson_sampling_gbs"))
+        cnt = simulate_integrated_quantum_circuits(IntegratedQuantumCircuitConfig(mode="dual_rail_cnot_bell"))
+        qfp = simulate_integrated_quantum_circuits(IntegratedQuantumCircuitConfig(mode="frequency_bin_qfp"))
+        bhd = simulate_integrated_quantum_circuits(IntegratedQuantumCircuitConfig(mode="onchip_bhd_cv"))
+        ppl = simulate_chirped_ppln_efish_drift(ChirpedPPLNEFISHDriftConfig(mode="chirped_ppln", export_gds_path=str(tp / "ppln.gds")))
+        efi = simulate_chirped_ppln_efish_drift(ChirpedPPLNEFISHDriftConfig(mode="photo_induced_efish"))
+        assert fwm["metrics"]["overcoupling_gain_pct_pts"] > 3.0 and abs(fwm["metrics"]["C_quantum_SNR_opt"] - 1.0 / 3.0) < 0.02
+        assert bos["metrics"]["TVD_quantum_vs_distinguishable"] > 0.15 and cnt["metrics"]["CHSH_S_parameter"] > 2.5
+        assert qfp["metrics"]["gate_fidelity"] > 0.98 and bhd["metrics"]["detected_squeezing_dB"] > 2.5
+        assert ppl["metrics"]["BW_expansion_ratio_x"] > 10.0 and Path(ppl["gds_path"]).is_file()
+        assert efi["metrics"]["auto_QPM_period_um"] > 10.0
+
+        # 6. General Bidirectional EME, Cylindrical SC-PML Bend/Thin-BOX & Foundry Sign-Off MC Yield
+        eme = simulate_general_eme_propagator(GeneralEMEConfig(preset="spot_size_converter", num_segments=6, export_gds_path=str(tp / "eme.gds")))
+        pml = simulate_cylindrical_pml_bend_leakage(CylindricalPMLBendConfig(fem_order=1))
+        yld = simulate_foundry_signoff_mc_yield(FoundrySignoffYieldConfig(num_mc_dies=150))
+        assert eme["metrics"]["T_fundamental"] > 0.95 and abs(eme["metrics"]["passivity_sum"] - 1.0) < 1e-4 and Path(eme["gds_path"]).is_file()
+        assert pml["metrics"]["thin_BOX_0p6um_leak_dB_cm"] > 5.0 and pml["metrics"]["thick_BOX_2p5um_leak_dB_cm"] < 0.1
+        assert 50.0 <= yld["metrics"]["chip_signoff_yield_pct"] <= 100.0
+
+        # 7. Copilot EN/ZH Routing + ASGI HTTP (106 Live Modes) + 62-MCP Token-Minimal Audit
+        c_en = process_chat_turn(create_initial_session(lang="en"), "run 2D-RCWA silicon metasurface at 1550 nm", gds_export_dir=tp)
+        assert c_en["ui_view"] == "frontier" and c_en["frontier_result"]["analysis"] == "rcwa_2d_metasurface"
+        c_zh = process_chat_turn(create_initial_session(lang="zh"), "分析片上非线性激活 NAF 四边界能耗", gds_export_dir=tp, lang="zh")
+        assert c_zh["ui_view"] == "frontier" and c_zh["frontier_result"]["analysis"] == "photonic_naf_suite"
+
+        async def _check_v320_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"106 Live Modes" in b0 and b"photonic_naf_suite" in b0 and b"rcwa_2d_metasurface" in b0 and b"cylindrical_pml_bend_leakage" in b0
+            for ak in ("photonic_naf_suite", "bilayer_eo_to_mrr", "general_eme_propagator", "foundry_signoff_mc_yield"):
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body={"analysis": ak})
+                assert st == 200
+                d = json.loads(body)
+                assert "metrics" in d, f"Missing metrics for {ak}"
+
+        asyncio.run(_check_v320_http())
+
+    for tool_name, args in [
+        ("microring_photonic_naf_pcm", {"mode": "naf"}),
+        ("microring_bilayer_ferroelectric_aom", {"mode": "bilayer_mrr"}),
+        ("microring_metasurface_2d_midir_thz", {"mode": "2d_rcwa", "nx_harm": 2, "ny_harm": 2, "n_wl": 5}),
+        ("microring_ising_bayesian_thermal", {"mode": "thermal_green"}),
+        ("microring_quantum_nonlinear_advanced", {"mode": "fwm_bs_overcoupling"}),
+        ("microring_general_eme_pml_yield", {"mode": "general_eme", "n_segments": 6}),
+    ]:
+        mcp_r = handle_mcp_request({"jsonrpc": "2.0", "id": 920, "method": "tools/call", "params": {"name": tool_name, "arguments": args}})
         assert mcp_r is not None and not mcp_r["result"]["isError"]
         txt = mcp_r["result"]["content"][0]["text"]
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
@@ -3262,12 +3397,13 @@ def main() -> None:
         ("v3.17 RAMZI/Multi-MRR EOM (TCAD/PM-SSB/CROW/SFDR5/IQ-QAM) & Coupled-Cavity Nonlinear (2F-LLE/CROW-NL/Dichroic/AMX/Diode) & 49-MCP", test_v317_ramzi_multi_mrr_eom_and_coupled_nonlinear_49mcp),
         ("v3.18 Multi-Mechanism Comb (Chi2/EO-Kerr/PhCR/SIL/Raman-SBS/MLL), Octave Pulley/OFD & 9-Platform Benchmark & 51-MCP", test_v318_multi_mechanism_comb_and_engineering_51mcp),
         ("v3.19 SWG/Trapezoidal-MRR, 1D/2D PhC, Slot/Au-HPW, RCWA/Metalens, Sagnac/Codegen, Coherent, TD-PIC & DML & 56-MCP", test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp),
+        ("v3.20 NAF/PCM, Bilayer/Piezo-AOM, 2D-RCWA/Mid-IR/THz, CIM/PBNN/PAT/Thermal, Quantum/PPLN, EME/PML/Yield & 62-MCP", test_v320_naf_pcm_bilayer_2drcwa_ising_quantum_eme_pml_yield_62mcp),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]
         tests = [(lbl, fn) for lbl, fn in tests if any(tk in lbl.lower() or tk in fn.__name__.lower() for tk in toks)]
     print("=" * 72)
-    print("Running MicroRing Studio v3.19.0 Full Verification Suite")
+    print("Running MicroRing Studio v3.20.0 Full Verification Suite")
     print("=" * 72)
     for label, fn in tests:
         print(f"[RUN ] {label} ...", flush=True)

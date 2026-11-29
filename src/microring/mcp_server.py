@@ -72,12 +72,18 @@ from .agent_tools import (
     agent_wbg_awg,
     agent_wdm_link,
     agent_width_cutoff,
+    agent_photonic_naf_pcm,
+    agent_bilayer_ferroelectric_aom,
+    agent_metasurface_2d_midir_thz,
+    agent_ising_bayesian_thermal,
+    agent_quantum_nonlinear_advanced,
+    agent_general_eme_pml_yield,
 )
 
 MCP_TOOLS = [
     {
         "name": "microring_status",
-        "description": "Probe local GPU/AMX/CPU accelerator & list supported 29 materials and 7 MRR topologies.",
+        "description": "Probe local GPU/AMX/CPU accelerator & list supported 56 bulk optical materials and 7 MRR topologies.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -1023,6 +1029,94 @@ MCP_TOOLS = [
             },
         },
     },
+    {
+        "name": "microring_photonic_naf_pcm",
+        "description": "8-Topology On-Chip Photonic Nonlinear Activation (T1-T8 O-E-O / All-Optical, receiverless R_L*C_tot GBW, fresh-supply cascadability, 4-boundary B1-B4 fJ/op energy audit) AND Multi-Pulse Non-Volatile PCM Kinetics (50-pulse SET / 2-pulse RESET, IL_pi ranking, 4 heaters, drift ENOB & write amortization N_inf*).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "photonic_naf_suite | pcm_multilevel_suite"},
+                "topology": {"type": "string", "description": "T1_to_mrm | T2_receiverless_pd_mrm | T3_signed_bpd_mrm | T4_coherent_modrelu_mzi | T5_tia_pd_mzm | T6_pd_eam_ito | T7_all_optical_kerr_fcd_mrr | T8_direct_nonlinear_pd"},
+                "pcm_material": {"type": "string", "description": "Sb2Se3 | Sb2S3 | GSST | SGSST | GST | In3SbTe2 | VO2"},
+                "r_load_ohm": {"type": "number"},
+                "n_set_pulses": {"type": "integer"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_bilayer_ferroelectric_aom",
+        "description": "Bilayer Heterogeneous EO+TO MRR (Si/AlN, ScAlN/Si, Si/TFLN 2D-FEM supermode confinement, 2D Laplace dielectric screening, clamped GHz vs unclamped DC Pockels, ferroelectric coercive breakdown margin) AND Suspended Piezo-MEMS S0-Lamb/FBAR/HBAR Acousto-Optic MZM.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "bilayer_eo_to_mrr | suspended_piezo_aom"},
+                "upper_eo_material": {"type": "string", "description": "AlN | ScAlN_10 | ScAlN_20 | ScAlN_30 | LN_Xcut | LT_Xcut"},
+                "piezo_material": {"type": "string", "description": "ScAlN_30 | ScAlN_20 | AlN | LN_Xcut"},
+                "acoustic_mode": {"type": "string", "description": "S0_lamb | FBAR_thickness | HBAR_overtone"},
+                "polarization": {"type": "string", "description": "TM0 | TE0"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_metasurface_2d_midir_thz",
+        "description": "True 2D-Periodic Full-Vector Maxwell RCWA Metasurface (Li 2D factorization + Rumpf S-matrix, Mie/qBIC finite-NA Cassegrain broadening, Mid-IR SEIRA cross, chiral CD) AND Mid-IR Kirchhoff Thermal Emitter / LWIR Cooling, s-SNOM 2D Polariton Fringe Fitter (hBN/a-MoO3/Graphene) & 0.1-3 THz RIM.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "rcwa_2d_metasurface | thermal_emitter | ssnom_polariton | thz_rim"},
+                "structure": {"type": "string", "description": "si_pillar_array | qbic_asymmetric_bar | midir_cross_seira | chiral_l_metasurface"},
+                "polariton_material": {"type": "string", "description": "alpha_MoO3 | hBN | Graphene"},
+                "rim_tunable_element": {"type": "string", "description": "VO2 | MEMS | GaN_2DEG | Graphene"},
+                "na_objective": {"type": "number"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_ising_bayesian_thermal",
+        "description": "Photonic Coherent Ising Machine (CIM/DOPO + CAC Max-Cut), Stochastic Photonic Bayesian NN (PBNN ECE/OOD AUROC), Hardware-Aware Photonic Training (PAT recovery) AND Multi-Layer Substrate Hankel-TMM 3D Thermal Green's Kernel + Shared Ground-Spine XT + Transient Time-Gating.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "coherent_ising_cim | bayesian_pbnn | hardware_aware_training | thermal_green_kernel"},
+                "num_spins": {"type": "integer"},
+                "graph_type": {"type": "string", "description": "mobius_ladder | random_3regular | weighted_maxcut"},
+                "gate_pulse_us": {"type": "number"},
+                "neighbor_pitch_um": {"type": "number"},
+            },
+        },
+    },
+    {
+        "name": "microring_quantum_nonlinear_advanced",
+        "description": "Selective Pump-Overcoupling FWM-BS QFC (r_p* ridge, C_cl*=1 vs C_Q*=1/3, Raman+SFWM noise photons), Integrated Quantum Circuits (Ryser Permanent Boson Sampling / GBS, Dual-Rail CNOT/CHSH, Frequency-Bin QFP, On-Chip BHD) AND Chirped/Dual-Period PPLN (SHG/THG), Photo-Induced EFISH chi(2) & TFLN DC Bias Drift/ITO.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "quantum_fwm_bs_overcoupling | boson_sampling_gbs | dual_rail_cnot_bell | frequency_bin_qfp | onchip_bhd_cv | chirped_ppln | photo_induced_efish | tfln_dc_drift_ito"},
+                "core_material": {"type": "string"},
+                "qfp_gate": {"type": "string", "description": "hadamard | pauli_x | qft3"},
+                "cladding_state": {"type": "string", "description": "as_deposited_sio2 | annealed_sio2 | air_clad"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "microring_general_eme_pml_yield",
+        "description": "General Multi-Segment Bidirectional Eigenmode Expansion (General EME with exact unitary/passive Redheffer cascade), Complex Cylindrical SC-PML Vector Maxwell FEM (ultra-tight bend radiation & thin-BOX Si-substrate leakage) AND End-to-End Foundry 5-Corner + Monte-Carlo Link Yield Sign-Off.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "description": "general_eme_propagator | cylindrical_pml_bend_leakage | foundry_signoff_mc_yield"},
+                "preset": {"type": "string", "description": "spot_size_converter | adiabatic_mode_coupler | stepped_taper | corrugated_bragg_cell"},
+                "bend_radius_um": {"type": "number"},
+                "box_thickness_um": {"type": "number"},
+                "link_type": {"type": "string", "description": "wdm_pam4 | coherent_dp16qam | wdm_nrz"},
+                "export_gds": {"type": "boolean"},
+            },
+        },
+    },
 ]
 
 _DISPATCH = {
@@ -1082,6 +1176,12 @@ _DISPATCH = {
     "microring_slot_plasmonic_rcwa": agent_slot_plasmonic_rcwa,
     "microring_coherent_td_dml_suite": agent_coherent_td_dml_suite,
     "microring_export_scripts": agent_export_scripts,
+    "microring_photonic_naf_pcm": agent_photonic_naf_pcm,
+    "microring_bilayer_ferroelectric_aom": agent_bilayer_ferroelectric_aom,
+    "microring_metasurface_2d_midir_thz": agent_metasurface_2d_midir_thz,
+    "microring_ising_bayesian_thermal": agent_ising_bayesian_thermal,
+    "microring_quantum_nonlinear_advanced": agent_quantum_nonlinear_advanced,
+    "microring_general_eme_pml_yield": agent_general_eme_pml_yield,
 }
 
 

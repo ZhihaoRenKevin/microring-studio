@@ -1,7 +1,7 @@
 """MicroRing Studio (`microring`) - License-Free Photonic IC, MZI, Coupler, Eigenmode, CMT & GDSII Suite."""
 from __future__ import annotations
 
-__version__ = "3.19.0"
+__version__ = "3.20.0"
 
 from .active_tuning import (
     HEATER_METAL_CATALOG,
@@ -69,6 +69,58 @@ from .agent_tools import (
     agent_wbg_awg,
     agent_wdm_link,
     agent_width_cutoff,
+    agent_photonic_naf_pcm,
+    agent_bilayer_ferroelectric_aom,
+    agent_metasurface_2d_midir_thz,
+    agent_ising_bayesian_thermal,
+    agent_quantum_nonlinear_advanced,
+    agent_general_eme_pml_yield,
+)
+from .photonic_naf_pcm_suite import (
+    NAF_TOPOLOGY_CATALOG,
+    PCM_MULTILEVEL_DB,
+    PCMMultilevelConfig,
+    PhotonicNAFConfig,
+    simulate_pcm_multilevel_suite,
+    simulate_photonic_naf_suite,
+)
+from .bilayer_ferroelectric_aom import (
+    BILAYER_EO_PROPS,
+    PIEZO_AOM_DB,
+    BilayerEOTOMRRConfig,
+    SuspendedPiezoAOMConfig,
+    simulate_bilayer_eo_to_mrr,
+    simulate_suspended_piezo_aom_mzm,
+)
+from .metasurface_2d_midir_thz import (
+    MidIRThermalPolaritonTHzConfig,
+    RCWA2DMetasurfaceConfig,
+    simulate_2d_rcwa_metasurface,
+    simulate_midir_thermal_polariton_thz,
+    solve_2d_rcwa_single_wl,
+)
+from .photonic_ising_bayesian_thermal import (
+    PhotonicIsingBayesianConfig,
+    ThermalGreenKernelConfig,
+    simulate_multilayer_thermal_green_kernel,
+    simulate_photonic_ising_bayesian,
+)
+from .quantum_nonlinear_advanced_suite import (
+    ChirpedPPLNEFISHDriftConfig,
+    IntegratedQuantumCircuitConfig,
+    QuantumFWMBSOvercouplingConfig,
+    simulate_chirped_ppln_efish_drift,
+    simulate_integrated_quantum_circuits,
+    simulate_quantum_fwm_bs_overcoupling,
+)
+from .general_eme_pml_yield import (
+    CylindricalPMLBendConfig,
+    FoundrySignoffYieldConfig,
+    GeneralEMEConfig,
+    simulate_cylindrical_pml_bend_leakage,
+    simulate_foundry_signoff_mc_yield,
+    simulate_general_eme_propagator,
+    solve_cylindrical_pml_single,
 )
 from .mrr_lasers_gyro import (
     MRRGyroscopeConfig,
@@ -878,4 +930,44 @@ __all__ = [
     "agent_slot_plasmonic_rcwa",
     "agent_coherent_td_dml_suite",
     "agent_export_scripts",
+    "NAF_TOPOLOGY_CATALOG",
+    "PCM_MULTILEVEL_DB",
+    "PhotonicNAFConfig",
+    "PCMMultilevelConfig",
+    "simulate_photonic_naf_suite",
+    "simulate_pcm_multilevel_suite",
+    "BILAYER_EO_PROPS",
+    "PIEZO_AOM_DB",
+    "BilayerEOTOMRRConfig",
+    "SuspendedPiezoAOMConfig",
+    "simulate_bilayer_eo_to_mrr",
+    "simulate_suspended_piezo_aom_mzm",
+    "RCWA2DMetasurfaceConfig",
+    "MidIRThermalPolaritonTHzConfig",
+    "solve_2d_rcwa_single_wl",
+    "simulate_2d_rcwa_metasurface",
+    "simulate_midir_thermal_polariton_thz",
+    "PhotonicIsingBayesianConfig",
+    "ThermalGreenKernelConfig",
+    "simulate_photonic_ising_bayesian",
+    "simulate_multilayer_thermal_green_kernel",
+    "QuantumFWMBSOvercouplingConfig",
+    "IntegratedQuantumCircuitConfig",
+    "ChirpedPPLNEFISHDriftConfig",
+    "simulate_quantum_fwm_bs_overcoupling",
+    "simulate_integrated_quantum_circuits",
+    "simulate_chirped_ppln_efish_drift",
+    "GeneralEMEConfig",
+    "CylindricalPMLBendConfig",
+    "FoundrySignoffYieldConfig",
+    "simulate_general_eme_propagator",
+    "solve_cylindrical_pml_single",
+    "simulate_cylindrical_pml_bend_leakage",
+    "simulate_foundry_signoff_mc_yield",
+    "agent_photonic_naf_pcm",
+    "agent_bilayer_ferroelectric_aom",
+    "agent_metasurface_2d_midir_thz",
+    "agent_ising_bayesian_thermal",
+    "agent_quantum_nonlinear_advanced",
+    "agent_general_eme_pml_yield",
 ]

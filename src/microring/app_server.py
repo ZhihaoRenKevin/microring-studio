@@ -272,6 +272,46 @@ from .wdm_link import (
     WDMLinkConfig,
     simulate_wdm_microring_link,
 )
+from .photonic_naf_pcm_suite import (
+    PCMMultilevelConfig,
+    PhotonicNAFConfig,
+    simulate_pcm_multilevel_suite,
+    simulate_photonic_naf_suite,
+)
+from .bilayer_ferroelectric_aom import (
+    BilayerEOTOMRRConfig,
+    SuspendedPiezoAOMConfig,
+    simulate_bilayer_eo_to_mrr,
+    simulate_suspended_piezo_aom_mzm,
+)
+from .metasurface_2d_midir_thz import (
+    MidIRThermalPolaritonTHzConfig,
+    RCWA2DMetasurfaceConfig,
+    simulate_2d_rcwa_metasurface,
+    simulate_midir_thermal_polariton_thz,
+)
+from .photonic_ising_bayesian_thermal import (
+    PhotonicIsingBayesianConfig,
+    ThermalGreenKernelConfig,
+    simulate_multilayer_thermal_green_kernel,
+    simulate_photonic_ising_bayesian,
+)
+from .quantum_nonlinear_advanced_suite import (
+    ChirpedPPLNEFISHDriftConfig,
+    IntegratedQuantumCircuitConfig,
+    QuantumFWMBSOvercouplingConfig,
+    simulate_chirped_ppln_efish_drift,
+    simulate_integrated_quantum_circuits,
+    simulate_quantum_fwm_bs_overcoupling,
+)
+from .general_eme_pml_yield import (
+    CylindricalPMLBendConfig,
+    FoundrySignoffYieldConfig,
+    GeneralEMEConfig,
+    simulate_cylindrical_pml_bend_leakage,
+    simulate_foundry_signoff_mc_yield,
+    simulate_general_eme_propagator,
+)
 
 DEFAULT_OUT_ROOT = get_default_output_root()
 GDS_EXPORT_DIR = DEFAULT_OUT_ROOT / "gds_exports"
@@ -2068,6 +2108,77 @@ def _advanced_frontier_sync(payload: dict) -> dict:
             kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_coherent_mmi4x4_{kw.get('submode', 'dp_16qam')}.gds")
         res_cd = simulate_coherent_td_dml_suite(CoherentTDDMLConfig(**kw))
         return _attach_downloads({"analysis": kw["mode"], **res_cd})
+    if analysis in ("photonic_naf_suite", "naf_suite", "naf_8topo"):
+        kw = _filter_dataclass_kwargs(PhotonicNAFConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_NAF_{kw.get('topology', 'T2_receiverless_pd_mrm')}.gds")
+        return _attach_downloads({"analysis": "photonic_naf_suite", **simulate_photonic_naf_suite(PhotonicNAFConfig(**kw))})
+    if analysis in ("pcm_multilevel_suite", "pcm_kinetics", "pcm_drift"):
+        kw = _filter_dataclass_kwargs(PCMMultilevelConfig, payload)
+        return _attach_downloads({"analysis": "pcm_multilevel_suite", **simulate_pcm_multilevel_suite(PCMMultilevelConfig(**kw))})
+    if analysis in ("bilayer_eo_to_mrr", "bilayer_mrr", "scaln_bilayer"):
+        kw = _filter_dataclass_kwargs(BilayerEOTOMRRConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_Bilayer_{kw.get('upper_eo_material', 'ScAlN_20')}.gds")
+        return _attach_downloads({"analysis": "bilayer_eo_to_mrr", **simulate_bilayer_eo_to_mrr(BilayerEOTOMRRConfig(**kw))})
+    if analysis in ("suspended_piezo_aom", "piezo_aom_mzm", "fbar_aom"):
+        kw = _filter_dataclass_kwargs(SuspendedPiezoAOMConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_PiezoAOM_{kw.get('piezo_material', 'ScAlN_30')}.gds")
+        return _attach_downloads({"analysis": "suspended_piezo_aom", **simulate_suspended_piezo_aom_mzm(SuspendedPiezoAOMConfig(**kw))})
+    if analysis in ("rcwa_2d_metasurface", "rcwa_2d", "qbic_2d", "chiral_metasurface"):
+        kw = _filter_dataclass_kwargs(RCWA2DMetasurfaceConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_2DRCWA_{kw.get('structure', 'si_pillar_array')}.gds")
+        return _attach_downloads({"analysis": "rcwa_2d_metasurface", **simulate_2d_rcwa_metasurface(RCWA2DMetasurfaceConfig(**kw))})
+    if analysis in ("midir_thermal_polariton_thz", "thermal_emitter", "ssnom_polariton", "thz_rim"):
+        kw = _filter_dataclass_kwargs(MidIRThermalPolaritonTHzConfig, payload)
+        if analysis != "midir_thermal_polariton_thz":
+            kw["mode"] = analysis
+        if kw.get("mode") == "thz_rim" and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_THzRIM_{kw.get('rim_tunable_element', 'VO2')}.gds")
+        return _attach_downloads({"analysis": "midir_thermal_polariton_thz", **simulate_midir_thermal_polariton_thz(MidIRThermalPolaritonTHzConfig(**kw))})
+    if analysis in ("photonic_ising_bayesian", "coherent_ising_cim", "bayesian_pbnn", "hardware_aware_training"):
+        kw = _filter_dataclass_kwargs(PhotonicIsingBayesianConfig, payload)
+        if analysis != "photonic_ising_bayesian":
+            kw["mode"] = analysis
+        return _attach_downloads({"analysis": "photonic_ising_bayesian", **simulate_photonic_ising_bayesian(PhotonicIsingBayesianConfig(**kw))})
+    if analysis in ("thermal_green_kernel", "hankel_thermal", "thermal_time_gating"):
+        kw = _filter_dataclass_kwargs(ThermalGreenKernelConfig, payload)
+        return _attach_downloads({"analysis": "thermal_green_kernel", **simulate_multilayer_thermal_green_kernel(ThermalGreenKernelConfig(**kw))})
+    if analysis in ("quantum_fwm_bs_overcoupling", "fwm_bs_overcoupling", "qfc_overcoupling"):
+        kw = _filter_dataclass_kwargs(QuantumFWMBSOvercouplingConfig, payload)
+        return _attach_downloads({"analysis": "quantum_fwm_bs_overcoupling", **simulate_quantum_fwm_bs_overcoupling(QuantumFWMBSOvercouplingConfig(**kw))})
+    if analysis in ("integrated_quantum_circuits", "boson_sampling_gbs", "dual_rail_cnot_bell", "frequency_bin_qfp", "onchip_bhd_cv"):
+        kw = _filter_dataclass_kwargs(IntegratedQuantumCircuitConfig, payload)
+        if analysis != "integrated_quantum_circuits":
+            kw["mode"] = analysis
+        return _attach_downloads({"analysis": "integrated_quantum_circuits", **simulate_integrated_quantum_circuits(IntegratedQuantumCircuitConfig(**kw))})
+    if analysis in ("chirped_ppln_efish_drift", "chirped_ppln", "photo_induced_efish", "tfln_dc_drift_ito"):
+        kw = _filter_dataclass_kwargs(ChirpedPPLNEFISHDriftConfig, payload)
+        if analysis != "chirped_ppln_efish_drift":
+            kw["mode"] = analysis
+        if kw.get("mode", "chirped_ppln") == "chirped_ppln" and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / "MicroRing_ChirpedPPLN.gds")
+        return _attach_downloads({"analysis": "chirped_ppln_efish_drift", **simulate_chirped_ppln_efish_drift(ChirpedPPLNEFISHDriftConfig(**kw))})
+    if analysis in ("general_eme_propagator", "general_eme", "eme_taper"):
+        kw = _filter_dataclass_kwargs(GeneralEMEConfig, payload)
+        if not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_EME_{kw.get('preset', 'spot_size_converter')}.gds")
+        return _attach_downloads({"analysis": "general_eme_propagator", **simulate_general_eme_propagator(GeneralEMEConfig(**kw))})
+    if analysis in ("cylindrical_pml_bend_leakage", "pml_bend_loss", "thin_box_leakage"):
+        kw = _filter_dataclass_kwargs(CylindricalPMLBendConfig, payload)
+        return _attach_downloads({"analysis": "cylindrical_pml_bend_leakage", **simulate_cylindrical_pml_bend_leakage(CylindricalPMLBendConfig(**kw))})
+    if analysis in ("foundry_signoff_mc_yield", "foundry_mc_yield", "link_signoff_yield"):
+        kw = _filter_dataclass_kwargs(FoundrySignoffYieldConfig, payload)
+        return _attach_downloads({"analysis": "foundry_signoff_mc_yield", **simulate_foundry_signoff_mc_yield(FoundrySignoffYieldConfig(**kw))})
     return _attach_downloads(_nonlinear_lle_sync(payload))
 
 

@@ -561,7 +561,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
             <span data-i18n="hero_kicker">First-Principles Local PDE Engine · Zero Lookup Tables</span>
           </div>
           <h1 data-i18n="hero_title">Describe any photonic device in chat, solved live from Maxwell, Laplace, Poisson-Boltzmann &amp; Fourier PDEs.</h1>
-          <p data-i18n="hero_sub">No pre-cooked device templates required. Specify any wavelength (400 nm – 14 µm), geometry, sidewall angle, 29 dispersive materials, or your own arbitrary refractive indices (n_core, n_clad), and the exact solver view appears here automatically.</p>
+          <p data-i18n="hero_sub">No pre-cooked device templates required. Specify any wavelength (400 nm – 14 µm), geometry, sidewall angle, 56 dispersive materials, or your own arbitrary refractive indices (n_core, n_clad), and the exact solver view appears here automatically.</p>
 
           <div class="engine-grid">
             <div class="engine-card">
@@ -1913,7 +1913,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
       <div class="stage-view" id="view-frontier">
         <div class="card">
           <div class="card-head">
-            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite (72 Live First-Principles Engines · Zero Canned Presets)</span>
+            <span class="card-title" data-i18n="fr_card_title">Frontier Physics Suite (106 Live First-Principles Engines · Zero Canned Presets)</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn sm primary" id="btn-run-frontier" onclick="runFrontierPhysicsUI()" data-i18n="fr_btn_run">▶ Run Frontier Solver</button>
               <button class="btn sm" id="btn-fr-gds" onclick="exportFrontierGDS()" title="Generate and download foundry .GDS mask for current mode">⬇ .GDS</button>
@@ -1924,7 +1924,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
 
           <div style="display:grid;grid-template-columns:2.2fr 1.3fr 1fr 1fr;gap:10px;align-items:end;">
             <div class="form-row" style="margin:0;">
-              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (92 Live Modes · 8 Categories)</label>
+              <label data-i18n="fr_lbl_mode">Frontier Physics Engine (106 Live Modes · 8 Categories)</label>
               <select id="fr-mode" onchange="onFrontierModeChange()">
                 <optgroup label="1. Nonlinear, Multi-Mechanism Microcombs, OPO &amp; Kerr SSB">
                   <option value="lle">🔥 LLE Kerr Soliton Microcomb (Strang SSFM + Raman/Thermal/TPA/3PA/PR)</option>
@@ -1944,13 +1944,16 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="eo_comb_sfd">🎹 Resonant EO Frequency Comb (1R / Coupled 2R) &amp; Synthetic Frequency Dimension</option>
                   <option value="opo_kerr_ssb">🌀 Kerr SSB Magnet-Free Passive Isolator &amp; Integrated χ⁽³⁾ / χ⁽²⁾ MRR OPO</option>
                   <option value="fwm_bs">🌈 4-Wave Cross-Band FWM-BS Quantum Frequency Conversion</option>
+                  <option value="quantum_fwm_bs_overcoupling">🎯 Selective Pump-Overcoupling FWM-BS QFC (r_p* Ridge · C_Q*=1/3 · Raman+SFWM Noise)</option>
                   <option value="shg">✨ χ⁽²⁾ Second-Harmonic Generation (Pump Depletion)</option>
                   <option value="gnlse_ppln">💥 Single-Pass Waveguide Nonlinear: RK4IP GNLSE Supercontinuum &amp; PPLN QPM</option>
+                  <option value="chirped_ppln_efish_drift">⚡ Chirped/Dual-Period PPLN (SHG/THG) · Photo-Induced EFISH χ⁽²⁾ · TFLN DC Bias Drift/ITO</option>
                   <option value="bistability">🦈 Thermal + Kerr Optical Bistability (Shark-Fin Hysteresis)</option>
                 </optgroup>
                 <optgroup label="2. High-Speed Modulators, Packaging, Lasers &amp; Amplifiers">
                   <option value="ramzi_linearized_modulator">📈 Active Ring-Modulated Linearized RAMZI (SFDR3 / IMD3 / Floquet S21_EO)</option>
                   <option value="multiphysics_ramzi_eom">⚡ Multiphysics Si-PN TCAD / TFLN RF-Packaging Co-Optimized RAMZI EOM</option>
+                  <option value="bilayer_eo_to_mrr">🧬 Bilayer Heterogeneous EO+TO MRR (ScAlN/Si · Si/AlN · TFLN Screening &amp; FE Margin)</option>
                   <option value="photonic_molecule_eo">⚛️ Dual-Ring Photonic Molecule EO Frequency Shifter &amp; CS-SSB Modulator</option>
                   <option value="crow_slow_light_eom">🐢 Multi-Ring CROW Slow-Light Traveling-Wave EOM (V_πL &amp; Velocity Match)</option>
                   <option value="high_order_ramzi_and_iq">🚀 5th-Order SFDR5 Dual-Drive RAMZI &amp; Coherent I/Q RAMZI (16/64-QAM EVM)</option>
@@ -1969,11 +1972,13 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="mrr_mwp">📻 MRR Microwave Photonics (TTD/OBFN · RF Notch · OEO · Optical Diff/Integrator)</option>
                   <option value="mrr_gyroscope">🧭 Integrated RFOG Sagnac Optical Gyroscope (Lock-In, Kerr Bias &amp; ARW)</option>
                   <option value="saw">🔊 2D Piezoelectric SAW / Lamb S₀ Acousto-Optic MRR</option>
+                  <option value="suspended_piezo_aom">🔊 Suspended Piezo-MEMS Acousto-Optic MZM (ScAlN/AlN/TFLN Lamb · FBAR · HBAR)</option>
                   <option value="sbs">🌊 2D Solid-Mechanics Forward &amp; Backward SBS Brillouin Gain</option>
                 </optgroup>
                 <optgroup label="4. Quantum, Cryogenic 4 K / SNSPD, Optomechanics, EP &amp; Topology">
                   <option value="cryo_snspd">❄️ Cryogenic 4 K/10 mK Tuning Audit &amp; 2D-FEM Waveguide SNSPD (NbN/WSi/MoSi)</option>
                   <option value="quantum_loss_jitter">📉 Quantum Squeezing/HOM Loss-Chain &amp; LLE Microcomb Quantum Timing Jitter</option>
+                  <option value="integrated_quantum_circuits">🔮 Integrated Quantum Circuits (Boson Sampling/GBS Permanent · Dual-Rail CNOT · QFP · BHD)</option>
                   <option value="quantum_sfwm">🔮 Quantum SFWM Photon Pairs, JSA Schmidt Purity &amp; Squeezing</option>
                   <option value="optomech_transducer">🔬 Cavity Optomechanics (OMIT / Cooling) &amp; Microwave-to-Optical Quantum Transducer</option>
                   <option value="mrr_ep">🌀 MRR Exceptional Point Suite (Chiral EP2 · Fab-Immune ES · EP3/EP4 · Anti-PT · Encircling)</option>
@@ -1985,6 +1990,10 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="phc_valley_hall_topological">🛡️ 2D Honeycomb Valley-Hall Topological PhC (C₆→C₃ Berry Curvature · C_v=±½ · 120° Z-Bend)</option>
                 </optgroup>
                 <optgroup label="5. Photonic AI, Optical Computing &amp; Switch Fabrics">
+                  <option value="photonic_naf_suite">⚡ 8-Topology On-Chip Photonic NAF Suite (T1–T8 · R_L·C_tot GBW · B1–B4 Energy Audit)</option>
+                  <option value="photonic_ising_bayesian">🎲 Photonic Coherent Ising Machine (CIM/DOPO) · Bayesian PBNN (OOD) · Hardware-Aware PAT</option>
+                  <option value="thermal_green_kernel">🌡️ 3D Hankel-TMM Multi-Layer Thermal Green's Kernel · Ground-Spine XT · Time-Gating</option>
+                  <option value="pcm_multilevel_suite">💾 Multi-Pulse PCM Kinetics (50-Pulse SET / 2-Pulse RESET · IL_π · Drift ENOB · N_inf*)</option>
                   <option value="reservoir_switch">🧠 Silicon MRR Photonic Reservoir Computer (XOR / NARMA-10) &amp; N×N Optical Switch Matrix</option>
                   <option value="mrr_weight_bank">🧮 Photonic Neural Net: N×M MRR Weight Bank + Crosstalk</option>
                   <option value="mzi_mesh">🕸️ Coherent Unitary MZI Mesh (Exact Clements / Reck)</option>
@@ -1994,6 +2003,10 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="pcm_pulse">🔥 PCM 2D Transient Thermal SET/RESET Pulse FEM</option>
                 </optgroup>
                 <optgroup label="6. Full-Wave 2D FDFD, Inverse Design, Routing &amp; Chip MPW Sign-Off">
+                  <option value="general_eme_propagator">📐 General Multi-Segment Eigenmode Expansion (General EME · Unitary Redheffer Cascade)</option>
+                  <option value="cylindrical_pml_bend_leakage">🌀 Complex Cylindrical SC-PML Bend Radiation (R&lt;3 µm) &amp; Thin-BOX Substrate Leakage FEM</option>
+                  <option value="foundry_signoff_mc_yield">🏭 Foundry Sign-Off: 5-Corner (TT/SS/FF/SF/FS) + Monte-Carlo Link BER/TDECQ Yield</option>
+                  <option value="rcwa_2d_metasurface">🪞 True 2D-Periodic Vector RCWA Metasurface (Li 2D Rule · qBIC Finite-NA · Chiral CD)</option>
                   <option value="generic_2d_fdfd">🧲 Universal Arbitrary-Layout 2D Full-Wave TE/TM FDFD (Primitives or Uploaded .GDS)</option>
                   <option value="mpw_floorplan">🏭 Chip-Level MPW Die Floorplan (127 µm Fiber Array + CMP Dummy Fill) &amp; Optical LVS</option>
                   <option value="inverse_adjoint">🧬 2D-FDFD Exact Adjoint Inverse-Design Y-Branch Optimizer</option>
@@ -2028,6 +2041,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
                   <option value="phcr">💎 Photonic Crystal Ring (PhCR) Selective Mode Splitting</option>
                 </optgroup>
                 <optgroup label="8. Lab Data Inversion, Biosensing, Dual-Comb &amp; 2D vdW Materials">
+                  <option value="midir_thermal_polariton_thz">🔥 Mid-IR Kirchhoff Thermal Emitter/Cooling · s-SNOM 2D Polariton Fitter · 6G THz RIM</option>
                   <option value="lab_inversion">📊 Lab Data Inversion Suite (VNA .s2p De-Embed · Shark-Fin R_th · Step BIC · OSA Overlay)</option>
                   <option value="nanoparticle_dcs">🦠 Single-Nanoparticle Mode-Splitting Sizing &amp; Dual-MRR Comb Spectroscopy (DCS)</option>
                   <option value="sensor_athermal">🧫 Biosensor / Gas Cavity Enhancement &amp; TiO₂ Athermal</option>
@@ -2177,7 +2191,7 @@ table.clean-tbl tr:hover { background: rgba(56,189,248,0.08); }
 
     <div class="card">
       <div class="card-head">
-        <span class="card-title">29-Material Sellmeier Dispersion (380 – 14,000 nm)</span>
+        <span class="card-title">56-Material Optical Dispersion Library (200 nm – 20 µm)</span>
         <select id="mat-browser-sel" onchange="loadMaterialCurve()" style="background:#0d1424;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11.5px;"></select>
       </div>
       <canvas class="plot-cv" id="cv-mat" style="height:190px;"></canvas>
@@ -2234,7 +2248,7 @@ const UI_I18N = {
     stage_idle_title: 'Live Solver Canvas',
     hero_kicker: 'First-Principles Local PDE Engine · Zero Lookup Tables',
     hero_title: 'Describe any photonic device in chat, solved live from Maxwell, Laplace, Poisson-Boltzmann & Fourier PDEs.',
-    hero_sub: 'No pre-cooked device templates required. Specify any wavelength (400 nm – 14 µm), geometry, sidewall angle, 29 dispersive materials, or your own arbitrary refractive indices (n_core, n_clad), and the exact solver view appears here automatically.',
+    hero_sub: 'No pre-cooked device templates required. Specify any wavelength (400 nm – 14 µm), geometry, sidewall angle, 56 dispersive materials, or your own arbitrary refractive indices (n_core, n_clad), and the exact solver view appears here automatically.',
     eng1_t: '🔬 Conformal 2D Vector Maxwell FEM',
     eng1_d: '2nd-order Nedelec1×P2 curl-curl eigenmodes for straight & bent waveguides, angled sidewalls, uniaxial crystals, or custom (n_core, n_clad).',
     eng2_t: '📊 Rings, MZIs & 2D-FDFD Chip I/O',
@@ -2366,7 +2380,7 @@ const UI_I18N = {
     stage_idle_title: '实时物理求解画布',
     hero_kicker: '本机第一性原理 PDE 独立求解器 · 零预制查表',
     hero_title: '在左侧直接描述任意光子器件，本机实时联立麦克斯韦 / 拉普拉斯 / 泊松-玻尔兹曼 / 热传导方程求解。',
-    hero_sub: '无需从预制模板里挑选：支持任意波长（400 nm – 14 µm）、任意截面尺寸与侧壁倾角、29 种色散材料，或直接指定自定义折射率（n_core, n_clad），求解结果与场图将在此实时呈现。',
+    hero_sub: '无需从预制模板里挑选：支持任意波长（400 nm – 14 µm）、任意截面尺寸与侧壁倾角、56 种色散材料，或直接指定自定义折射率（n_core, n_clad），求解结果与场图将在此实时呈现。',
     eng1_t: '🔬 保形 2D 全矢量麦克斯韦有限元',
     eng1_d: '二阶 Nedelec1×P2 旋度本征模求解，支持直/弯波导、倾斜侧壁、单轴晶体及任意自定义 (n_core, n_clad)。',
     eng2_t: '📊 微环、MZI 与 2D-FDFD 芯片耦合',
@@ -2418,7 +2432,7 @@ const UI_I18N = {
     fit_kpi1: '提取波导传播损耗 α', fit_kpi2: '本征品质因数 Q_int', fit_kpi3: '有载 Q_L 与线宽', fit_kpi4: '拟合模型与模式劈裂',
     fit_intro: '上传两列 <code>wavelength_nm, transmission</code> 数据（支持线性透过率或 <code>dB</code>/<code>dBm</code>），一键提取波导传播损耗 <code>α [dB/cm]</code> 与 <code>Q_int</code>。',
     fit_plot_title: '实验测量光谱 vs. 解析耦合模 (CMT) 拟合曲线', fit_plot_sub: '自动兼容线性功率与 dB/dBm 光谱',
-    exp_title: '⚙ 专家参数工作台', exp_sub: '直接数值覆盖、29 种跨波段材料色散库与硬件算力基准测试',
+    exp_title: '⚙ 专家参数工作台', exp_sub: '直接数值覆盖、56 种跨波段材料色散库与硬件算力基准测试',
     exp_close: '✕ 关闭', exp_override: '手动几何、波长与损耗覆盖', exp_solve: '▶ 求解并更新',
     fab_card_title: '超净间光刻过曝光 / 欠曝光（正胶 vs. 负胶）与线宽偏置容差分析',
     fab_btn_run: '▶ 运行工艺误差分析', fab_btn_gds: '🗂️ 导出 5 单元预偏置补偿 .GDS',
@@ -7297,6 +7311,76 @@ function onFrontierModeChange(skipRun) {
     setOpts([['small_signal_rin', 'Small-Signal S21(f), Relaxation f_R, K-Factor & RIN(f)'], ['large_signal_chirp', 'Large-Signal 25G NRZ Transient Power & Frequency Chirp']]);
     lblP1.textContent = 'Bias Current [mA]'; p1.value = '55';
     lblP2.textContent = 'Henry α_H'; p2.value = '3.2';
+  } else if (mode === 'photonic_naf_suite') {
+    lblSub.textContent = 'NAF Topology (T1–T8)';
+    setOpts([['T2_receiverless_pd_mrm', 'T2: Receiverless PD → MRM (R_L·C_tot GBW)'], ['T3_signed_bpd_mrm', 'T3: Balanced-PD Signed Neuron'], ['T4_coherent_modrelu_mzi', 'T4: Coherent Tap-PD + TIA + MZI (modReLU)'], ['T6_pd_eam_ito', 'T6: Compact PD → EAM / ITO ENZ'], ['T7_all_optical_kerr_fcd_mrr', 'T7: All-Optical Si Kerr+FCD MRR']]);
+    lblP1.textContent = 'Load R_L [Ω]'; p1.value = '2500';
+    lblP2.textContent = 'Supply Power [mW]'; p2.value = '3.0';
+  } else if (mode === 'pcm_multilevel_suite') {
+    lblSub.textContent = 'PCM Material';
+    setOpts([['Sb2Se3', 'Sb₂Se₃ Ultra-Low-Loss NIR'], ['Sb2S3', 'Sb₂S₃ Visible/NIR'], ['GSST', 'GSST Ge₂Sb₂Se₄Te₁'], ['SGSST', 'SGSST Mid-IR Low-Loss'], ['GST', 'GST-225 High-Contrast'], ['In3SbTe2', 'In₃SbTe₂ Plasmonic PCM']]);
+    lblP1.textContent = 'SET Pulses N'; p1.value = '50';
+    lblP2.textContent = 'SET Temp [K]'; p2.value = '610';
+  } else if (mode === 'bilayer_eo_to_mrr') {
+    lblSub.textContent = 'Upper EO Layer';
+    setOpts([['ScAlN_20', 'Sc₀.₂₀Al₀.₈₀N / Si Bilayer (TM₀ r₃₃)'], ['ScAlN_30', 'Sc₀.₃₀Al₀.₇₀N / Si Bilayer (High r₃₃)'], ['AlN', 'AlN / Si Bilayer Co-Modulator'], ['LN_Xcut', 'X-Cut TFLN / Si Hybrid Bilayer']]);
+    lblP1.textContent = 'Spacer SiO₂ [nm]'; p1.value = '50';
+    lblP2.textContent = 'Heater Power [mW]'; p2.value = '8';
+  } else if (mode === 'suspended_piezo_aom') {
+    lblSub.textContent = 'Piezo Material';
+    setOpts([['ScAlN_30', 'Sc₀.₃₀Al₀.₇₀N Suspended Lamb AOM-MZM'], ['ScAlN_20', 'Sc₀.₂₀Al₀.₈₀N Lamb AOM-MZM'], ['AlN', 'AlN High-Q Lamb AOM-MZM'], ['LN_Xcut', 'X-Cut TFLN Giant k_t² AOM-MZM']]);
+    lblP1.textContent = 'IDT Pitch Λ_a [µm]'; p1.value = '2.4';
+    lblP2.textContent = 'Active L [µm]'; p2.value = '120';
+  } else if (mode === 'rcwa_2d_metasurface') {
+    lblSub.textContent = '2D Metasurface Unit Cell';
+    setOpts([['si_pillar_array', '2D Si Mie/Huygens Pillar Array'], ['qbic_asymmetric_bar', 'Symmetry-Broken quasi-BIC Dimer (Finite-NA)'], ['midir_cross_seira', '2D Mid-IR Crossed Nanoantenna Array'], ['chiral_l_metasurface', 'Planar Chiral L-Resonator (Circular Dichroism)']]);
+    lblP1.textContent = 'Period Λ [µm]'; p1.value = '0.82';
+    lblP2.textContent = 'Objective NA'; p2.value = '0.45';
+  } else if (mode === 'midir_thermal_polariton_thz') {
+    lblSub.textContent = 'Mid-IR / THz Engine';
+    setOpts([['thermal_emitter', 'Kirchhoff Thermal Emitter & LWIR 8–13 µm Radiative Cooling'], ['ssnom_polariton', 's-SNOM 2D Polariton Dispersion & Fringe Fitter (α-MoO₃/hBN)'], ['thz_rim', '0.1–3 THz Reconfigurable Intelligent Metasurface (6G RIM)']]);
+    lblP1.textContent = 'T [K] / ν [cm⁻¹] / f [THz]'; p1.value = '310';
+    lblP2.textContent = 'Steer [deg] / d [nm]'; p2.value = '30';
+  } else if (mode === 'photonic_ising_bayesian') {
+    lblSub.textContent = 'Photonic Computing Mode';
+    setOpts([['coherent_ising_cim', 'Coherent Ising Machine (CIM/DOPO + CAC Max-Cut)'], ['bayesian_pbnn', 'Photonic Bayesian Neural Network (PBNN ECE & OOD AUROC)'], ['hardware_aware_training', 'Hardware-Aware Photonic Training (PAT Crosstalk Recovery)']]);
+    lblP1.textContent = 'Spins / MC / Epochs'; p1.value = '12';
+    lblP2.textContent = 'Pump / Noise / XT'; p2.value = '0.85';
+  } else if (mode === 'thermal_green_kernel') {
+    lblSub.textContent = 'Stack Preset';
+    setOpts([['2.0', 'Standard 2.0 µm BOX + 725 µm Si Handle'], ['3.0', 'Thick 3.0 µm BOX Thermal Isolation'], ['1.0', 'Thin 1.0 µm BOX Fast Dissipation']]);
+    lblP1.textContent = 'Neighbor Pitch [µm]'; p1.value = '35';
+    lblP2.textContent = 'Gate Pulse [µs]'; p2.value = '50';
+  } else if (mode === 'quantum_fwm_bs_overcoupling') {
+    lblSub.textContent = 'Chi(3) Platform';
+    setOpts([['4H-SiC', '4H-SiC Cross-Band FWM-BS QFC (750↔1530 nm)'], ['Si3N4', 'Si₃N₄ FWM-BS QFC'], ['AlGaAs', 'AlGaAsOI FWM-BS QFC']]);
+    lblP1.textContent = 'Pump Power [mW]'; p1.value = '20';
+    lblP2.textContent = 'Signal r_s'; p2.value = '4.0';
+  } else if (mode === 'integrated_quantum_circuits') {
+    lblSub.textContent = 'Quantum Circuit Mode';
+    setOpts([['boson_sampling_gbs', 'Boson Sampling (Ryser Permanent) & Gaussian Boson Sampling'], ['dual_rail_cnot_bell', 'Dual-Rail Linear-Optical CNOT & Bell CHSH Inequality'], ['frequency_bin_qfp', 'Frequency-Bin Quantum Frequency Processor (EOM-Shaper-EOM)'], ['onchip_bhd_cv', 'On-Chip Balanced Homodyne Detector (CMRR · SNC · CV EPR)']]);
+    lblP1.textContent = 'Modes M / LO [mW]'; p1.value = '6';
+    lblP2.textContent = 'Squeezing r / V_HOM'; p2.value = '0.85';
+  } else if (mode === 'chirped_ppln_efish_drift') {
+    lblSub.textContent = 'Advanced Chi(2)/EO Mode';
+    setOpts([['chirped_ppln', 'Adiabatic Chirped Broadband PPLN & Dual-Period THG'], ['photo_induced_efish', 'All-Optical Photo-Induced EFISH χ⁽²⁾ in Si₃N₄/Si'], ['tfln_dc_drift_ito', 'TFLN Maxwell-Wagner DC Bias Drift & Transparent ITO EOM']]);
+    lblP1.textContent = 'Chirp [%] / Pump [W]'; p1.value = '3.5';
+    lblP2.textContent = 'Length [mm] / Spacer'; p2.value = '8.0';
+  } else if (mode === 'general_eme_propagator') {
+    lblSub.textContent = 'Multi-Segment EME Device';
+    setOpts([['spot_size_converter', 'Exponential Inverse-Taper Spot-Size Converter'], ['adiabatic_mode_coupler', 'Parabolic Adiabatic Mode-Evolution Taper'], ['stepped_taper', 'Linear Multi-Segment Stepped Taper'], ['corrugated_bragg_cell', 'Periodic Corrugated Bragg Waveguide Cell']]);
+    lblP1.textContent = 'Length L [µm]'; p1.value = '25';
+    lblP2.textContent = 'EME Cells N'; p2.value = '12';
+  } else if (mode === 'cylindrical_pml_bend_leakage') {
+    lblSub.textContent = 'Core Platform';
+    setOpts([['Si', 'SOI 220×450 nm Ultra-Tight Bend & Thin-BOX Leakage'], ['Si3N4', 'Si₃N₄ 400×900 nm Bend & BOX Leakage'], ['4H-SiC', '4H-SiC 400×900 nm Bend & BOX Leakage']]);
+    lblP1.textContent = 'Bend Radius R [µm]'; p1.value = '2.0';
+    lblP2.textContent = 'BOX Thickness [µm]'; p2.value = '1.0';
+  } else if (mode === 'foundry_signoff_mc_yield') {
+    lblSub.textContent = 'System Link Spec';
+    setOpts([['wdm_pam4', '56 GBaud WDM PAM4 Link (IEEE TDECQ + KP4-FEC Yield)'], ['coherent_dp16qam', 'Coherent DP-16QAM Link (Pre-FEC BER Yield)'], ['wdm_nrz', '56G WDM NRZ Link (KP4-FEC Yield)']]);
+    lblP1.textContent = 'D2D σ_W [nm]'; p1.value = '8.0';
+    lblP2.textContent = 'MC Dies N'; p2.value = '300';
   } else {
     lblSub.textContent = 'Nanoantenna Mode';
     setOpts([['seira_molecular', 'SEIRA Molecular (Au MIM + PMMA 1730 cm⁻¹)'], ['mim_absorber', '1-Port MIM Perfect Absorber'], ['fano_eit_qbic', '2-Mode Fano / EIT / q-BIC Metasurface'], ['metasurface_ep', 'Exceptional Point Coupled Metasurface']]);
@@ -7619,6 +7703,48 @@ async function runFrontierPhysicsUI(extraOpts) {
     body.submode = sub1; body.td_ring_radius_um = Math.max(5, v1); body.td_kappa_power = Math.max(0.02, Math.min(0.85, v2));
   } else if (mode === 'dml_laser_dynamics') {
     body.submode = sub1; body.dml_bias_ma = Math.max(15, v1); body.dml_henry_alpha = Math.max(0.5, v2);
+  } else if (mode === 'photonic_naf_suite') {
+    body.topology = sub1; body.r_load_ohm = Math.max(100, v1); body.p_supply_mw = Math.max(0.2, v2);
+  } else if (mode === 'pcm_multilevel_suite') {
+    body.pcm_material = sub1; body.n_set_pulses = Math.max(5, Math.round(v1)); body.set_peak_temp_k = Math.max(400, v2);
+  } else if (mode === 'bilayer_eo_to_mrr') {
+    body.upper_eo_material = sub1; body.spacer_sio2_um = Math.max(0.01, v1 * 1e-3); body.heater_power_mw = Math.max(0.5, v2);
+    if (sub1 === 'LN_Xcut') { body.electrode_config = 'lateral_gsg'; body.polarization = 'TE0'; }
+  } else if (mode === 'suspended_piezo_aom') {
+    body.piezo_material = sub1; body.idt_pitch_um = Math.max(0.6, v1); body.modulator_length_um = Math.max(20, v2);
+  } else if (mode === 'rcwa_2d_metasurface') {
+    body.structure = sub1; body.period_x_um = Math.max(0.3, v1); body.period_y_um = Math.max(0.3, v1); body.na_objective = Math.max(0.05, Math.min(0.85, v2)); body.num_wl = 17; body.nx_harm = 1; body.ny_harm = 1;
+  } else if (mode === 'midir_thermal_polariton_thz') {
+    body.mode = sub1;
+    if (sub1 === 'thermal_emitter') { body.emitter_temp_k = Math.max(260, v1); }
+    else if (sub1 === 'ssnom_polariton') { body.polariton_wn_cm1 = v1 > 400 ? v1 : 900; body.flake_thickness_nm = Math.max(20, v2); }
+    else { body.thz_freq_thz = (v1 > 0.05 && v1 < 5.0) ? v1 : 0.30; body.steer_angle_deg = Math.max(-60, Math.min(60, v2)); }
+  } else if (mode === 'photonic_ising_bayesian') {
+    body.mode = sub1;
+    if (sub1 === 'coherent_ising_cim') { body.num_spins = Math.max(4, Math.min(16, Math.round(v1))); body.pump_rate = Math.max(0.2, v2); }
+    else if (sub1 === 'bayesian_pbnn') { body.mc_samples = Math.max(8, Math.round(v1)); body.weight_noise_std = Math.max(0.02, Math.min(0.6, v2)); }
+    else { body.train_epochs = Math.max(30, Math.round(v1)); body.thermal_crosstalk_alpha = Math.max(0.05, Math.min(0.6, v2)); }
+  } else if (mode === 'thermal_green_kernel') {
+    body.box_sio2_um = parseFloat(sub1) || 2.0; body.neighbor_pitch_um = Math.max(8, v1); body.gate_pulse_us = Math.max(2, v2);
+  } else if (mode === 'quantum_fwm_bs_overcoupling') {
+    body.core_material = sub1; body.pump_power_total_mw = Math.max(1, v1); body.signal_coupling_ratio_rs = Math.max(0.3, v2);
+  } else if (mode === 'integrated_quantum_circuits') {
+    body.mode = sub1;
+    if (sub1 === 'boson_sampling_gbs') { body.num_modes_m = Math.max(4, Math.min(8, Math.round(v1))); body.squeezing_r = Math.max(0.2, v2); }
+    else if (sub1 === 'onchip_bhd_cv') { body.lo_power_mw = Math.max(0.2, v1); body.squeezing_r = Math.max(0.2, v2); }
+    else if (sub1 === 'dual_rail_cnot_bell') { body.hom_visibility = Math.max(0.6, Math.min(1.0, v2)); }
+  } else if (mode === 'chirped_ppln_efish_drift') {
+    body.mode = sub1;
+    if (sub1 === 'chirped_ppln') { body.chirp_rate_pct = Math.max(0.2, v1); body.length_mm = Math.max(1.0, v2); }
+    else if (sub1 === 'photo_induced_efish') { body.efish_pump_w = Math.max(0.1, v1); body.length_mm = Math.max(1.0, v2); }
+    else { body.ito_spacer_nm = Math.max(25, v2 * 15); }
+  } else if (mode === 'general_eme_propagator') {
+    body.preset = sub1; body.total_length_um = Math.max(3, v1); body.num_segments = Math.max(4, Math.round(v2));
+  } else if (mode === 'cylindrical_pml_bend_leakage') {
+    body.core_material = sub1; body.bend_radius_um = Math.max(1.2, v1); body.box_thickness_um = Math.max(0.4, v2);
+    if (sub1 !== 'Si') { body.w_core_um = 0.90; body.h_core_um = 0.40; }
+  } else if (mode === 'foundry_signoff_mc_yield') {
+    body.link_type = sub1; body.sigma_w_d2d_nm = Math.max(1, v1); body.num_mc_dies = Math.max(60, Math.round(v2));
   }
   if (mode === 'eom_rf_eye') {
     const v3 = parseFloat(document.getElementById('fr-p3')?.value || '350');

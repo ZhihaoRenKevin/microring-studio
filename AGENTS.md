@@ -67,10 +67,16 @@ When helping users design, sweep, fit, or lay out Photonic IC microring resonato
 | **Vertical/Horizontal `SOH` Slot & `Au` Hybrid Plasmonic FEM, Strict 1D `RCWA` + Hyperbolic Metalens `ASM`, Sagnac Loop Mirror** | `uv run microring agent slot-rcwa --mode slot_plasmonic_fem --geom vertical_slot_soh --gds` |
 | **Coherent `DP-QPSK`/`16/64-QAM` `4×4` MMI + BPS DSP, Time-Domain FFT PIC Netlist (`.s2p`) & `DML` Rate-Equation Laser Dynamics** | `uv run microring agent coherent-td-dml --mode coherent_dp_qam_link --fmt dp_16qam` |
 | **Foundry Script Codegen (Turnkey `gdsfactory` Python & Ansys Lumerical `.lsf` Export)** | `uv run microring agent export-scripts --device microring --mat Si --r 12 --gap 0.20` |
+| **8-Topology On-Chip Photonic `NAF` (B1–B4 Energy) & Multi-Level `PCM` `JMAK`/Drift/Amortization** | `uv run microring agent naf-pcm --mode naf --topo T2_receiverless_pd_mrm --gds` |
+| **Bilayer `ScAlN/Si`/`TFLN` `EO+TO` MRR (Dielectric Screening & FE Margin) & Suspended Piezo `AOM-MZM`** | `uv run microring agent bilayer-aom --mode bilayer_mrr --eo-mat ScAlN_20 --pol TM0 --gds` |
+| **Exact 2D-Periodic Vector `2D-RCWA` (`q-BIC`/SEIRA/Chiral), Mid-IR Thermal, `s-SNOM` & `6G THz RIM`** | `uv run microring agent meta2d-midir-thz --mode 2d_rcwa --struct si_pillar_array --gds` |
+| **Photonic Coherent Ising (`CIM`), Bayesian `PBNN`, Hardware-Aware `PAT` & 3D Hankel Thermal Green Kernel** | `uv run microring agent ising-pbnn-thermal --mode cim` |
+| **Selective Pump-Overcoupled Quantum `FWM-BS`, Boson Sampling/`CNOT`/`QFP`/`BHD` & Chirped `PPLN`/`EFISH`/DC Drift** | `uv run microring agent quantum-nl-adv --mode fwm_bs_overcoupling --mat 4H-SiC` |
+| **General Bidirectional `EME`, Complex Cylindrical `SC-PML` Bend/Thin-BOX Leakage & Foundry 5-Corner MC Yield** | `uv run microring agent eme-pml-yield --mode general_eme --preset spot_size_converter --gds` |
 
 ## Valid Keys Quick Reference
 - **7 Topologies (`--top`)**: `point_circular_ap`, `point_circular_ad`, `racetrack_ap`, `racetrack_ad`, `pulley_ap`, `pulley_ad`, `vernier_crow_ad`
-- **29 Multi-Waveband Materials (`--mat`, `--clad`, `--top-clad` from `400 nm` Visible to `14 um` Mid-IR)**:
-  - *Visible / VNIR (`400–950 nm`)*: `TiO2`, `Ta2O5`, `GaN`, `Diamond`, `Al2O3`, `AlN`, `Si3N4`, `4H-SiC`, `LN_Zcut`, `LN_Xcut`, `LT_Zcut`, `LT_Xcut`
-  - *O-Band (`1310 nm`), C-Band (`1550 nm`) & SWIR (`2000 nm`)*: `Si`, `a-Si`, `Si3N4`, `SiRich_SiNx`, `4H-SiC`, `3C-SiC`, `AlN`, `ScAlN_10`, `ScAlN_20`, `ScAlN_30`, `LN_Zcut`, `LN_Xcut`, `LT_Zcut`, `LT_Xcut`, `BTO`, `BTO_ccut`, `PZT`, `GSST_amorphous`, `GSST_crystalline`
-  - *Mid-IR (`3.0–14.0 um`)*: `Ge`, `Diamond`, `Si`, `CaF2`, `MgF2`, `SiO2`, `Air`
+- **56 Multi-Waveband Bulk Materials (`--mat`, `--clad`, `--top-clad` from `400 nm` Visible to `18 um` Mid-IR/LWIR)**:
+  - *Visible / VNIR (`400–950 nm`)*: `TiO2`, `Ta2O5`, `GaN`, `Diamond`, `Al2O3`, `AlN`, `Si3N4`, `4H-SiC`, `LN_Zcut`, `LN_Xcut`, `LT_Zcut`, `LT_Xcut`, `Hydex`, `SiO2_PLC`
+  - *O-Band (`1310 nm`), C-Band (`1550 nm`) & SWIR (`2000 nm`)*: `Si`, `a-Si`, `Si3N4`, `SiRich_SiNx`, `4H-SiC`, `3C-SiC`, `AlN`, `ScAlN_10`, `ScAlN_20`, `ScAlN_30`, `LN_Zcut`, `LN_Xcut`, `LT_Zcut`, `LT_Xcut`, `BTO`, `BTO_ccut`, `PZT`, `AlGaAs`, `GaP`, `InP`, `InGaAsP_Q155`, `Sb2Se3_amorphous/crystalline`, `Sb2S3_amorphous/crystalline`, `GST_amorphous/crystalline`, `GSST_amorphous/crystalline`, `VO2_insulating/metallic`, `ITO`, `Au`, `Ag`, `Cu`, `Al`, `TiN`
+  - *Mid-IR / LWIR (`3.0–18.0 um`)*: `Ge`, `Diamond`, `Si`, `ChG_As2S3`, `BaF2`, `ZnSe`, `CaF2`, `MgF2`, `SGSST_amorphous/crystalline`, `In3SbTe2_amorphous/crystalline`, `SiO2`, `Air`

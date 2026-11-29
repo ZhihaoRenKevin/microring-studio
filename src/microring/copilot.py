@@ -196,6 +196,12 @@ from .swg_photonics_suite import SWGSuiteConfig, simulate_swg_photonics_suite
 from .phc_nanocavity_suite import PhCNanocavityConfig, simulate_phc_nanocavity_suite
 from .slot_plasmonic_rcwa import SlotPlasmonicRCWAConfig, simulate_slot_plasmonic_rcwa
 from .coherent_td_dml_suite import CoherentTDDMLConfig, simulate_coherent_td_dml_suite
+from .photonic_naf_pcm_suite import PCMMultilevelConfig, PhotonicNAFConfig, simulate_pcm_multilevel_suite, simulate_photonic_naf_suite
+from .bilayer_ferroelectric_aom import BilayerEOTOMRRConfig, SuspendedPiezoAOMConfig, simulate_bilayer_eo_to_mrr, simulate_suspended_piezo_aom_mzm
+from .metasurface_2d_midir_thz import MidIRThermalPolaritonTHzConfig, RCWA2DMetasurfaceConfig, simulate_2d_rcwa_metasurface, simulate_midir_thermal_polariton_thz
+from .photonic_ising_bayesian_thermal import PhotonicIsingBayesianConfig, ThermalGreenKernelConfig, simulate_multilayer_thermal_green_kernel, simulate_photonic_ising_bayesian
+from .quantum_nonlinear_advanced_suite import ChirpedPPLNEFISHDriftConfig, IntegratedQuantumCircuitConfig, QuantumFWMBSOvercouplingConfig, simulate_chirped_ppln_efish_drift, simulate_integrated_quantum_circuits, simulate_quantum_fwm_bs_overcoupling
+from .general_eme_pml_yield import CylindricalPMLBendConfig, FoundrySignoffYieldConfig, GeneralEMEConfig, simulate_cylindrical_pml_bend_leakage, simulate_foundry_signoff_mc_yield, simulate_general_eme_propagator
 from .photodetector_oeo import (
     OEONeuronConfig,
     WaveguidePDConfig,
@@ -1164,6 +1170,20 @@ def parse_photonics_intent(message: str) -> dict:
     # 10. Direct Action Triggers
     # Frontier Physics Modules (LLE/FWM/SHG/Bistability/CROW/SCISSOR/Euler/Sensor/TD-CMT/MZI-MRR/Molecule/Quantum/Laser/SWG/PhCR/SAW/SBS/Nanoantenna TCMT)
     frontier_map = [
+        ("photonic_naf_suite", r"8[-_\s]*topolog|receiverless[-_\s]*(?:pd|naf|neuron)|4[-_\s]*boundary[-_\s]*energy|modrelu|b1[-_\s]*b4[-_\s]*energy|\bnaf\b[-_\s]*(?:suite|topolog|t[1-8]|energy)|八拓扑.*激活|四边界能耗|片上非线性激活"),
+        ("pcm_multilevel_suite", r"multi[-_\s]*pulse[-_\s]*pcm|50[-_\s]*pulse[-_\s]*set|pcm[-_\s]*(?:drift|amortiz|enob|il_?pi|multi[-_\s]*level)|multi[-_\s]*level[-_\s]*pcm|write[-_\s]*amortiz|多脉冲.*相变|相变材料多态|相变漂移|写入能耗摊销"),
+        ("bilayer_eo_to_mrr", r"bilayer[-_\s]*(?:eo|to|mrr|scaln|aln|tfln|waveguide)|(?:scaln|aln|tfln)/si[-_\s]*bilayer|ferroelectric[-_\s]*(?:coercive|poling|breakdown)|clamped[-_\s]*vs[-_\s]*unclamped|双层波导|双层微环|同环.*(?:电光热光|eo\+to)|铁电.*击穿"),
+        ("suspended_piezo_aom", r"suspended[-_\s]*(?:piezo|lamb|aom|scaln|aln)|\bfbar\b|\bhbar\b|piezo[-_\s]*aom[-_\s]*mzm|(?:悬空|悬浮).*(?:压电|声光)|体声波调制"),
+        ("rcwa_2d_metasurface", r"2d[-_\s]*rcwa|2d[-_\s]*periodic[-_\s]*metasurface|cassegrain[-_\s]*na|finite[-_\s]*na[-_\s]*qbic|chiral[-_\s]*metasurface|circular[-_\s]*dichroism|二维.*(?:rcwa|严格耦合波)|二维周期超表面|卡塞格林|手性超表面|圆二色"),
+        ("midir_thermal_polariton_thz", r"kirchhoff[-_\s]*thermal|radiative[-_\s]*cooling|thermal[-_\s]*emitter|s[-_\s]*snom|polariton[-_\s]*fringe|thz[-_\s]*rim|6g[-_\s]*thz|reconfigurable[-_\s]*intelligent[-_\s]*metasurface|热辐射|辐射制冷|近场极化激元|极化激元|太赫兹.*超表面"),
+        ("photonic_ising_bayesian", r"ising[-_\s]*machine|\bcim\b|\bdopo\b|max[-_\s]*cut|\bpbnn\b|bayesian[-_\s]*(?:pnn|photonic)|hardware[-_\s]*aware[-_\s]*train|\bpat\b[-_\s]*(?:train|recover)|伊辛机|贝叶斯光子|硬件感知训练"),
+        ("thermal_green_kernel", r"hankel[-_\s]*(?:tmm|thermal)|thermal[-_\s]*green|ground[-_\s]*spine|time[-_\s]*gating[-_\s]*thermal|热格林|共享地线|公共地线|时间门控.*热串扰"),
+        ("quantum_fwm_bs_overcoupling", r"overcoupl\w*[-_\s]*fwm|selective[-_\s]*pump[-_\s]*overcoupl|fwm[-_\s]*bs.*(?:noise|quantum[-_\s]*snr|overcoupl)|泵浦过耦合|选择性过耦合|量子频率转换.*噪声光子"),
+        ("integrated_quantum_circuits", r"boson[-_\s]*sampl|\bgbs\b|ryser[-_\s]*permanent|dual[-_\s]*rail[-_\s]*cnot|chsh|frequency[-_\s]*bin[-_\s]*qfp|quantum[-_\s]*frequency[-_\s]*processor|balanced[-_\s]*homodyne|\bbhd\b|玻色采样|双轨.*(?:量子门|cnot)|频率箱量子|平衡零差"),
+        ("chirped_ppln_efish_drift", r"chirped[-_\s]*ppln|dual[-_\s]*period[-_\s]*ppln|cascaded[-_\s]*thg|photo[-_\s]*induced[-_\s]*(?:chi2|efish)|\befish\b|maxwell[-_\s]*wagner|tfln[-_\s]*dc[-_\s]*drift|ito[-_\s]*eom|啁啾.*ppln|全光诱导|光致二阶非线性|直流.*漂移|透明电极"),
+        ("general_eme_propagator", r"(?:general|bidirectional|multi[-_\s]*segment)[-_\s]*eme|eigenmode[-_\s]*expansion|通用.*eme|本征模展开"),
+        ("cylindrical_pml_bend_leakage", r"cylindrical[-_\s]*(?:sc[-_\s]*)?pml|sc[-_\s]*pml[-_\s]*bend|thin[-_\s]*box[-_\s]*(?:leakage|substrate)|bend[-_\s]*radiation[-_\s]*pml|(?:圆柱|柱坐标)[-_\s]*pml|(?:超紧|极小)弯曲.*(?:辐射|损耗)|薄(?:box|埋氧).*衬底泄漏"),
+        ("foundry_signoff_mc_yield", r"foundry[-_\s]*sign[-_\s]*off|chip[-_\s]*yield[-_\s]*mc|corner[-_\s]*mc[-_\s]*yield|link[-_\s]*yield[-_\s]*histogram|流片签核|(?:五)?工艺角.*(?:良率|蒙特卡洛)"),
         ("inverse_adjoint", r"adjoint|inverse[-_\s]*design|topology[-_\s]*opt|逆向设计|伴随梯度"),
         ("pic_time_domain_netlist", r"time[-_\s]*domain[-_\s]*(?:pic|circuit|netlist)|touchstone[-_\s]*(?:import|black[-_\s]*box)|\.s[24]p[-_\s]*(?:import|netlist)|时域.*(?:光子电路|网表)|导入.*s2p"),
         ("pic_netlist", r"netlist|circuit[-_\s]*sim|s[-_\s]*matrix[-_\s]*circuit|schur|光子网表|光路仿真"),
@@ -2982,6 +3002,44 @@ def _process_chat_turn_core(
             elif f_kind == "dml_laser_dynamics":
                 cdkw["submode"] = "large_signal_chirp" if ("chirp" in low_m or "啁啾" in low_m or "nrz" in low_m) else "small_signal_rin"
             f_res = {"analysis": f_kind, **simulate_coherent_td_dml_suite(CoherentTDDMLConfig(**cdkw))}
+        elif f_kind == "photonic_naf_suite":
+            f_res = {"analysis": "photonic_naf_suite", **simulate_photonic_naf_suite(PhotonicNAFConfig())}
+        elif f_kind == "pcm_multilevel_suite":
+            f_res = {"analysis": "pcm_multilevel_suite", **simulate_pcm_multilevel_suite(PCMMultilevelConfig())}
+        elif f_kind == "bilayer_eo_to_mrr":
+            f_res = {"analysis": "bilayer_eo_to_mrr", **simulate_bilayer_eo_to_mrr(BilayerEOTOMRRConfig())}
+        elif f_kind == "suspended_piezo_aom":
+            f_res = {"analysis": "suspended_piezo_aom", **simulate_suspended_piezo_aom_mzm(SuspendedPiezoAOMConfig())}
+        elif f_kind == "rcwa_2d_metasurface":
+            low_m = user_message.lower()
+            st = "qbic_asymmetric_bar" if ("qbic" in low_m or "bic" in low_m) else ("chiral_l_metasurface" if ("chiral" in low_m or "手性" in low_m or "圆二色" in low_m) else "si_pillar_array")
+            f_res = {"analysis": "rcwa_2d_metasurface", **simulate_2d_rcwa_metasurface(RCWA2DMetasurfaceConfig(structure=st, num_wl=11, nx_harm=1, ny_harm=1))}
+        elif f_kind == "midir_thermal_polariton_thz":
+            low_m = user_message.lower()
+            mm = "ssnom_polariton" if ("snom" in low_m or "polariton" in low_m or "极化激元" in low_m) else ("thz_rim" if ("thz" in low_m or "rim" in low_m or "太赫兹" in low_m) else "thermal_emitter")
+            f_res = {"analysis": "midir_thermal_polariton_thz", **simulate_midir_thermal_polariton_thz(MidIRThermalPolaritonTHzConfig(mode=mm))}
+        elif f_kind == "photonic_ising_bayesian":
+            low_m = user_message.lower()
+            im = "bayesian_pbnn" if ("pbnn" in low_m or "bayes" in low_m or "贝叶斯" in low_m) else ("hardware_aware_training" if ("pat" in low_m or "hardware" in low_m or "硬件感知" in low_m) else "coherent_ising_cim")
+            f_res = {"analysis": "photonic_ising_bayesian", **simulate_photonic_ising_bayesian(PhotonicIsingBayesianConfig(mode=im))}
+        elif f_kind == "thermal_green_kernel":
+            f_res = {"analysis": "thermal_green_kernel", **simulate_multilayer_thermal_green_kernel(ThermalGreenKernelConfig())}
+        elif f_kind == "quantum_fwm_bs_overcoupling":
+            f_res = {"analysis": "quantum_fwm_bs_overcoupling", **simulate_quantum_fwm_bs_overcoupling(QuantumFWMBSOvercouplingConfig())}
+        elif f_kind == "integrated_quantum_circuits":
+            low_m = user_message.lower()
+            qm = "frequency_bin_qfp" if ("qfp" in low_m or "frequency" in low_m or "频率箱" in low_m) else ("dual_rail_cnot_bell" if ("cnot" in low_m or "chsh" in low_m or "双轨" in low_m) else ("onchip_bhd_cv" if ("bhd" in low_m or "homodyne" in low_m or "零差" in low_m) else "boson_sampling_gbs"))
+            f_res = {"analysis": "integrated_quantum_circuits", **simulate_integrated_quantum_circuits(IntegratedQuantumCircuitConfig(mode=qm))}
+        elif f_kind == "chirped_ppln_efish_drift":
+            low_m = user_message.lower()
+            pm = "photo_induced_efish" if ("efish" in low_m or "photo" in low_m or "全光" in low_m) else ("tfln_dc_drift_ito" if ("drift" in low_m or "ito" in low_m or "漂移" in low_m or "透明" in low_m) else "chirped_ppln")
+            f_res = {"analysis": "chirped_ppln_efish_drift", **simulate_chirped_ppln_efish_drift(ChirpedPPLNEFISHDriftConfig(mode=pm))}
+        elif f_kind == "general_eme_propagator":
+            f_res = {"analysis": "general_eme_propagator", **simulate_general_eme_propagator(GeneralEMEConfig())}
+        elif f_kind == "cylindrical_pml_bend_leakage":
+            f_res = {"analysis": "cylindrical_pml_bend_leakage", **simulate_cylindrical_pml_bend_leakage(CylindricalPMLBendConfig())}
+        elif f_kind == "foundry_signoff_mc_yield":
+            f_res = {"analysis": "foundry_signoff_mc_yield", **simulate_foundry_signoff_mc_yield(FoundrySignoffYieldConfig())}
         else:
             f_res = {"analysis": "nanoantenna_tcmt", **simulate_nanoantenna_tcmt(NanoantennaTCMTConfig())}
 

@@ -1,0 +1,195 @@
+{
+  "version": "3.20.0",
+  "host": "Kevin",
+  "elapsed_s": 91.26,
+  "overall_pass": true,
+  "comsol_64_blind_validation": {
+    "comsol_version": "COMSOL Multiphysics 6.4 (2D/3D ewfd + 2D es + Native PerfectlyMatchedLayer)",
+    "rows": [
+      {
+        "case": "Bilayer ScAlN_20/Si TM0 Supermode n_eff",
+        "microring_solver": 1.987835,
+        "comsol_64": 1.986107,
+        "abs_diff": 0.001728,
+        "rel_err_pct": 0.087,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Bilayer ScAlN_20/Si Lower Si Confinement Gamma_Si [%]",
+        "microring_solver": 29.73,
+        "comsol_64": 34.040371,
+        "abs_diff": 4.310371,
+        "rel_err_pct": 12.6625,
+        "metric_type": "pct_pts"
+      },
+      {
+        "case": "Bilayer ScAlN_20/Si Upper EO Confinement Gamma_ScAlN [%]",
+        "microring_solver": 32.36,
+        "comsol_64": 32.679408,
+        "abs_diff": 0.319408,
+        "rel_err_pct": 0.9774,
+        "metric_type": "pct_pts"
+      },
+      {
+        "case": "Bilayer ScAlN_20/Si ES Field <|Ey|>_ScAlN [V/um @ 1V]",
+        "microring_solver": 0.49127,
+        "comsol_64": 0.494433,
+        "abs_diff": 0.003163,
+        "rel_err_pct": 0.6398,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Bilayer ScAlN_20/Si Dielectric Screening eta_screen",
+        "microring_solver": 0.4765,
+        "comsol_64": 0.4796,
+        "abs_diff": 0.0031,
+        "rel_err_pct": 0.6464,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Bilayer ScAlN_20/Si Line Capacitance C_line [fF/um]",
+        "microring_solver": 0.1366,
+        "comsol_64": 0.137886,
+        "abs_diff": 0.001286,
+        "rel_err_pct": 0.9325,
+        "metric_type": "rel"
+      },
+      {
+        "case": "2D-RCWA vs 3D COMSOL Si Pillar (650x260nm) 1550nm R_00",
+        "microring_solver": 0.003917,
+        "comsol_64": 0.004286,
+        "abs_diff": 0.000369,
+        "rel_err_pct": 8.6034,
+        "metric_type": "abs_RT"
+      },
+      {
+        "case": "2D-RCWA vs 3D COMSOL Si Pillar (650x260nm) 1550nm T_00",
+        "microring_solver": 0.996083,
+        "comsol_64": 0.995714,
+        "abs_diff": 0.000369,
+        "rel_err_pct": 0.037,
+        "metric_type": "abs_RT"
+      },
+      {
+        "case": "2D-RCWA vs 3D COMSOL Si Pillar (650x260nm) 1320nm R_00",
+        "microring_solver": 0.093687,
+        "comsol_64": 0.096905,
+        "abs_diff": 0.003218,
+        "rel_err_pct": 3.3212,
+        "metric_type": "abs_RT"
+      },
+      {
+        "case": "2D-RCWA vs 3D COMSOL Si Pillar (650x260nm) 1320nm T_00",
+        "microring_solver": 0.906313,
+        "comsol_64": 0.903094,
+        "abs_diff": 0.003219,
+        "rel_err_pct": 0.3564,
+        "metric_type": "abs_RT"
+      },
+      {
+        "case": "Thin-BOX (0.60 um) Si Handle Leakage TE0 Re(n_eff)",
+        "microring_solver": 2.3552,
+        "comsol_64": 2.355082,
+        "abs_diff": 0.000118,
+        "rel_err_pct": 0.005,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Thin-BOX (0.60 um) Si Handle Leakage alpha_sub [dB/cm]",
+        "microring_solver": 8.95586,
+        "comsol_64": 8.978355,
+        "abs_diff": 0.022496,
+        "rel_err_pct": 0.2506,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Thin-BOX (0.80 um) Si Handle Leakage TE0 Re(n_eff)",
+        "microring_solver": 2.355198,
+        "comsol_64": 2.355086,
+        "abs_diff": 0.000112,
+        "rel_err_pct": 0.0047,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Thin-BOX (0.80 um) Si Handle Leakage alpha_sub [dB/cm]",
+        "microring_solver": 0.388536,
+        "comsol_64": 0.392315,
+        "abs_diff": 0.003778,
+        "rel_err_pct": 0.9631,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Cylindrical SC-PML Bend (R=1.5 um) TE0 Re(n_eff)",
+        "microring_solver": 2.368756,
+        "comsol_64": 2.368308,
+        "abs_diff": 0.000449,
+        "rel_err_pct": 0.0189,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Cylindrical SC-PML Bend (R=1.5 um) alpha_bend [dB/cm]",
+        "microring_solver": 42.803826,
+        "comsol_64": 45.925812,
+        "abs_diff": 3.121986,
+        "rel_err_pct": 6.7979,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Cylindrical SC-PML Bend (R=2.0 um) TE0 Re(n_eff)",
+        "microring_solver": 2.362594,
+        "comsol_64": 2.362285,
+        "abs_diff": 0.000309,
+        "rel_err_pct": 0.0131,
+        "metric_type": "rel"
+      },
+      {
+        "case": "Cylindrical SC-PML Bend (R=2.0 um) alpha_bend [dB/cm]",
+        "microring_solver": 2.536601,
+        "comsol_64": 2.156963,
+        "abs_diff": 0.379637,
+        "rel_err_pct": 17.6006,
+        "metric_type": "rel"
+      }
+    ],
+    "max_neff_rel_err_pct": 0.087,
+    "bilayer_eta_rel_err_pct": 0.6464,
+    "bilayer_cline_rel_err_pct": 0.9325,
+    "max_2d_rcwa_RT_abs_diff": 0.003219,
+    "rcwa_1550_unitarity_err": 2.886579864025407e-15,
+    "rcwa_1320_unitarity_err": 1.9984014443252818e-15,
+    "thin_box_0p6_alpha_rel_err_pct": 0.2506,
+    "thin_box_0p8_alpha_rel_err_pct": 0.9631,
+    "bend_r15_alpha_rel_err_pct": 6.7979,
+    "bend_r20_alpha_rel_err_pct": 17.6006
+  },
+  "v320_physics_closures": {
+    "material_catalog_count": 56,
+    "naf_T2_f3dB_GHz": 1.8439,
+    "naf_T2_G_OO": 3.8482,
+    "naf_T2_cascadable": true,
+    "naf_B1_fJ": 542.323,
+    "naf_B4_fJ": 15533.11,
+    "pcm_Sb2Se3_IL_pi_dB": 0.0036,
+    "pcm_effective_ENOB_post_drift": 3.1,
+    "piezo_AOM_ScAlN30_VpiL_Vcm": 0.0343,
+    "piezo_AOM_kt2_pct": 16.5,
+    "thermal_emitter_P_cool_W_m2": 84.82,
+    "ssnom_alphaMoO3_q1_fit_err_pct": 0.01,
+    "thz_rim_VO2_phase_span_deg": 248.7,
+    "cim_ground_hit_pct": 100.0,
+    "pbnn_ood_auroc": 0.967,
+    "pat_recovery_gain_pct": 100.0,
+    "thermal_green_time_gating_dB": 4.84,
+    "fwm_bs_overcoupling_gain_pp": 6.25,
+    "fwm_bs_C_Q_opt": 0.3388,
+    "boson_sampling_TVD_vs_disting": 0.33631,
+    "dual_rail_CHSH_S": 2.7625,
+    "qfp_Hadamard_fidelity": 0.996487,
+    "bhd_detected_squeezing_dB": 4.14,
+    "chirped_ppln_bw_expansion_x": 24.0,
+    "efish_auto_qpm_um": 26.158,
+    "eme_ssc_T_fund": 0.99227,
+    "eme_ssc_passivity_sum": 1.0,
+    "foundry_mc_yield_pct": 94.67
+  }
+}
