@@ -3465,6 +3465,147 @@ def test_v400_fdtd_3dbpm_metaline_2dgc_dfb_stress_fmcw_cpo_inv_eda_70mcp() -> No
         assert len(txt) < 620, f"MCP {tool_name} too verbose ({len(txt)} chars): {txt}"
 
 
+def test_coherent_svd_beol_mesh_thermal_coupler_and_conv2d_enob() -> None:
+    """Suite #40: Full-BEOL DRC/LVS Clements & U*Sigma*V^T SVD Mesh, SWG Delay Matching, 3D Hankel Thermal/Coupler Self-Cal & Optical Conv2D ENOB."""
+    import gdstk
+    import shutil
+    import subprocess
+    from microring import (
+        BroadbandClementsBEOLConfig,
+        MZIMeshCalibrationAuditConfig,
+        MZIMeshConfig,
+        OpticalConv2DReceiverConfig,
+        SVDMatrixMultiplierConfig,
+        extract_3d_electrical_lvs,
+        get_foundry_pdk,
+        run_gds_polygon_drc,
+        simulate_broadband_beol_clements_mesh,
+        simulate_mzi_mesh_thermal_and_coupler_calibration,
+        simulate_mzi_unitary_mesh,
+        simulate_optical_conv2d_receiver_benchmark,
+        simulate_svd_optical_matrix_multiplier,
+    )
+
+    pdk_gsip = get_foundry_pdk("gsip_soi220")
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+
+        # 1. Full-BEOL 4x4 Clements Mesh + Edge-Row Delay Matching + SWG Broadband Spectrum
+        clem_gds = tp / "clements_beol_4x4.gds"
+        r_clem = simulate_broadband_beol_clements_mesh(
+            BroadbandClementsBEOLConfig(mesh_size_n=4, export_gds_path=str(clem_gds))
+        )
+        mc = r_clem["metrics"]
+        assert mc["drc_clean"] is True and mc["lvs_clean"] is True
+        assert mc["lvs_heater_loops_verified"] == 16 and mc["num_BEOL_pads"] == 32
+        assert mc["one_minus_fidelity_1550nm"] < 1e-6 and 0.2 < mc["insertion_loss_dB"] < 1.2
+        assert mc["bw_F99_unmatched_edge_nm"] <= 3.0
+        assert mc["bw_F99_delay_matched_DC_nm"] >= 12.0
+        assert mc["bw_F99_delay_matched_SWG_nm"] >= 60.0
+        assert mc["delay_matching_bw_gain_x"] >= 10.0
+
+        # Verify legacy `simulate_mzi_unitary_mesh(..., architecture="clements")` also emits full-BEOL DRC/LVS-clean GDS
+        legacy_gds = tp / "legacy_clements_4x4.gds"
+        r_leg = simulate_mzi_unitary_mesh(MZIMeshConfig(architecture="clements", mesh_size_n=4, export_gds_path=str(legacy_gds)))
+        assert Path(r_leg["gds_path"]).is_file()
+        assert run_gds_polygon_drc(legacy_gds, pdk_gsip)["drc_clean"] is True
+        lvs_leg = extract_3d_electrical_lvs(legacy_gds, pdk_gsip)
+        assert lvs_leg["lvs_clean"] is True and lvs_leg["heater_loops_verified"] == 16
+
+        # Fault-injection LVS check: bridge two adjacent M2 heater leads -> must detect short violation!
+        shorted_gds = tp / "clements_shorted.gds"
+        lib_sh = gdstk.read_gds(str(clem_gds))
+        m2_ld = pdk_gsip["layers"]["metal2"][:2]
+        lib_sh.top_level()[0].add(gdstk.rectangle((40.0, 20.0), (130.0, 28.0), layer=m2_ld[0], datatype=m2_ld[1]))
+        lib_sh.write_gds(str(shorted_gds))
+        lvs_bad = extract_3d_electrical_lvs(shorted_gds, pdk_gsip)
+        assert lvs_bad["lvs_clean"] is False and len(lvs_bad["short_violations"]) >= 1
+
+        # 2. Full-BEOL 4x4 `U * Sigma * V^T` Coherent SVD Matrix Multiplier + Ge Dump Terminators
+        svd_gds = tp / "svd_multiplier_4x4.gds"
+        r_svd = simulate_svd_optical_matrix_multiplier(
+            SVDMatrixMultiplierConfig(mesh_size_n=4, matrix_preset="random_real", export_gds_path=str(svd_gds))
+        )
+        ms = r_svd["metrics"]
+        assert ms["drc_clean"] is True and ms["lvs_clean"] is True
+        assert ms["lvs_heater_loops_verified"] == 36 and ms["total_BEOL_pads"] == 72 and ms["ge_dump_terminators"] == 4
+        assert ms["ideal_recipe_err"] < 1e-13
+        assert ms["err_without_attenuator_phase_precomp"] > 0.20
+        assert ms["err_stage2_joint_36heater_fit"] < 5e-4 and ms["fidelity_1550nm"] > 0.999999
+        assert ms["bw_F99_nm"] >= 12.0
+
+        r_svd_ill = simulate_svd_optical_matrix_multiplier(
+            SVDMatrixMultiplierConfig(mesh_size_n=4, matrix_preset="ill_conditioned", min_singular_value=0.001)
+        )
+        mi = r_svd_ill["metrics"]
+        assert mi["fidelity_1550nm"] > 0.99999
+        assert 0.35 * mi["attenuator_sigma_floor"] < mi["err_stage2_joint_36heater_fit"] < 1.5 * mi["attenuator_sigma_floor"]
+
+        # 3. 3D Hankel Multilayer (`36 x 16`) Substrate Thermal Crosstalk & Wafer Coupler Gap Self-Calibration
+        r_cal = simulate_mzi_mesh_thermal_and_coupler_calibration(
+            MZIMeshCalibrationAuditConfig(mesh_size_n=4, num_mc_trials=8)
+        )
+        mt = r_cal["metrics"]
+        assert mt["num_waveguide_thermal_segments"] == 36 and mt["num_heaters"] == 16
+        assert 0.2 < mt["max_neighbor_thermal_share_pct"] < 2.0
+        assert mt["infidelity_naive_linear_H_inv"] > 2.0 * mt["infidelity_with_substrate_heat"]
+        assert mt["linear_cal_power_penalty_mW"] > 20.0
+        assert mt["infidelity_nonnegative_circuit_fit"] < 1e-5
+        assert mt["miller_max_cross_transmission"] < 0.99
+        assert mt["infidelity_sys_gap_recalibrated"] < 1e-6
+        assert mt["mc_median_infidelity_recalibrated"] < 1e-5 and mt["mc_yield_F999_recalibrated_pct"] == 100.0
+
+        # 4. Writer-Disjoint Zero-Leakage Coherent vs Square-Law PD Optical Conv2D + ENOB
+        r_conv = simulate_optical_conv2d_receiver_benchmark(OpticalConv2DReceiverConfig(train_epochs=80))
+        mv = r_conv["metrics"]
+        assert mv["train_samples_writer_disjoint"] == 480 and mv["test_samples_writer_disjoint"] == 200
+        assert mv["optical_coherent_noisy_acc_pct"] >= 88.0
+        assert mv["optical_sign_lost_mismatched_PD_acc_pct"] <= 35.0
+        assert mv["optical_hardware_matched_PD_noisy_acc_pct"] >= 88.0
+        assert mv["hardware_matched_PD_recovery_gain_pp"] >= 55.0
+        assert 5.0 <= mv["measured_MVM_ENOB_bits"] <= 7.8 and mv["analog_receiver_SNR_dB"] > 35.0
+
+        # 5. Stage-12 Web UI JS Syntax + ASGI HTTP (`/api/frontier_physics`) + Token-Minimal MCP
+        async def _check_svd_http() -> None:
+            st0, b0 = await _asgi_request("GET", "/")
+            assert st0 == 200 and b"121 Live Modes" in b0
+            assert b"clements_beol_broadband" in b0 and b"svd_multiplier" in b0 and b"optical_conv2d_enob" in b0
+            node_bin = shutil.which("node")
+            if node_bin:
+                html_txt = b0.decode("utf-8")
+                s_idx = html_txt.rfind("<script>")
+                e_idx = html_txt.rfind("</script>")
+                assert s_idx > 0 and e_idx > s_idx
+                js_path = tp / "ui_script_check.js"
+                js_path.write_text(html_txt[s_idx + 8 : e_idx], encoding="utf-8")
+                proc = subprocess.run([node_bin, "--check", str(js_path)], capture_output=True, text=True)
+                assert proc.returncode == 0, f"Frontend JS syntax error: {proc.stderr}"
+
+            for payload_req, exp_an in [
+                ({"analysis": "mzi_mesh", "architecture": "clements_beol_broadband", "mesh_size_n": 4, "export_gds": True}, "clements_beol_broadband"),
+                ({"analysis": "mzi_mesh", "architecture": "svd_multiplier", "mesh_size_n": 4, "export_gds": True}, "svd_multiplier"),
+                ({"analysis": "mzi_thermal_coupler_cal", "mesh_size_n": 4, "num_mc_trials": 4}, "mzi_thermal_coupler_cal"),
+                ({"analysis": "optical_conv2d_enob", "train_epochs": 60}, "optical_conv2d_enob"),
+            ]:
+                st, body = await _asgi_request("POST", "/api/frontier_physics", json_body=payload_req)
+                assert st == 200
+                d = json.loads(body)
+                assert d["analysis"] == exp_an and "metrics" in d
+                if payload_req.get("export_gds"):
+                    assert d.get("gds_download_url"), f"Missing gds_download_url for {exp_an}"
+
+        asyncio.run(_check_svd_http())
+
+    for an_mode in ("clements_beol_broadband", "svd_multiplier", "mzi_thermal_coupler_cal", "optical_conv2d_enob"):
+        mcp_r = handle_mcp_request({
+            "jsonrpc": "2.0", "id": 941, "method": "tools/call",
+            "params": {"name": "microring_photonic_computing", "arguments": {"analysis": an_mode, "mesh_size_n": 4}},
+        })
+        assert mcp_r is not None and not mcp_r["result"]["isError"]
+        txt = mcp_r["result"]["content"][0]["text"]
+        assert len(txt) < 620, f"MCP microring_photonic_computing ({an_mode}) too verbose ({len(txt)} chars): {txt}"
+
+
 def main() -> None:
     tests = [
         ("Materials & Hardware Probe", test_materials_and_hardware),
@@ -3506,6 +3647,7 @@ def main() -> None:
         ("v3.19 SWG/Trapezoidal-MRR, 1D/2D PhC, Slot/Au-HPW, RCWA/Metalens, Sagnac/Codegen, Coherent, TD-PIC & DML & 56-MCP", test_v319_swg_phc_slot_rcwa_coherent_td_dml_56mcp),
         ("v3.20 NAF/PCM, Bilayer/Piezo-AOM, 2D-RCWA/Mid-IR/THz, CIM/PBNN/PAT/Thermal, Quantum/PPLN, EME/PML/Yield & 62-MCP", test_v320_naf_pcm_bilayer_2drcwa_ising_quantum_eme_pml_yield_62mcp),
         ("v4.0.0 2D-FDTD, 3D-BPM, EO-Metaline/DPNN, 2D-GC/FAU/LP_lm, DFB/APD/Mid-IR, Stress-FEM, FMCW/CPO/Robust-Inv, EDA & 70-MCP", test_v400_fdtd_3dbpm_metaline_2dgc_dfb_stress_fmcw_cpo_inv_eda_70mcp),
+        ("Coherent BEOL Clements/SVD Mesh, SWG Delay Matching, 3D Hankel Thermal/Coupler Self-Cal & Optical Conv2D ENOB", test_coherent_svd_beol_mesh_thermal_coupler_and_conv2d_enob),
     ]
     if len(sys.argv) > 1:
         toks = [t.strip().lower() for t in sys.argv[1].split(",") if t.strip()]

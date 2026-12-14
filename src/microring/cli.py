@@ -423,9 +423,11 @@ def main() -> None:
     p_pcm.add_argument("--gds", action="store_true", dest="export_gds")
     p_pcm.add_argument("--json", type=str, default=None, dest="raw_json")
 
-    p_pnn = ag_sub.add_parser("photonic-computing", help="MRR Weight Bank & Clements/Reck unitary MZI mesh")
+    p_pnn = ag_sub.add_parser("photonic-computing", help="MRR Weight Bank, Full-BEOL Clements/Reck/SVD MZI mesh, 3D thermal/coupler self-cal & Optical Conv2D")
     p_pnn.add_argument("--analysis", type=str, default="mrr_weight_bank")
-    p_pnn.add_argument("--n", type=int, default=6, dest="mesh_size_n")
+    p_pnn.add_argument("--n", type=int, default=None, dest="mesh_size_n")
+    p_pnn.add_argument("--preset", type=str, default=None, dest="matrix_preset")
+    p_pnn.add_argument("--coupler", type=str, default=None, dest="coupler_type")
     p_pnn.add_argument("--gds", action="store_true", dest="export_gds")
     p_pnn.add_argument("--json", type=str, default=None, dest="raw_json")
 

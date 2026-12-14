@@ -70,6 +70,7 @@ FOUNDRY_PDK_CATALOG: dict[str, dict] = {
         "layers": {
             "core": (1, 0, "#38bdf8", "Waveguide Core Etch"),
             "slab": (2, 0, "#0284c7", "Partial Rib Slab"),
+            "ge_absorber": (3, 0, "#a855f7", "Epitaxial Ge Detector / Dump Terminator"),
             "shallow_etch": (4, 0, "#0ea5e9", "Grating Shallow Etch"),
             "p_implant": (5, 0, "#f472b6", "Silicon P Core Implant"),
             "n_implant": (6, 0, "#a78bfa", "Silicon N Core Implant"),
@@ -149,6 +150,7 @@ FOUNDRY_PDK_CATALOG: dict[str, dict] = {
         "layers": {
             "core": (1, 0, "#38bdf8", "WG Silicon 220nm Core [CH]"),
             "slab": (2, 0, "#0284c7", "SLAB 90nm Partial Rib [CH]"),
+            "ge_absorber": (5, 0, "#a855f7", "GE Epitaxial Germanium Detector/Terminator [CH]"),
             "shallow_etch": (6, 0, "#0ea5e9", "GRA 70nm Grating Etch [CH]"),
             "p_implant": (20, 0, "#f472b6", "P Light Boron Implant [BJ]"),
             "n_implant": (21, 0, "#a78bfa", "N Light Phosphorus Implant [BJ]"),
@@ -183,17 +185,25 @@ FOUNDRY_PDK_CATALOG: dict[str, dict] = {
             {"role": "n_contact", "species": "Arsenic", "polarity": "n++", "peak_cm3": 1.0e20, "range_um": 0.045, "straggle_um": 0.016, "lateral_straggle_um": 0.014, "provenance": "[BJ] NPP Contact"},
         ],
         "drc_rules": {
-            "min_width_um": {"core": 0.15, "slab": 0.35, "heater": 0.80, "electrode": 0.60, "metal2": 1.00, "viac": 0.35, "via": 0.45},
-            "min_space_um": {"core": 0.13, "slab": 0.25, "heater": 1.20, "electrode": 0.60, "metal2": 1.00, "viac": 0.40, "via": 0.50},
+            "min_width_um": {"core": 0.15, "slab": 0.35, "heater": 0.80, "electrode": 0.60, "metal2": 1.00, "metal3": 4.00, "viac": 0.35, "via": 0.45, "via2": 1.00, "facet_trench": 4.00},
+            "min_space_um": {"core": 0.13, "slab": 0.25, "heater": 1.20, "electrode": 0.60, "metal2": 1.00, "metal3": 4.00, "viac": 0.40, "via": 0.50, "via2": 1.00, "facet_trench": 3.60},
             "enclosures": [
                 {"cut": "viac", "targets": ["p_contact", "n_contact"], "min_enc_um": 0.18},
                 {"cut": "viac", "targets": ["electrode"], "min_enc_um": 0.18},
                 {"cut": "via", "targets": ["electrode", "heater"], "min_enc_um": 0.20},
                 {"cut": "via", "targets": ["metal2"], "min_enc_um": 0.22},
+                {"cut": "via2", "targets": ["metal2"], "min_enc_um": 0.25},
+                {"cut": "via2", "targets": ["metal3"], "min_enc_um": 0.25},
                 {"cut": "pad_open", "targets": ["metal2", "metal3"], "min_enc_um": 2.00},
             ],
             "coplanar_clearances": [
                 {"role_a": "electrode", "role_b": "heater", "min_sep_um": 1.20},
+            ],
+            "trench_clearances": [
+                {"trench": "facet_trench", "target": "heater", "min_sep_um": 1.00, "rule_name": "trench_to_heater"},
+                {"trench": "facet_trench", "target": "core", "min_sep_um": 1.50, "rule_name": "trench_to_waveguide"},
+                {"trench": "facet_trench", "target": "metal2", "min_sep_um": 2.00, "rule_name": "trench_to_metal2"},
+                {"trench": "facet_trench", "target": "metal3", "min_sep_um": 2.00, "rule_name": "trench_to_metal3"},
             ],
             "forbidden_overlaps": [
                 {"role_a": "p_contact", "role_b": "n_contact"},
@@ -1037,6 +1047,26 @@ def run_gds_polygon_drc(
                 encroach,
             )
 
+    # 7. Deep Isolation Trench Clearances (trench_to_heater, trench_to_waveguide, trench_to_metal)
+    for tc in rules.get("trench_clearances", []):
+        tr_role, tgt_role, min_sep = tc["trench"], tc["target"], float(tc["min_sep_um"])
+        rname = str(tc.get("rule_name") or f"{tr_role}_to_{tgt_role}").upper()
+        u_tr, u_tgt = unions.get(tr_role), unions.get(tgt_role)
+        if u_tr is None or u_tgt is None or u_tr.is_empty or u_tgt.is_empty:
+            continue
+        checks_run += 1
+        dist = float(u_tr.distance(u_tgt))
+        if dist < min_sep - grid_tol_um:
+            marker = u_tr.buffer(max(min_sep, 0.2)).intersection(u_tgt.buffer(max(min_sep, 0.2)))
+            _record_geom(
+                f"TRENCH_CLEARANCE_{rname}",
+                f"{rname}: {tr_role} to {tgt_role} clearance {dist:.3f} um < {min_sep:.3f} um",
+                tr_role,
+                dist,
+                min_sep,
+                marker,
+            )
+
     lyrdb_out = output_lyrdb_path if output_lyrdb_path is not None else p.with_name(f"{p.stem}_drc.lyrdb")
     lyrdb_file = write_klayout_lyrdb(target_cell.name, violations, lyrdb_out, pdk_name=pdk_dict["name_en"])
 
@@ -1197,7 +1227,7 @@ def extract_3d_electrical_lvs(
     for lbl in labels:
         raw_txt = lbl["text"].strip()
         tok = raw_txt.upper()
-        if tok not in known_pad_tokens and len(raw_txt) > 12:
+        if tok not in known_pad_tokens and len(raw_txt) > 18:
             continue
         pt = Point(lbl["x_um"], lbl["y_um"])
         matched_nid = None
@@ -1277,12 +1307,40 @@ def extract_3d_electrical_lvs(
         if pad_terminals["H1"]["metal_only_net_id"] == pad_terminals["H2"]["metal_only_net_id"]:
             short_violations.append("SHORT: Heater pads 'H1' and 'H2' are shorted directly by low-resistance metal bypassing TiN!")
 
+    # Multi-heater circuit verification (<PREFIX>_W / <PREFIX>_E pairs in Clements meshes & SVD multipliers)
+    heater_pair_bases = sorted({
+        tok[:-2] for tok in pad_terminals
+        if tok.endswith("_W") and f"{tok[:-2]}_E" in pad_terminals
+    })
+    heater_net_owners: dict[int, str] = {}
+    heater_loops_verified = 1 if ("H1" in pad_terminals and "H2" in pad_terminals and not open_violations and not short_violations) else 0
+    for hbase in heater_pair_bases:
+        pw, pe = f"{hbase}_W", f"{hbase}_E"
+        nw = pad_terminals[pw]["net_id"]
+        ne = pad_terminals[pe]["net_id"]
+        if nw != ne:
+            open_violations.append(f"OPEN: Heater '{hbase}' pads '{pw}' and '{pe}' are disconnected!")
+            continue
+        if "heater" not in nets_map[nw]["roles_present"]:
+            open_violations.append(f"OPEN: Heater '{hbase}' pads '{pw}'/'{pe}' do not reach TiN heater layer!")
+            continue
+        if pad_terminals[pw]["metal_only_net_id"] == pad_terminals[pe]["metal_only_net_id"]:
+            short_violations.append(f"SHORT: Heater '{hbase}' pads '{pw}' and '{pe}' are shorted on metal bypassing TiN!")
+            continue
+        if nw in heater_net_owners:
+            other = heater_net_owners[nw]
+            short_violations.append(f"SHORT: Heater '{hbase}' is electrically shorted to heater '{other}' on Net {nw}!")
+            continue
+        heater_net_owners[nw] = hbase
+        heater_loops_verified += 1
+
     lvs_clean = (len(floating_vias) == 0) and (len(short_violations) == 0) and (len(open_violations) == 0)
     return {
         "gds_path": str(p.resolve()),
         "cell_name": target_cell.name,
         "pdk_name": pdk_dict["name_en"],
         "lvs_clean": lvs_clean,
+        "heater_loops_verified": heater_loops_verified,
         "total_conductor_islands": len(nodes),
         "total_nets": len(nets_summary),
         "total_vias_checked": total_vias_checked,
