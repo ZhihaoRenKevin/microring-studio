@@ -59,6 +59,16 @@ from .foundry_pdk import (
     run_gds_polygon_drc,
     solve_gds_cutline_multiphysics,
 )
+from .coherent_svd_mesh_suite import (
+    BroadbandClementsBEOLConfig,
+    MZIMeshCalibrationAuditConfig,
+    OpticalConv2DReceiverConfig,
+    SVDMatrixMultiplierConfig,
+    simulate_broadband_beol_clements_mesh,
+    simulate_mzi_mesh_thermal_and_coupler_calibration,
+    simulate_optical_conv2d_receiver_benchmark,
+    simulate_svd_optical_matrix_multiplier,
+)
 from .gds_bridge import (
     analyze_uploaded_gds,
     export_mrr_gds_with_pdk,
@@ -1780,11 +1790,45 @@ def _advanced_frontier_sync(payload: dict) -> dict:
     if analysis in ("mrr_weight_bank", "weight_bank"):
         kw = _filter_dataclass_kwargs(MRRWeightBankConfig, payload)
         return {"analysis": "mrr_weight_bank", **simulate_mrr_weight_bank(MRRWeightBankConfig(**kw))}
+    if analysis in (
+        "clements_beol_broadband", "beol_clements", "svd_multiplier", "svd_mvm",
+        "mzi_thermal_coupler_cal", "mzi_calibration", "optical_conv2d_enob", "conv2d_enob",
+    ):
+        sub_an = analysis
+    elif analysis in ("mzi_mesh", "clements", "reck"):
+        arch_req = str(payload.get("architecture") or "").lower().strip()
+        sub_an = arch_req if arch_req in (
+            "clements_beol_broadband", "svd_multiplier", "mzi_thermal_coupler_cal", "optical_conv2d_enob"
+        ) else ""
+    else:
+        sub_an = ""
+
+    if sub_an in ("clements_beol_broadband", "beol_clements"):
+        kw = _filter_dataclass_kwargs(BroadbandClementsBEOLConfig, payload)
+        if payload.get("export_gds") and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_Clements_BEOL_N{kw.get('mesh_size_n', 4)}.gds")
+        return _attach_downloads({"analysis": "clements_beol_broadband", **simulate_broadband_beol_clements_mesh(BroadbandClementsBEOLConfig(**kw))})
+    if sub_an in ("svd_multiplier", "svd_mvm"):
+        kw = _filter_dataclass_kwargs(SVDMatrixMultiplierConfig, payload)
+        if payload.get("export_gds") and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_SVD_Multiplier_N{kw.get('mesh_size_n', 4)}.gds")
+        return _attach_downloads({"analysis": "svd_multiplier", **simulate_svd_optical_matrix_multiplier(SVDMatrixMultiplierConfig(**kw))})
+    if sub_an in ("mzi_thermal_coupler_cal", "mzi_calibration"):
+        kw = _filter_dataclass_kwargs(MZIMeshCalibrationAuditConfig, payload)
+        return {"analysis": "mzi_thermal_coupler_cal", **simulate_mzi_mesh_thermal_and_coupler_calibration(MZIMeshCalibrationAuditConfig(**kw))}
+    if sub_an in ("optical_conv2d_enob", "conv2d_enob"):
+        kw = _filter_dataclass_kwargs(OpticalConv2DReceiverConfig, payload)
+        return {"analysis": "optical_conv2d_enob", **simulate_optical_conv2d_receiver_benchmark(OpticalConv2DReceiverConfig(**kw))}
     if analysis in ("mzi_mesh", "clements", "reck"):
         kw = _filter_dataclass_kwargs(MZIMeshConfig, payload)
         if analysis in ("clements", "reck") and "architecture" not in kw:
             kw["architecture"] = analysis
-        return {"analysis": "mzi_mesh", **simulate_mzi_unitary_mesh(MZIMeshConfig(**kw))}
+        if payload.get("export_gds") and not kw.get("export_gds_path"):
+            GDS_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            kw["export_gds_path"] = str(GDS_EXPORT_DIR / f"MicroRing_MZI_{kw.get('architecture', 'clements')}_N{kw.get('mesh_size_n', 4)}.gds")
+        return _attach_downloads({"analysis": "mzi_mesh", **simulate_mzi_unitary_mesh(MZIMeshConfig(**kw))})
     if analysis in ("wbg", "bragg_grating"):
         kw = _filter_dataclass_kwargs(WaveguideBraggConfig, payload)
         return {"analysis": "wbg", **simulate_waveguide_bragg_grating(WaveguideBraggConfig(**kw))}

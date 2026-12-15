@@ -257,6 +257,18 @@ from .photonic_computing import (
     simulate_mrr_weight_bank,
     simulate_mzi_unitary_mesh,
 )
+from .coherent_svd_mesh_suite import (
+    BroadbandClementsBEOLConfig,
+    MZIMeshCalibrationAuditConfig,
+    OpticalConv2DReceiverConfig,
+    SVDMatrixMultiplierConfig,
+    build_clements_mesh_beol_gds,
+    build_svd_multiplier_beol_gds,
+    simulate_broadband_beol_clements_mesh,
+    simulate_mzi_mesh_thermal_and_coupler_calibration,
+    simulate_optical_conv2d_receiver_benchmark,
+    simulate_svd_optical_matrix_multiplier,
+)
 from .wbg_and_awg import (
     AWGConfig,
     WaveguideBraggConfig,
@@ -1060,4 +1072,14 @@ __all__ = [
     "agent_stress_optic_fem",
     "agent_fmcw_cpo_robust_inv",
     "agent_eda_compact_compiler",
+    "BroadbandClementsBEOLConfig",
+    "SVDMatrixMultiplierConfig",
+    "MZIMeshCalibrationAuditConfig",
+    "OpticalConv2DReceiverConfig",
+    "build_clements_mesh_beol_gds",
+    "build_svd_multiplier_beol_gds",
+    "simulate_broadband_beol_clements_mesh",
+    "simulate_svd_optical_matrix_multiplier",
+    "simulate_mzi_mesh_thermal_and_coupler_calibration",
+    "simulate_optical_conv2d_receiver_benchmark",
 ]

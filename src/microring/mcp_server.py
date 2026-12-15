@@ -548,14 +548,19 @@ MCP_TOOLS = [
     },
     {
         "name": "microring_photonic_computing",
-        "description": "Photonic Neural Network matrix engine: N x M MRR Weight Bank (thermal crosstalk Green's matrix & ENOB) & exact N x N Clements/Reck unitary MZI mesh + GDS.",
+        "description": "Photonic Neural Network matrix engine: N x M MRR Weight Bank, Full-BEOL DRC/LVS-clean Clements/Reck/SVD (U*Sigma*V^T + Ge dumps) MZI meshes, delay-matched SWG broadband F(lambda), 3D Hankel thermal/coupler self-calibration & noise-aware Optical Conv2D ENOB + GDS.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "analysis": {"type": "string", "description": "mrr_weight_bank | clements | reck"},
+                "analysis": {"type": "string", "description": "mrr_weight_bank | clements | reck | clements_beol_broadband | svd_multiplier | mzi_thermal_coupler_cal | optical_conv2d_enob"},
                 "mesh_size_n": {"type": "integer"},
                 "num_rows": {"type": "integer"},
                 "num_cols": {"type": "integer"},
+                "matrix_preset": {"type": "string", "description": "random_real | ill_conditioned | haar_orthogonal"},
+                "coupler_type": {"type": "string", "description": "strip_dc | swg_broadband"},
+                "match_delay": {"type": "boolean"},
+                "systematic_gap_error_nm": {"type": "number"},
+                "optical_power_dbm": {"type": "number"},
                 "export_gds": {"type": "boolean"},
             },
         },

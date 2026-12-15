@@ -6984,10 +6984,17 @@ function onFrontierModeChange(skipRun) {
     lblP1.textContent = 'Matrix Size N'; p1.value = '4';
     lblP2.textContent = 'Ring Pitch [µm]'; p2.value = '35';
   } else if (mode === 'mzi_mesh') {
-    lblSub.textContent = 'Unitary Architecture';
-    setOpts([['clements', 'Clements Rectangular (Depth N)'], ['reck', 'Reck Triangular (Depth 2N-3)']]);
-    lblP1.textContent = 'Matrix Size N'; p1.value = '6';
-    lblP2.textContent = 'IL / MZI [dB]'; p2.value = '0.25';
+    lblSub.textContent = 'Mesh & SVD Engine';
+    setOpts([
+      ['clements', 'Clements Rectangular Unitary (Depth N)'],
+      ['reck', 'Reck Triangular Unitary (Depth 2N-3)'],
+      ['clements_beol_broadband', 'Full-BEOL Clements + Delay-Matched SWG Broadband'],
+      ['svd_multiplier', 'Full-BEOL U·Σ·Vᵀ Coherent SVD Matrix Multiplier + Ge Dumps'],
+      ['mzi_thermal_coupler_cal', '3D Hankel Thermal Crosstalk (P≥0 vs H⁻¹) & Coupler Self-Cal'],
+      ['optical_conv2d_enob', 'Writer-Disjoint Coherent vs Square-Law PD Conv2D + ENOB']
+    ]);
+    lblP1.textContent = 'Matrix Size N'; p1.value = '4';
+    lblP2.textContent = 'Span [nm] / IL [dB]'; p2.value = '0.25';
   } else if (mode === 'wbg') {
     lblSub.textContent = 'Grating Profile';
     setOpts([['pi_phase_shifted', 'π-Phase-Shifted Cavity'], ['gaussian_apodized', 'Gaussian Apodized'], ['uniform', 'Uniform Mirror'], ['chirped', 'Linearly Chirped Dispersion']]);
@@ -7591,7 +7598,23 @@ async function runFrontierPhysicsUI(extraOpts) {
     body.num_rows = Math.max(2, Math.round(v1)); body.num_cols = Math.max(2, Math.round(v1)); body.ring_pitch_um = v2;
     body.deep_trench_isolation = (sub1 === 'trench'); body.precompensate_crosstalk = (sub1 !== 'raw');
   } else if (mode === 'mzi_mesh') {
-    body.architecture = sub1; body.mesh_size_n = Math.max(3, Math.round(v1)); body.il_per_mzi_db = v2;
+    body.architecture = sub1;
+    if (sub1 === 'clements_beol_broadband') {
+      body.mesh_size_n = Math.max(2, Math.min(8, Math.round(v1)));
+      body.wavelength_span_nm = v2 >= 10 ? v2 : 80.0;
+    } else if (sub1 === 'svd_multiplier') {
+      body.mesh_size_n = Math.max(2, Math.min(6, Math.round(v1)));
+      body.wavelength_span_nm = v2 >= 10 ? v2 : 60.0;
+    } else if (sub1 === 'mzi_thermal_coupler_cal') {
+      body.mesh_size_n = Math.max(3, Math.min(6, Math.round(v1)));
+      body.systematic_gap_error_nm = v2 >= 1.0 ? v2 : 10.0;
+    } else if (sub1 === 'optical_conv2d_enob') {
+      body.optical_power_dbm = (v1 >= -25 && v1 <= 20) ? (v1 === 4 ? 0.0 : v1) : 0.0;
+      body.symbol_rate_gbaud = v2 >= 1.0 ? v2 : 10.0;
+    } else {
+      body.mesh_size_n = Math.max(3, Math.round(v1));
+      body.il_per_mzi_db = v2;
+    }
   } else if (mode === 'wbg') {
     body.grating_type = sub1; body.corrugation_dw_nm = v1; body.num_periods = Math.max(20, Math.round(v2));
   } else if (mode === 'awg') {
@@ -7920,9 +7943,13 @@ function renderFrontierResult(d) {
       'theta_rad', 'pump_power_mw', 'pump_power_mW', 'pump_drive', 'rotation_deg_per_s', 'temperature_K',
       'detector_length_um', 'si_width_um', 'y_position_um', 'total_loss_dB', 'test_symbol_index', 'z_um', 's_um',
       'k_path_norm', 'kx_a_over_2pi', 'end_hole_shift_s_a', 'dk_around_K', 'duty_cycle', 'misalignment_um',
-      'OSNR_dB', 'rx_I', 'x_um', 'y_um', 'freq_GHz'
+      'OSNR_dB', 'rx_I', 'x_um', 'y_um', 'freq_GHz', 'pair_distance_um', 'mc_trial_index'
     ];
     const yKeys = [
+      'one_minus_F_unmatched', 'one_minus_F_delay_matched_DC', 'one_minus_F_delay_matched_SWG',
+      'one_minus_F_spectrum', 'substrate_thermal_share_pct', 'mc_infidelity_as_programmed',
+      'mc_infidelity_recalibrated', 'coherent_homodyne_acc_pct', 'hardware_matched_PD_acc_pct',
+      'sign_lost_mismatched_PD_acc_pct',
       'absorbance', 'reflectance', 'transmittance', 'thru_dB', 'drop_dB', 'pass_port_dB', 'reject_port_dB',
       'SWG_cross_ratio', 'solid_cross_ratio', 'SWG_thru_dB', 'solid_thru_dB', 'PER_TE_dB', 'PER_TM_dB',
       'TE_coupling_dB', 'TM_coupling_dB', 'trapezoidal_loss_90deg_dB', 'rectangular_loss_90deg_dB',

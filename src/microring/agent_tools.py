@@ -178,6 +178,16 @@ from .foundry_pdk import (
     run_gds_polygon_drc,
     solve_gds_cutline_multiphysics,
 )
+from .coherent_svd_mesh_suite import (
+    BroadbandClementsBEOLConfig,
+    MZIMeshCalibrationAuditConfig,
+    OpticalConv2DReceiverConfig,
+    SVDMatrixMultiplierConfig,
+    simulate_broadband_beol_clements_mesh,
+    simulate_mzi_mesh_thermal_and_coupler_calibration,
+    simulate_optical_conv2d_receiver_benchmark,
+    simulate_svd_optical_matrix_multiplier,
+)
 from .gds_bridge import (
     analyze_uploaded_gds,
     export_sweep_array_gds,
@@ -1716,9 +1726,37 @@ def agent_pcm_photonics(params: dict) -> dict:
 
 
 def agent_photonic_computing(params: dict) -> dict:
-    """First-principles Photonic Neural Network Matrix Engine: MRR Weight Bank & Clements/Reck MZI Mesh (<150 tokens)."""
+    """First-principles Photonic Neural Network Matrix Engine: MRR Weight Bank, BEOL Clements/Reck/SVD Mesh, Thermal/Coupler Self-Cal & Optical Conv2D (<150 tokens)."""
     AGENT_OUT_DIR.mkdir(parents=True, exist_ok=True)
     analysis = str(params.get("analysis") or "mrr_weight_bank").lower().strip()
+    if analysis in ("clements_beol_broadband", "beol_clements", "clements_broadband"):
+        valid = {f.name for f in fields(BroadbandClementsBEOLConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / f"clements_beol_N{kw.get('mesh_size_n', 4)}.gds")
+        res = simulate_broadband_beol_clements_mesh(BroadbandClementsBEOLConfig(**kw))
+        m = res["metrics"]
+        return {"analysis": "clements_beol_broadband", "N": m["mesh_size_N"], "heaters": m["num_heaters"], "pads": m["num_BEOL_pads"], "one_minus_F": m["one_minus_fidelity_1550nm"], "IL_dB": m["insertion_loss_dB"], "bw_unmatched_nm": m["bw_F99_unmatched_edge_nm"], "bw_DC_nm": m["bw_F99_delay_matched_DC_nm"], "bw_SWG_nm": m["bw_F99_delay_matched_SWG_nm"], "drc": m["drc_clean"], "lvs": m["lvs_clean"], "loops": m["lvs_heater_loops_verified"], "gds": m["gds_path"], "ms": res["elapsed_ms"]}
+    if analysis in ("svd_multiplier", "svd_mvm", "svd_mesh", "usvt"):
+        valid = {f.name for f in fields(SVDMatrixMultiplierConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        if params.get("export_gds") and not kw.get("export_gds_path"):
+            kw["export_gds_path"] = str(AGENT_OUT_DIR / f"svd_multiplier_N{kw.get('mesh_size_n', 4)}.gds")
+        res = simulate_svd_optical_matrix_multiplier(SVDMatrixMultiplierConfig(**kw))
+        m = res["metrics"]
+        return {"analysis": "svd_multiplier", "N": m["mesh_size_N"], "heaters": m["total_heaters"], "pads": m["total_BEOL_pads"], "ge_dumps": m["ge_dump_terminators"], "sigma_floor": m["attenuator_sigma_floor"], "err_no_precomp": m["err_without_attenuator_phase_precomp"], "err_stage1": m["err_stage1_separate_mesh_fit"], "err_stage2": m["err_stage2_joint_36heater_fit"], "fidelity": m["fidelity_1550nm"], "bw_F99_nm": m["bw_F99_nm"], "drc": m["drc_clean"], "lvs": m["lvs_clean"], "loops": m["lvs_heater_loops_verified"], "gds": m["gds_path"], "ms": res["elapsed_ms"]}
+    if analysis in ("mzi_thermal_coupler_cal", "mzi_calibration", "thermal_coupler_cal"):
+        valid = {f.name for f in fields(MZIMeshCalibrationAuditConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_mzi_mesh_thermal_and_coupler_calibration(MZIMeshCalibrationAuditConfig(**kw))
+        m = res["metrics"]
+        return {"analysis": "mzi_thermal_coupler_cal", "N": m["mesh_size_N"], "xt_max_pct": m["max_neighbor_thermal_share_pct"], "infid_no_heat": m["infidelity_no_heat"], "infid_sub_heat": m["infidelity_with_substrate_heat"], "infid_naive_Hinv": m["infidelity_naive_linear_H_inv"], "infid_Pge0_fit": m["infidelity_nonnegative_circuit_fit"], "Hinv_dP_mW": m["linear_cal_power_penalty_mW"], "miller_Tmax": m["miller_max_cross_transmission"], "mc_infid_raw": m["mc_median_infidelity_as_programmed"], "mc_infid_cal": m["mc_median_infidelity_recalibrated"], "yield_pct": m["mc_yield_F999_recalibrated_pct"], "ms": res["elapsed_ms"]}
+    if analysis in ("optical_conv2d_enob", "conv2d_enob", "optical_conv2d"):
+        valid = {f.name for f in fields(OpticalConv2DReceiverConfig)}
+        kw = {k: v for k, v in params.items() if v is not None and k in valid}
+        res = simulate_optical_conv2d_receiver_benchmark(OpticalConv2DReceiverConfig(**kw))
+        m = res["metrics"]
+        return {"analysis": "optical_conv2d_enob", "n_tr": m["train_samples_writer_disjoint"], "n_te": m["test_samples_writer_disjoint"], "acc_coh_pct": m["optical_coherent_noisy_acc_pct"], "acc_sign_lost_PD_pct": m["optical_sign_lost_mismatched_PD_acc_pct"], "acc_matched_PD_pct": m["optical_hardware_matched_PD_noisy_acc_pct"], "gain_pp": m["hardware_matched_PD_recovery_gain_pp"], "ENOB_bits": m["measured_MVM_ENOB_bits"], "SNR_dB": m["analog_receiver_SNR_dB"], "bw_coh_nm": m["bw_within_1p5pp_coherent_nm"], "bw_PD_nm": m["bw_within_1p5pp_square_law_PD_nm"], "ms": res["elapsed_ms"]}
     if analysis in ("mzi_mesh", "clements", "reck", "unitary_mesh"):
         valid = {f.name for f in fields(MZIMeshConfig)}
         kw = {k: v for k, v in params.items() if v is not None and k in valid}

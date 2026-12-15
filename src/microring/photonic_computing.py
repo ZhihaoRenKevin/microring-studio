@@ -382,35 +382,47 @@ def simulate_mzi_unitary_mesh(cfg: MZIMeshConfig) -> dict[str, Any]:
     chip_len_mm = (optical_depth * cfg.mzi_length_um) * 1e-3
     chip_h_mm = (n * cfg.mzi_pitch_um) * 1e-3
 
-    # Optional Cleanroom Clements MZI Mesh GDSII Export
+    # Optional Cleanroom Full-BEOL Clements / Reck MZI Mesh GDSII Export
     gds_written: str | None = None
     if cfg.export_gds_path:
-        lib = gdstk.Library(unit=1e-6, precision=1e-9)
-        cell = lib.new_cell(f"MZI_MESH_{cfg.architecture.upper()}_{n}x{n}")
-        w_wg = 0.45
-        l_cell = cfg.mzi_length_um
-        dy = cfg.mzi_pitch_um
-        # Draw waveguide rails & MZI heater cells across all `optical_depth` layers
-        for ch in range(n):
-            y0 = ch * dy
-            cell.add(gdstk.rectangle((-20.0, y0 - 0.5 * w_wg), (optical_depth * l_cell + 20.0, y0 + 0.5 * w_wg), layer=MICRORING_LAYERS["core"][0]))
-        for layer_idx in range(optical_depth):
-            x0 = layer_idx * l_cell
-            start_ch = 0 if (layer_idx % 2 == 0) else 1
-            for ch in range(start_ch, n - 1, 2):
-                ym = (ch + 0.5) * dy
-                # Coupler + phase-shifter heater rectangles
-                cell.add(gdstk.rectangle((x0 + 0.15 * l_cell, ch * dy + 1.5), (x0 + 0.45 * l_cell, ch * dy + 4.5), layer=MICRORING_LAYERS["heater"][0]))
-                cell.add(gdstk.rectangle((x0 + 0.55 * l_cell, ym - 3.0), (x0 + 0.85 * l_cell, ym + 3.0), layer=MICRORING_LAYERS["heater"][0]))
-        out_p = Path(cfg.export_gds_path)
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        lib.write_gds(str(out_p))
-        write_klayout_layer_props(out_p.with_suffix(".lyp"))
-        gds_written = str(out_p)
+        if cfg.architecture == "clements":
+            from .coherent_svd_mesh_suite import build_clements_mesh_beol_gds
+
+            beol_info = build_clements_mesh_beol_gds(
+                cfg.export_gds_path,
+                mesh_size_n=n,
+                pdk="gsip_soi220",
+                match_delay=True,
+                include_trenches=True,
+                verify_drc_lvs=False,
+            )
+            gds_written = beol_info["gds_path"]
+        else:
+            lib = gdstk.Library(unit=1e-6, precision=1e-9)
+            cell = lib.new_cell(f"MZI_MESH_{cfg.architecture.upper()}_{n}x{n}")
+            w_wg = 0.45
+            l_cell = cfg.mzi_length_um
+            dy = cfg.mzi_pitch_um
+            for ch in range(n):
+                y0 = ch * dy
+                cell.add(gdstk.rectangle((-20.0, y0 - 0.5 * w_wg), (optical_depth * l_cell + 20.0, y0 + 0.5 * w_wg), layer=MICRORING_LAYERS["core"][0]))
+            for layer_idx in range(optical_depth):
+                x0 = layer_idx * l_cell
+                start_ch = 0 if (layer_idx % 2 == 0) else 1
+                for ch in range(start_ch, n - 1, 2):
+                    ym = (ch + 0.5) * dy
+                    cell.add(gdstk.rectangle((x0 + 0.15 * l_cell, ch * dy + 1.5), (x0 + 0.45 * l_cell, ch * dy + 4.5), layer=MICRORING_LAYERS["heater"][0]))
+                    cell.add(gdstk.rectangle((x0 + 0.55 * l_cell, ym - 3.0), (x0 + 0.85 * l_cell, ym + 3.0), layer=MICRORING_LAYERS["heater"][0]))
+            out_p = Path(cfg.export_gds_path)
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            lib.write_gds(str(out_p))
+            write_klayout_layer_props(out_p.with_suffix(".lyp"))
+            gds_written = str(out_p)
 
     return {
         "elapsed_ms": round((time.perf_counter() - t0) * 1e3, 1),
         "config": asdict(cfg),
+        "gds_path": gds_written,
         "metrics": {
             "mesh_size_N": n,
             "architecture": cfg.architecture,
